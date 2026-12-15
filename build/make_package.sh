@@ -10,7 +10,7 @@
 #   lib/      libirqf_client.a libirqf_client.so.2 libirqf_client.so -> .so.2
 #   include/irqf/  irqf_api.h irqf_client.h irqf_names.h   (the public API)
 #   etc/      irqf-svcd.conf.example
-#   sbin/     irqf-start.sh irqf-stop.sh
+#   sbin/     irqf-start.sh irqf-stop.sh irqf-release.sh irqf-boot.sh
 #   share/irqf/examples/irqf_sample_driver/   sources + Makefile (builds from the package)
 #   share/irqf/doc/   install, integration, API reference, readiness, limitations
 set -e
@@ -29,7 +29,8 @@ cp "$OUT/libirqf_client.a" "$OUT/libirqf_client.so.2" "$P/lib/"
 ln -s libirqf_client.so.2 "$P/lib/libirqf_client.so"
 cp include/irqf/irqf_api.h include/irqf/irqf_client.h include/irqf/irqf_names.h "$P/include/irqf/"
 cp deploy/generic/etc/irqf-svcd.conf.example "$P/etc/"
-cp deploy/generic/sbin/irqf-start.sh deploy/generic/sbin/irqf-stop.sh "$P/sbin/"
+cp deploy/generic/sbin/irqf-start.sh deploy/generic/sbin/irqf-stop.sh deploy/generic/sbin/irqf-release.sh \
+   deploy/generic/sbin/irqf-boot.sh "$P/sbin/"
 chmod 755 "$P/sbin/"*.sh
 cp examples/qnx/irqf_sample_driver/irqf_sample_driver.c examples/qnx/irqf_sample_driver/sample_backend.h \
    examples/qnx/irqf_sample_driver/sample_backend_synth.c examples/qnx/irqf_sample_driver/Makefile \

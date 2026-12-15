@@ -9,6 +9,14 @@
 # counts survive a service restart). Required. Must be writable by root.
 state_dir = /var/irqf/state
 
+# Strict state (recommended): if the state index in state_dir is missing (the
+# directory was wiped, restored without it, or is on a file system that did
+# not mount), every registration without a valid record starts LATCHED until
+# an operator recovers it or runs 'irqf-svcd -s <state_dir> -I'. Without it, a
+# wiped state directory looks like a first start and recorded latches are lost.
+# irqf-release.sh install initialises the index, so 1 is safe from the start.
+strict_state = 1
+
 # name_attach() path: drivers connect to /dev/name/local/<service_name>.
 service_name = irqf/svc
 

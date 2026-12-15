@@ -12,8 +12,13 @@ CONF=${IRQF_CONF:-$PREFIX/etc/irqf-svcd.conf}
 RUN=${IRQF_RUN:-$PREFIX/var/run}
 PIDF=$RUN/irqf-svcd.pid
 LOG=$RUN/irqf-svcd.log
+# the binaries of THIS release (sbin/../bin): a flat install (PREFIX/bin) or a
+# release directory managed by irqf-release.sh (PREFIX/releases/<v>/bin)
+# resolved physically, so the running binary names its release (not the "current" link)
+HERE=$(cd "$(dirname "$0")/.." && pwd -P)
+SVCD=$HERE/bin/irqf-svcd
 
-[ -x "$PREFIX/bin/irqf-svcd" ] || { echo "irqf-start: $PREFIX/bin/irqf-svcd not found" >&2; exit 2; }
+[ -x "$SVCD" ] || { echo "irqf-start: $SVCD not found" >&2; exit 2; }
 [ -r "$CONF" ] || { echo "irqf-start: configuration $CONF not readable" >&2; exit 2; }
 mkdir -p "$RUN" || exit 2
 if [ -s "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; then
@@ -26,7 +31,7 @@ SD=$(sed -n 's/^[[:space:]]*state_dir[[:space:]]*=[[:space:]]*\([^[:space:]#]*\)
 # irqf-svcd creates the state directory itself (mode 0700); only its parent is made here
 [ -n "$SD" ] && { mkdir -p "$(dirname "$SD")" || exit 2; }
 
-"$PREFIX/bin/irqf-svcd" -f "$CONF" $IRQF_SVCD_OPTS >> "$LOG" 2>&1 &
+"$SVCD" -f "$CONF" $IRQF_SVCD_OPTS >> "$LOG" 2>&1 &
 PID=$!
 echo "$PID" > "$PIDF"
 i=0

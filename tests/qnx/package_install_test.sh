@@ -48,6 +48,9 @@ hdr "P3 start the service with the packaged script and configuration"
 sed -e "s|^state_dir = .*|state_dir = $T/state|" -e "s|^service_name = .*|service_name = $SVC|" \
     $PFX/etc/irqf-svcd.conf.example > $PFX/etc/irqf-svcd.conf
 grep -v '^#' $PFX/etc/irqf-svcd.conf | grep .
+# installation step (INSTALL.md 2): the example configuration is strict, so the state index is created once
+sudo -n $PFX/bin/irqf-svcd -s $T/state -I; RC=$?
+v P3i "state index initialised at installation (irqf-svcd -I) rc=$RC" [ $RC -eq 0 ]
 sudo -n env IRQF_PREFIX=$PFX sh $PFX/sbin/irqf-start.sh; RC=$?
 v P3a "irqf-start.sh rc=$RC" [ $RC -eq 0 ]
 sudo -n env IRQF_PREFIX=$PFX sh $PFX/sbin/irqf-start.sh > $T/dup.txt 2>&1; RC=$?
@@ -71,7 +74,9 @@ hdr "P5 real-driver integration suite run from the PACKAGE binaries"
 sudo -n $PFX/bin/irqf-test-rdi -b $PFX/bin > $T/rdi.txt 2>&1; RC=$?
 grep -E '^(== |  FAIL)|passed' $T/rdi.txt
 v P5a "irqf-test-rdi from the package (rc=$RC)" [ $RC -eq 0 ]
-sudo -n sh -c 'for f in /tmp/irqf-rdi-*.logs; do [ -f "$f" ] && rm -f "$f"; done; true'
+# remove only the log file of THIS run (other runs' logs are evidence)
+RL=$(sed -n 's/^logs of the service and the drivers: \(\/tmp\/irqf-rdi-[0-9]*\.logs\)$/\1/p' $T/rdi.txt | tail -1)
+[ -n "$RL" ] && sudo -n rm -f "$RL"
 
 hdr "P6 stop the service with the packaged script"
 sudo -n env IRQF_PREFIX=$PFX sh $PFX/sbin/irqf-stop.sh; RC=$?

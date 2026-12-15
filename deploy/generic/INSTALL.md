@@ -34,7 +34,10 @@ Contents:
 mkdir -p /opt/irqf && tar -xf irqf-fw-api2.tar -C /tmp && cp -R /tmp/irqf-fw-api2/. /opt/irqf/
 cd /opt/irqf && sha256sum -c SHA256SUMS                     # if available
 cp etc/irqf-svcd.conf.example etc/irqf-svcd.conf             # edit state_dir / service_name
+bin/irqf-svcd -s <state_dir> -I                              # ONCE, as root: create the state index
 ```
+
+**Initialise the state index once at installation** (`-I`). The example configuration sets `strict_state = 1`: a state directory without an index is treated as *state lost*, and every registration then starts LATCHED (`record-corrupt`) until an operator has checked the devices and run `-I`. This is how a wiped or unmounted state file system is detected. `sbin/irqf-release.sh install` does this step for you, and also manages versioned releases, upgrades and rollback (`docs/GENERIC_DEPLOYMENT_GUIDE.md` §9).
 
 Any prefix works; set `IRQF_PREFIX` for the scripts. The state directory holds the per-registration fault records (LATCHED state and strikes survive a restart of the service); put it on persistent storage.
 
@@ -50,7 +53,7 @@ IRQF_PREFIX=/opt/irqf sh /opt/irqf/sbin/irqf-stop.sh        # SIGTERM to the rec
 
 `IRQF_SVCD_OPTS="-v"` logs routine history events as well as faults; `-N` disables asynchronous notification (drivers then poll); `-C ncpu:cap_ppm` (or `cpu_budget` in the configuration) enables per-CPU budget admission.
 
-To start it at boot, call `irqf-start.sh` from the target's startup script after the filesystem holding `state_dir` is mounted and before the drivers that register. This was **not** tested (no boot configuration of the validation target was modified).
+To start it at boot, call `sbin/irqf-boot.sh` from the target's startup script. It waits for the file system holding `state_dir`, then starts the service. Start it before the drivers that register. The boot entry point was tested by hand (`tests/qnx/test_lifecycle.sh`), but **not at a real boot**: no boot configuration of the validation target was modified.
 
 ## 4. Integrate a driver
 

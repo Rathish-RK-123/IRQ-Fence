@@ -15,7 +15,7 @@ if ! kill -0 "$PID" 2>/dev/null; then
     exit 0
 fi
 # QNX: /proc/<pid>/exefile names the executable - never signal a reused pid
-EXE=$(cat "/proc/$PID/exefile" 2>/dev/null)
+EXE=$(tr -d '\000' < "/proc/$PID/exefile" 2>/dev/null)
 case "$EXE" in
     *irqf-svcd) ;;
     *) echo "irqf-stop: pid $PID is '$EXE', not irqf-svcd; not signalled" >&2; exit 1 ;;
