@@ -1,5 +1,5 @@
 OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2
-debug1: Connecting to 192.168.137.50 [192.168.137.50] port 22.
-debug1: connect to address 192.168.137.50 port 22: Connection timed out
-ssh: connect to host 192.168.137.50 port 22: Connection timed out
+debug1: Connecting to <PI_ADDRESS_A> [<PI_ADDRESS_A>] port 22.
+debug1: connect to address <PI_ADDRESS_A> port 22: Connection timed out
+ssh: connect to host <PI_ADDRESS_A> port 22: Connection timed out
 ssh exit=255

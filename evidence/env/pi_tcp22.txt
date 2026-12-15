@@ -1,10 +1,10 @@
 ﻿# captured 2026-12-14T21:34:18.6101269+05:30
 
 
-ComputerName     : 192.168.137.50
+ComputerName     : <PI_ADDRESS_A>
 RemotePort       : 22
 InterfaceAlias   : Local Area Connection* 2
-SourceAddress    : 192.168.137.1
+SourceAddress    : <HOST_ADDRESS>
 TcpTestSucceeded : False
 
 

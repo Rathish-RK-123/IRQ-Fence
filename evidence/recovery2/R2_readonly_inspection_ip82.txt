@@ -1,5 +1,5 @@
 ﻿# captured 2026-12-15T00:44:02.7124006+05:30
-# Second unplanned power loss: read-only recovery inspection at NEW address 192.168.137.82 (no writes)
+# Second unplanned power loss: read-only recovery inspection at NEW address <PI_ADDRESS_B> (no writes)
 # script:
 #   uname -a; pidin info | head -1; date; cc --version | head -1; ifconfig 2>/dev/null | grep -E 'inet ' 
 #   echo '=== irq owners'; sudo -n pidin irqs | grep -E '0x99|0x7d'; echo "0x99 owners: $(sudo -n pidin irqs | grep -c 0x99)"
@@ -14,7 +14,7 @@ CPU:AARCH64 Release:8.0.0  FreeMem:7425MB/8128MB BootTime:Dec 14 19:11:18 UTC 20
 Mon Dec 14 19:13:56 UTC 2026
 QNX clang version 22.1.8
 	inet 127.0.0.1 netmask 0xff000000
-	inet 192.168.137.82 netmask 0xffffff00 broadcast 192.168.137.255
+	inet <PI_ADDRESS_B> netmask 0xffffff00 broadcast <SUBNET_BROADCAST>
 === irq owners
 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
 0x99 owners: 0
