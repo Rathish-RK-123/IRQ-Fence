@@ -1,7 +1,9 @@
 /* irqf_svc_server.c - see irqf_svc_server.h. QNX Neutrino. */
 #include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <sys/syspage.h>
 #include <sys/iomsg.h>
 #include <sys/neutrino.h>
 #include <sys/stat.h>
@@ -25,22 +27,47 @@ static void rec_path(const irqf_svcd_t *s, const char *name, char *out, size_t n
 
 static irqf_store_st_t st_load(void *ctx, const char *name, irqf_rec_t *out)
 {
+    irqf_svcd_t *s = ctx;
     char p[256];
     rec_path(ctx, name, p, sizeof p);
     switch (irqf_mirror_read(p, out)) {
-    case IRQF_MIRROR_OK:      return IRQF_STORE_OK;
-    case IRQF_MIRROR_ABSENT:  return IRQF_STORE_ABSENT;
-    default:                  return IRQF_STORE_CORRUPT;
+    case IRQF_MIRROR_OK:
+        return IRQF_STORE_OK;
+    case IRQF_MIRROR_ABSENT:
+        /* A record that should exist but does not is a LOST record, not a new
+         * registration: fail safe (the registry starts it LATCHED). */
+        if (irqf_sidx_has(&s->idx, name) || s->idx.status == IRQF_SIDX_LOST) {
+            s->index_failsafe++;
+            fprintf(stderr, "irqf-svcd: record of '%s' is MISSING (%s): treated as corrupt -> LATCHED\n", name,
+                    s->idx.status == IRQF_SIDX_LOST ? "state index lost" : "the state index lists it");
+            return IRQF_STORE_CORRUPT;
+        }
+        return IRQF_STORE_ABSENT;
+    default:
+        return IRQF_STORE_CORRUPT;
     }
 }
 
 static bool st_save(void *ctx, const char *name, const irqf_rec_t *r)
 {
+    irqf_svcd_t *s = ctx;
     char p[256];
     rec_path(ctx, name, p, sizeof p);
+    /* Written BEFORE the reply that announces the new state: an acknowledged
+     * quarantine/latch is on disk (fsync + rename + directory fsync). The cost
+     * is paid inside the single receive loop and is measured here. */
+    uint64_t t0 = irqf_qnx_now_ns();
     bool ok = irqf_mirror_save(p, r);
+    uint64_t dt = irqf_qnx_now_ns() - t0;
+    s->persist_writes++;
+    s->persist_ns_total += dt;
+    if (dt > s->persist_ns_max) {
+        s->persist_ns_max = dt;
+    }
     if (!ok) {
         fprintf(stderr, "irqf-svcd: warning: cannot save %s: %s\n", p, strerror(errno));
+    } else if (!irqf_sidx_add(&s->idx, name)) {
+        fprintf(stderr, "irqf-svcd: warning: cannot add '%s' to the state index\n", name);
     }
     return ok;
 }
@@ -109,6 +136,23 @@ int irqf_svc_init(irqf_svcd_t *s, const irqf_svc_cfg_t *cfg)
         fprintf(stderr, "irqf-svcd: state directory %s: %s\n", s->cfg.state_dir, strerror(errno));
         return -1;
     }
+    /* One instance per name: a second service would split the registrations
+     * (and their fault records) between two registries. */
+    int probe = name_open(s->cfg.name, 0);
+    if (probe != -1) {
+        name_close(probe);
+        fprintf(stderr, "irqf-svcd: '%s' is already served by another instance: not starting\n", s->cfg.name);
+        return -1;
+    }
+    char msg[300];
+    if (!irqf_sidx_load(&s->idx, s->cfg.state_dir, s->cfg.strict_state, msg, sizeof msg)) {
+        fprintf(stderr, "irqf-svcd: %s\n", msg);
+        return -1;
+    }
+    if (msg[0] != '\0') {
+        fprintf(stderr, "irqf-svcd: %s\n", msg);
+    }
+    s->stat_cc = calloc(IRQF_SVC_STAT_RING, sizeof *s->stat_cc);
     s->att = name_attach(NULL, s->cfg.name, 0);
     if (s->att == NULL) {
         fprintf(stderr, "irqf-svcd: name_attach(%s): %s\n", s->cfg.name, strerror(errno));
@@ -144,6 +188,39 @@ void irqf_svc_fini(irqf_svcd_t *s)
     timer_delete(s->tid);
     ConnectDetach(s->coid);
     name_detach(s->att, 0);
+    free(s->stat_cc);
+    s->stat_cc = NULL;
+}
+
+static int cmp_u32(const void *a, const void *b)
+{
+    uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b;
+    return x < y ? -1 : x > y;
+}
+
+void irqf_svc_stats(const irqf_svcd_t *s, irqf_svc_stats_t *o)
+{
+    memset(o, 0, sizeof *o);
+    uint32_t n = s->stat_n < IRQF_SVC_STAT_RING ? s->stat_n : IRQF_SVC_STAT_RING;
+    if (s->stat_cc == NULL || n == 0u) {
+        return;
+    }
+    uint32_t *v = malloc(n * sizeof *v);
+    if (v == NULL) {
+        return;
+    }
+    memcpy(v, s->stat_cc, n * sizeof *v);
+    qsort(v, n, sizeof *v, cmp_u32);
+    uint64_t cps = SYSPAGE_ENTRY(qtime)->cycles_per_sec;
+#define NS(c) ((uint64_t)(c) * 1000000000ull / cps)
+    o->n = n;
+    o->min = NS(v[0]);
+    o->p50 = NS(v[(n - 1u) / 2u]);
+    o->p95 = NS(v[(uint32_t)((uint64_t)(n - 1u) * 95u / 100u)]);
+    o->p99 = NS(v[(uint32_t)((uint64_t)(n - 1u) * 99u / 100u)]);
+    o->max = NS(v[n - 1u]);
+#undef NS
+    free(v);
 }
 
 static bool owns(const irqf_svcd_t *s, uint64_t caller, uint32_t h)
@@ -205,6 +282,7 @@ int irqf_svc_serve(irqf_svcd_t *s)
         svc_msg_t m;
         struct _msg_info info;
         rcvid_t rcvid = MsgReceive(s->att->chid, &m, sizeof m, &info);
+        uint64_t cc0 = ClockCycles();
         uint64_t now = irqf_qnx_now_ns();
         if (rcvid == -1) {
             if (errno == EINTR) {
@@ -389,6 +467,11 @@ int irqf_svc_serve(irqf_svcd_t *s)
             break;
         }
         rearm(s);
+        if (s->stat_cc != NULL) {   /* receive -> reply sent (incl. any record fsync) */
+            uint64_t d = ClockCycles() - cc0;
+            s->stat_cc[s->stat_n % IRQF_SVC_STAT_RING] = d > 0xFFFFFFFFull ? 0xFFFFFFFFu : (uint32_t)d;
+            s->stat_n++;
+        }
     }
     return 0;
 }

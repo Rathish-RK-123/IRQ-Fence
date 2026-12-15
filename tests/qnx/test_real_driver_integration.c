@@ -345,6 +345,21 @@ static bool wait_state(const char *name, uint32_t state, int ms)
     return false;
 }
 
+/* A quarantine is an EVENT; QUARANTINED is a transient state. With a short
+ * backoff the state can last less than one poll (the fault record is written
+ * durably before the directive, and the backoff deadline may already be due
+ * when the next message is handled), so checks of "a quarantine happened"
+ * wait for the service's quarantine counter, not for the state. */
+static bool wait_quarantines(const char *name, uint64_t want, int ms)
+{
+    irqf_reg_tele_t t;
+    for (uint64_t end = now_ms() + (uint64_t)ms; now_ms() <= end; msleep(10)) {
+        if (tele(C, name, &t) && t.quarantines >= want) {
+            return true;
+        }
+    }
+    return false;
+}
 static bool has_hist(const char *name, uint32_t kind, uint32_t *detail, uint32_t *reason)
 {
     uint32_t h = handle_of(name), n = 0u;
@@ -844,12 +859,13 @@ int main(int argc, char **argv)
               "double unregister -> NOENT");
         pid_t pv = start_drv("contract", SVC, NULL);
         CHECK(pv > 0 && wait_state("contract", 0u, 1000), "driver 'contract' ARMED");
+        unsigned long long m0 = du("contract", "masks");
         dcmd("contract", "bogus-report 8");
-        CHECK(wait_state("contract", 2u, 1000), "8 consecutive protocol violations -> QUARANTINED");
+        CHECK(wait_quarantines("contract", 1u, 3000), "8 consecutive protocol violations -> quarantined");
         tele(C, "contract", &t);
         CHECK(t.reason == 13u && t.proto_violations >= 8u, "reason %s, proto_violations %llu",
               irqf_reason_str(t.reason), (unsigned long long)t.proto_violations);
-        CHECK(has_hist("contract", IRQF_H_CONTRACT, NULL, NULL) && wait_ds("contract", "line_masked", "1", 500),
+        CHECK(has_hist("contract", IRQF_H_CONTRACT, NULL, NULL) && m0 != ~0ull && wait_du_ge("contract", "masks", m0 + 1u, 3000),
               "history: CONTRACT; the driver executed the queued MASK");
         CHECK(exited_ok(stop(pv, SIGTERM, 3000)), "driver 'contract' stopped cleanly");
     }
@@ -989,19 +1005,196 @@ int main(int argc, char **argv)
         pid_t ps = start_drv("rep", SVC, "-b", "100", NULL);
         CHECK(ps > 0 && wait_state("rep", 0u, 1000), "driver 'rep' ARMED");
         dcmd("rep", "report-storm");
-        CHECK(wait_state("rep", 2u, 1000), "driver-reported storm -> QUARANTINED");
+        CHECK(wait_quarantines("rep", 1u, 3000), "driver-reported storm -> quarantined");
         tele(C, "rep", &t);
         CHECK(t.reason == 10u && has_hist("rep", IRQF_H_DRIVER_STORM, NULL, NULL),
               "reason %s (distinct from the bucket's defer-limit), history DRIVER_STORM", irqf_reason_str(t.reason));
         CHECK(wait_state("rep", 0u, 3000), "recovered");
         dcmd("rep", "device-fault");
-        CHECK(wait_state("rep", 2u, 1000), "driver-reported device fault -> QUARANTINED");
+        CHECK(wait_quarantines("rep", 2u, 3000), "driver-reported device fault -> quarantined (2nd quarantine)");
         tele(C, "rep", &t);
         CHECK(t.reason == 3u && has_hist("rep", IRQF_H_DEVICE_FAULT, NULL, NULL),
               "reason %s, history DEVICE_FAULT", irqf_reason_str(t.reason));
         CHECK(wait_state("rep", 0u, 3000), "recovered");
         print_hist("rep");
         CHECK(exited_ok(stop(ps, SIGTERM, 3000)), "driver 'rep' stopped cleanly");
+    }
+
+    /* ---------------------------------------------------------------- T21..T26 hardening */
+    group("T21 OBSERVED mode: advisory only, nothing enforced [SYNTHETIC]");
+    {
+        pid_t po = start_drv("obs", SVC, "-m", "observed", "-B", "rate=200", "-b", "200", NULL);
+        CHECK(po > 0 && wait_ds("obs", "registered", "1", 1000) && ds("obs", "mode", "OBSERVED"),
+              "driver 'obs' registered in OBSERVED mode");
+        unsigned long long m0 = du("obs", "masks"), so0 = du("obs", "source_offs");
+        dcmd("obs", "storm on");
+        CHECK(wait_du_ge("obs", "advisories", 1u, 2000), "storm: the service sent %llu advisory decision(s)",
+              du("obs", "advisories"));
+        unsigned long long e1 = du("obs", "events");
+        msleep(300);
+        unsigned long long e2 = du("obs", "events");
+        tele(C, "obs", &t);
+        CHECK(t.quarantines >= 1u && t.mode == IRQF_MODE_OBSERVED,
+              "service accounted %llu advisory quarantine(s) (state %s, reason %s)",
+              (unsigned long long)t.quarantines, irqf_state_str(t.state), irqf_reason_str(t.reason));
+        CHECK(du("obs", "masks") == m0 && du("obs", "source_offs") == so0 && e2 > e1 + 10u,
+              "nothing enforced: masks %llu, source_offs %llu unchanged; events still flowing (+%llu in 300 ms)",
+              du("obs", "masks"), du("obs", "source_offs"), e2 - e1);
+        CHECK(ds("obs", "line_masked", "0") || du("obs", "events") > e2,
+              "the driver keeps servicing on its own authority (OBSERVED is not containment)");
+        dcmd("obs", "storm off");
+        CHECK(exited_ok(stop(po, SIGTERM, 3000)), "driver 'obs' stopped cleanly");
+    }
+
+    group("T22 driver crash with a PROBE directive outstanding [SYNTHETIC][PROCESS]");
+    {
+        pid_t pp = start_drv("pcrash", SVC, "-b", "300", NULL);
+        CHECK(pp > 0 && wait_state("pcrash", 0u, 1000), "driver 'pcrash' (backoff 300 ms) ARMED");
+        dcmd("pcrash", "storm on");
+        CHECK(wait_state("pcrash", 2u, 2000), "storm -> QUARANTINED");
+        dcmd("pcrash", "storm off");
+        dcmd("pcrash", "crash-in-probe");
+        int st = reap(pp, 4000);
+        CHECK(st != -1 && WIFSIGNALED(st) && WTERMSIG(st) == SIGKILL,
+              "after the backoff the PROBE directive arrived and the driver died inside its probe (SIGKILL)");
+        msleep(100);
+        CHECK(tele(C, "pcrash", &t) && t.live == 0u && t.crashes == 1u,
+              "service: live %u, crashes %u (dying with PROBE outstanding is device evidence)", t.live, t.crashes);
+        CHECK(has_hist("pcrash", IRQF_H_DRIVER_CRASH, NULL, NULL), "history: DRIVER_CRASH");
+        CHECK(t.state != 0u, "not ARMED by the crash (state %s)", irqf_state_str(t.state));
+        pp = start_drv("pcrash", SVC, "-b", "300", NULL);
+        CHECK(pp > 0 && wait_state("pcrash", 0u, 5000), "a restarted driver adopts it and recovers through a real probe");
+        CHECK(exited_ok(stop(pp, SIGTERM, 3000)), "driver 'pcrash' stopped cleanly");
+    }
+
+    group("T23 a second service instance is refused [PROCESS]");
+    {
+        irqf_svc_info_t i0, i1;
+        CHECK(irqf_client_info(C, &i0) == IRQF_OK, "running instance 0x%x", i0.instance);
+        char log[160], b[300];
+        snprintf(log, sizeof log, "%s/svcd-dup.log", STATE);
+        snprintf(b, sizeof b, "%s/irqf-svcd", BIN);
+        char *argv[] = { b, "-s", STATE, "-n", SVC, NULL };
+        pid_t pdup = spawn_v(log, argv);
+        int st = reap(pdup, 3000);
+        CHECK(st != -1 && WIFEXITED(st) && WEXITSTATUS(st) != 0, "duplicate irqf-svcd on the same name exits %d",
+              st != -1 && WIFEXITED(st) ? WEXITSTATUS(st) : -1);
+        CHECK(irqf_client_info(C, &i1) == IRQF_OK && i1.instance == i0.instance && tele(C, "a", &t) && t.live == 1u,
+              "the running instance is unaffected (instance 0x%x, 'a' still live)", i1.instance);
+    }
+
+    group("T24 service killed (SIGKILL) while a driver is inside SERVICE [SYNTHETIC][PROCESS]");
+    {
+        pid_t pk = start_drv("svckill", SVC, "-B", "rate=50", NULL);
+        CHECK(pk > 0 && wait_state("svckill", 0u, 1000), "driver 'svckill' ARMED");
+        uint32_t h0 = handle_of("svckill");
+        dcmd("svckill", "slow-service 400");
+        msleep(150);                                   /* a SERVICE pass is now in progress */
+        irqf_client_close(C);
+        C = NULL;
+        int st = stop(svcd_pid, SIGKILL, 2000);
+        CHECK(st != -1 && WIFSIGNALED(st), "irqf-svcd killed abruptly (SIGKILL) during the driver's SERVICE pass");
+        CHECK(wait_ds("svckill", "registered", "0", 2000) && wait_ds("svckill", "line_masked", "1", 500) &&
+              ds("svckill", "source_enabled", "0"),
+              "the driver detected the loss at its next call and went to its fail-safe state");
+        CHECK(wait_ds("a", "registered", "0", 2000) && ds("a", "line_masked", "1"), "so did driver 'a'");
+        dcmd("svckill", "slow-service 0");
+        svcd_pid = start_svcd(SVC, NULL);
+        CHECK(svcd_pid > 0 && irqf_client_open(&C, SVC) == IRQF_OK, "irqf-svcd restarted, test client reconnected");
+        CHECK(wait_ds("svckill", "registered", "1", 3000) && wait_state("svckill", 0u, 2000) &&
+              wait_ds("a", "registered", "1", 3000) && wait_state("a", 0u, 2000),
+              "both drivers re-registered on their own and are ARMED");
+        CHECK(handle_of("svckill") != h0, "handles of the killed instance are not reused (0x%x -> 0x%x)", h0,
+              handle_of("svckill"));
+        CHECK(exited_ok(stop(pk, SIGTERM, 3000)), "driver 'svckill' stopped cleanly");
+    }
+
+    group("T25 driver fail policy while IRQ-Fence is unavailable [SYNTHETIC][PROCESS]");
+    {
+        pid_t s3 = start_svcd(SVC2, NULL);
+        CHECK(s3 > 0, "separate service %s for this group", SVC2);
+        pid_t pu = start_drv("ug", SVC2, "-F", "ungoverned", "-L", "4", "-B", "rate=200", NULL);
+        CHECK(pu > 0 && wait_ds("ug", "registered", "1", 1000) && ds("ug", "fail_policy", "ungoverned"),
+              "driver 'ug' (policy ungoverned, local budget 4 per 10 ms) registered");
+        CHECK(exited_ok(stop(s3, SIGTERM, 3000)), "service stopped");
+        CHECK(wait_ds("ug", "registered", "0", 2000), "the driver noticed the loss");
+        unsigned long long u0 = du("ug", "ug_serviced");
+        msleep(1000);
+        unsigned long long u1 = du("ug", "ug_serviced");
+        CHECK(ds("ug", "source_enabled", "1") && u1 >= u0 + 150u,
+              "normal device operation continues without the service: %llu events serviced in 1 s at 200 Hz", u1 - u0);
+        uint64_t t0 = now_ms();
+        dcmd("ug", "storm on");
+        msleep(500);
+        dcmd("ug", "storm off");
+        uint64_t dt = now_ms() - t0;
+        unsigned long long u2 = du("ug", "ug_serviced");
+        unsigned long long lim = (dt / 10u + 2u) * 4u;
+        CHECK(du("ug", "ug_throttled") > 0u && u2 - u1 <= lim,
+              "storm without the service: local budget held (%llu services in %llu ms <= %llu, %llu throttled); "
+              "NO quarantine exists without IRQ-Fence", u2 - u1, (unsigned long long)dt, lim, du("ug", "ug_throttled"));
+        s3 = start_svcd(SVC2, NULL);
+        CHECK(s3 > 0 && wait_ds("ug", "registered", "1", 3000), "service back: the driver handed the line over and registered again");
+        irqf_client_t *c3 = NULL;
+        uint32_t hu;
+        char full[64];
+        dname("ug", full, sizeof full);
+        irqf_reg_tele_t tu;
+        bool armed = false;
+        if (irqf_client_open(&c3, SVC2) == IRQF_OK) {
+            for (int k = 0; k < 100 && !armed; k++, msleep(10)) {
+                armed = irqf_client_lookup(c3, full, &hu) == IRQF_OK && irqf_client_tele(c3, hu, &tu) == IRQF_OK &&
+                        tu.state == 0u;
+            }
+        }
+        CHECK(armed, "governed again: ARMED in the restarted service");
+        CHECK(exited_ok(stop(pu, SIGTERM, 3000)), "driver 'ug' stopped cleanly");
+        /* start-up without the service */
+        CHECK(exited_ok(stop(s3, SIGTERM, 3000)), "service stopped again");
+        pid_t ps0 = start_drv("safe0", SVC2, "-B", "rate=100", NULL);
+        CHECK(ps0 == -1003, "policy safe (default): the driver refuses to start without the service (exit 3)");
+        pid_t pu2 = start_drv("ug0", SVC2, "-F", "ungoverned", "-B", "rate=100", NULL);
+        CHECK(pu2 > 0 && ds("ug0", "registered", "0") && wait_du_ge("ug0", "ug_serviced", 20u, 1000),
+              "policy ungoverned: the driver starts and works without the service (%llu serviced)", du("ug0", "ug_serviced"));
+        s3 = start_svcd(SVC2, NULL);
+        CHECK(s3 > 0 && wait_ds("ug0", "registered", "1", 3000), "it registers when the service appears");
+        CHECK(exited_ok(stop(pu2, SIGTERM, 3000)), "driver 'ug0' stopped cleanly");
+        if (c3 != NULL) {
+            irqf_client_close(c3);
+        }
+        CHECK(exited_ok(stop(s3, SIGTERM, 3000)), "service %s stopped cleanly", SVC2);
+    }
+
+    group("T26 registration table limit [API]");
+    {
+        irqf_reg_tele_t lst[IRQF_REG_MAX];
+        uint32_t n0 = 0u;
+        irqf_client_list(C, lst, IRQF_REG_MAX, &n0);
+        uint32_t hs[IRQF_REG_MAX];
+        uint32_t got = 0u;
+        int e = IRQF_OK;
+        for (uint32_t k = 0; k < IRQF_REG_MAX + 1u && e == IRQF_OK; k++) {
+            char nm[32];
+            snprintf(nm, sizeof nm, "lim%u", k);
+            irqf_reg_req_t q = req_dm(nm, FULL);
+            irqf_reg_rep_t rep;
+            e = irqf_client_register(C, &q, &rep);
+            if (e == IRQF_OK) {
+                hs[got++] = rep.handle;
+            }
+        }
+        CHECK(e == IRQF_E_NOSPC && n0 + got == IRQF_REG_MAX,
+              "%u existing + %u new registrations fill the table (%u); the next one -> NOSPC (%s)", n0, got,
+              IRQF_REG_MAX, irqf_strerror(e));
+        CHECK(tele(C, "a", &t) && t.live == 1u && t.state == 0u, "existing drivers unaffected by the full table");
+        uint32_t un = 0u;
+        for (uint32_t k = 0; k < got; k++) {
+            un += irqf_client_unregister(C, hs[k]) == IRQF_OK;
+        }
+        irqf_reg_req_t q = req_dm("limafter", FULL);
+        irqf_reg_rep_t rep;
+        CHECK(un == got && irqf_client_register(C, &q, &rep) == IRQF_OK && irqf_client_unregister(C, rep.handle) == IRQF_OK,
+              "slots are freed by unregistration (%u) and can be used again", un);
     }
 
     /* ---------------------------------------------------------------- T16 */

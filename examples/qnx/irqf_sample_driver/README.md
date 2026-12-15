@@ -30,6 +30,6 @@ irqf-svcctl history demo0
 kill -TERM %2                                         # mask, source off, unregister
 ```
 
-Options: `-n NAME` (required) `-s service` `-p path` `-B backend_args` (synthetic: `rate=HZ,svc_us=N,storm=1`) `-m managed|observed` `-H heartbeat_ms` `-T svc_timeout_ms` `-W hold_window_ms` `-S max_strikes` `-K k_defer` `-b backoff_min_ms` `-N` (no notification: poll) `-P prio` `-v`. Exit code 3 = could not start (e.g. the backend's interrupt is owned by another driver, or the service refused the registration).
+Options: `-n NAME` (required) `-s service` `-p path` `-B backend_args` (synthetic: `rate=HZ,svc_us=N,storm=1`) `-m managed|observed` `-H heartbeat_ms` `-T svc_timeout_ms` `-W hold_window_ms` `-S max_strikes` `-K k_defer` `-b backoff_min_ms` `-N` (no notification: poll) `-P prio` `-F safe|ungoverned` (fail policy while the service is unavailable, default `safe`; `docs/QNX_DRIVER_INTEGRATION.md` §D) `-L n` (ungoverned budget: services per 10 ms tick, default 4) `-t` (kernel-trace user markers for latency measurement) `-v`. Exit code 3 = could not start (e.g. the backend's interrupt is owned by another driver, the service refused the registration, or with `-F safe` the service is not running).
 
 Commands and the full contract: `docs/REAL_DRIVER_INTEGRATION.md`, `docs/DRIVER_API_REFERENCE.md`.

@@ -45,6 +45,7 @@
 #include <sys/iofunc.h>
 #include <sys/neutrino.h>
 #include <sys/stat.h>
+#include <sys/trace.h>
 #include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
@@ -66,8 +67,17 @@ typedef struct {
     uint64_t hb_ns, svc_to_ns, hold_ns, backoff_ns;
     uint32_t max_strikes, k_defer;
     bool want_notify, verbose;
+    bool ungoverned;     /* -F ungoverned: keep the device working without the service */
+    uint32_t ug_budget;  /* -L: services per 10 ms tick allowed while ungoverned */
+    bool trace;          /* -t: kernel-trace user events for latency measurement */
     int prio;
 } opts_t;
+
+/* Kernel trace user events (only with -t; tracelogger records them with the
+ * same ClockCycles timebase as the kernel's interrupt-delivery events). */
+#define TR_IRQ_PULSE   1   /* interrupt pulse received by the driver's event thread */
+#define TR_DECISION    2   /* irqf_client_event() returned the service's decision */
+#define TR_DONE        3   /* every directive of that decision carried out */
 
 static opts_t O;
 static const sample_backend_t *B = &sample_backend;
@@ -85,7 +95,7 @@ typedef struct {
     uint64_t events, events_reported, holds, services, svc_ns_total, svc_ns_max, probes, masks,
              unmasks, src_off, src_on, directive_sets, notifies, heartbeats, failures_reported,
              errors, registrations, reconnects, svc_lost, ungoverned_events, advisories, refused,
-             commands;
+             commands, ug_serviced, ug_throttled;
     int last_err;
 } drv_status_t;
 static drv_status_t G;
@@ -99,7 +109,19 @@ static void bump(uint64_t *p, uint64_t v)
 
 /* fault injection */
 static atomic_uint inj_fail_mask, inj_fail_unmask, inj_fail_srcoff, inj_fail_probe_run, inj_slow_ms;
-static atomic_bool inj_crash_in_service, inj_hang, inj_hb_off;
+static atomic_bool inj_crash_in_service, inj_crash_in_probe, inj_hang, inj_hb_off;
+
+/* ungoverned operation (-F ungoverned, only while the service is unavailable) */
+static uint32_t ug_tick_n;
+static bool ug_held;
+static uint32_t tr_seq;
+
+static void trace_ev(int code)
+{
+    if (O.trace) {
+        (void)TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, code, (int)tr_seq, 0);
+    }
+}
 
 /* mailbox: resource manager thread -> event thread */
 #define MBOX 16u
@@ -132,6 +154,11 @@ static bool take(atomic_uint *a)
     return v > 0u;
 }
 
+/* ---- hardware access (the backend reports line_masked / source_enabled) --- */
+static int hw_mask(void) { return B->mask(bctx); }
+static int hw_unmask(void) { return B->unmask(bctx); }
+static int hw_source(bool on) { return on ? B->source_on(bctx) : B->source_off(bctx); }
+
 /* ---- the driver's own operations (irqf_drv_ops_t) ------------------------ */
 static int op_mask(void *x)
 {
@@ -141,7 +168,7 @@ static int op_mask(void *x)
         return -1;
     }
     bump(&G.masks, 1u);
-    return B->mask(bctx);
+    return hw_mask();
 }
 
 static int op_unmask(void *x)
@@ -152,7 +179,7 @@ static int op_unmask(void *x)
         return -1;
     }
     bump(&G.unmasks, 1u);
-    return B->unmask(bctx);
+    return hw_unmask();
 }
 
 static int op_source_off(void *x)
@@ -163,19 +190,26 @@ static int op_source_off(void *x)
         return -1;
     }
     bump(&G.src_off, 1u);
-    return B->source_off(bctx);
+    return hw_source(false);
 }
 
 static int op_source_on(void *x)
 {
     (void)x;
     bump(&G.src_on, 1u);
-    return B->source_on(bctx);
+    return hw_source(true);
 }
 
 static int op_probe(void *x)
 {
     (void)x;
+    if (atomic_load(&inj_crash_in_probe)) {
+        say("[INJECTED] process dies (SIGKILL) with a PROBE directive outstanding");
+        kill(getpid(), SIGKILL);
+        for (;;) {
+            pause();
+        }
+    }
     if (take(&inj_fail_probe_run)) {
         errno = EIO;
         return -1;
@@ -216,17 +250,33 @@ static int op_service(void *x)
 static const irqf_drv_ops_t OPS = { op_mask, op_unmask, op_source_off, op_source_on, op_probe, op_service };
 
 /* ---- integration ---------------------------------------------------------- */
+/* What the driver does while IRQ-Fence is unavailable is ITS policy (-F):
+ *   safe        the line is masked and the device source is off until the
+ *               service is back (no device operation, no storm possible)
+ *   ungoverned  the device keeps working; the driver applies its own local
+ *               budget of ug_budget services per 10 ms tick and holds the line
+ *               masked for the rest of a tick in which the budget ran out
+ *               (bounded interrupt load without the service; no quarantine). */
 static void go_safe(const char *why)
 {
     if (!G.registered) {
         return;
     }
-    (void)B->mask(bctx);                     /* the driver's own fail-safe state */
-    (void)B->source_off(bctx);
     pthread_mutex_lock(&mu);
     G.registered = false;
     G.svc_lost++;
     pthread_mutex_unlock(&mu);
+    if (O.ungoverned) {
+        ug_tick_n = 0u;
+        ug_held = false;
+        (void)hw_source(true);
+        (void)hw_unmask();
+        say("%s: UNGOVERNED operation (driver policy): device on, local budget %u services per 10 ms",
+            why, O.ug_budget);
+        return;
+    }
+    (void)hw_mask();                         /* the driver's own fail-safe state */
+    (void)hw_source(false);
     say("%s: line masked, device source off until the service is back", why);
 }
 
@@ -376,12 +426,21 @@ static int do_register(void)
 
 static void try_reconnect(void)
 {
-    if (irqf_client_reconnect(C) != IRQF_OK) {
+    if (C == NULL ? irqf_client_open(&C, O.svc) != IRQF_OK : irqf_client_reconnect(C) != IRQF_OK) {
         return;
+    }
+    if (O.ungoverned) {
+        /* Hand the line back in the safe state: the service's answer (ARMED
+         * -> SOURCE_ON|UNMASK, LATCHED -> nothing) decides what comes next. */
+        (void)hw_mask();
+        (void)hw_source(false);
     }
     if (do_register() == IRQF_OK) {
         bump(&G.reconnects, 1u);
         say("service is back: registered again");
+    } else if (O.ungoverned) {
+        (void)hw_source(true);               /* refused: back to ungoverned operation */
+        (void)hw_unmask();
     }
 }
 
@@ -390,11 +449,26 @@ static void on_irq(void)
     B->delivered(bctx);
     bump(&G.events, 1u);
     if (!G.registered) {
-        bump(&G.ungoverned_events, 1u);      /* fail-safe: the line stays masked */
+        bump(&G.ungoverned_events, 1u);
+        if (!O.ungoverned) {
+            return;                          /* fail-safe: the line stays masked */
+        }
+        if (ug_tick_n < O.ug_budget) {       /* local budget, no service involved */
+            ug_tick_n++;
+            (void)op_service(NULL);
+            bump(&G.ug_serviced, 1u);
+            (void)hw_unmask();
+        } else {
+            ug_held = true;                  /* stays masked until the next tick */
+            bump(&G.ug_throttled, 1u);
+        }
         return;
     }
+    tr_seq++;
+    trace_ev(TR_IRQ_PULSE);
     uint32_t pend = 0u;
     int d = irqf_client_event(C, G.handle, &pend);
+    trace_ev(TR_DECISION);
     if (d < 0) {
         on_err(d);
         return;
@@ -416,12 +490,14 @@ static void on_irq(void)
             }
         }
         (void)op_unmask(NULL);
+        trace_ev(TR_DONE);
         return;
     }
     if (d == 0) {
         bump(&G.holds, 1u);                  /* no token: stays masked until a SERVICE directive */
     }
     exec(d);
+    trace_ev(TR_DONE);
 }
 
 static void run_cmd(const char *cmd)
@@ -429,6 +505,13 @@ static void run_cmd(const char *cmd)
     unsigned v;
     int e = 0;
     bump(&G.commands, 1u);
+    bool integration = strcmp(cmd, "report-storm") == 0 || strcmp(cmd, "device-fault") == 0 ||
+                       strcmp(cmd, "device-timeout") == 0 || strncmp(cmd, "health ", 7) == 0 ||
+                       strcmp(cmd, "self-recover") == 0 || strncmp(cmd, "bogus-report", 12) == 0;
+    if (integration && !G.registered) {
+        say("'%s' needs a registration (the service is unavailable)", cmd);
+        return;
+    }
     if (strcmp(cmd, "report-storm") == 0) {
         e = irqf_client_fault(C, G.handle, IRQF_FAULT_STORM, 0);
     } else if (strcmp(cmd, "device-fault") == 0) {
@@ -457,6 +540,8 @@ static void run_cmd(const char *cmd)
         atomic_store(&inj_hang, true);
     } else if (strcmp(cmd, "crash-in-service") == 0) {
         atomic_store(&inj_crash_in_service, true);
+    } else if (strcmp(cmd, "crash-in-probe") == 0) {
+        atomic_store(&inj_crash_in_probe, true);
     } else if (sscanf(cmd, "fail-mask %u", &v) == 1) {
         atomic_store(&inj_fail_mask, v);
     } else if (sscanf(cmd, "fail-unmask %u", &v) == 1) {
@@ -497,6 +582,9 @@ static void shutdown_driver(void)
         pthread_mutex_lock(&mu);
         G.registered = false;
         pthread_mutex_unlock(&mu);
+    } else {
+        (void)hw_mask();                     /* e.g. stopping while ungoverned */
+        (void)hw_source(false);
     }
     B->close(bctx);
     irqf_client_close(C);
@@ -522,6 +610,15 @@ static void *event_main(void *arg)
     int e = irqf_client_open(&C, O.svc);
     if (e == IRQF_OK) {
         e = do_register();
+    }
+    if (e == IRQF_E_UNAVAIL && O.ungoverned) {
+        /* Driver policy: the device starts without IRQ-Fence and joins it
+         * when the service appears (checked every 200 ms). */
+        (void)hw_source(true);
+        (void)hw_unmask();
+        say("integration service unavailable at start: UNGOVERNED operation (driver policy), local budget %u "
+            "services per 10 ms; registering when it appears", O.ug_budget);
+        e = IRQF_OK;
     }
     if (e != IRQF_OK) {
         say("cannot start: %s", irqf_strerror(e));
@@ -567,6 +664,13 @@ static void *event_main(void *arg)
             drain();
             break;
         case C_TICK:
+            if (!G.registered && O.ungoverned) {
+                ug_tick_n = 0u;              /* new local budget period */
+                if (ug_held) {
+                    ug_held = false;
+                    (void)hw_unmask();
+                }
+            }
             if (!G.registered) {
                 if (++rc_ticks >= RECONNECT_TICKS) {
                     rc_ticks = 0u;
@@ -649,6 +753,9 @@ static size_t status_text(char *buf, size_t n)
         (unsigned long long)g.registrations, (unsigned long long)g.reconnects, (unsigned long long)g.svc_lost,
         (unsigned long long)g.ungoverned_events, (unsigned long long)g.advisories,
         (unsigned long long)g.refused, (unsigned long long)g.commands);
+    ADD("fail_policy=%s\nug_budget=%u\nug_serviced=%llu\nug_throttled=%llu\n",
+        O.ungoverned ? "ungoverned" : "safe", O.ug_budget, (unsigned long long)g.ug_serviced,
+        (unsigned long long)g.ug_throttled);
     irqf_reg_tele_t t;
     if (g.registered && irqf_client_tele(C, g.handle, &t) == IRQF_OK) {
         ADD("svc_state=%s\nsvc_reason=%s\nsvc_strikes=%u\nsvc_events=%llu\nsvc_passes=%llu\nsvc_holds=%llu\n"
@@ -760,7 +867,8 @@ static void usage(void)
 {
     fprintf(stderr, "usage: irqf-sample-driver -n NAME [-s svc] [-p path] [-B backend_args] [-m managed|observed]\n"
                     "       [-H heartbeat_ms] [-T svc_timeout_ms] [-W hold_window_ms] [-S max_strikes]\n"
-                    "       [-K k_defer] [-b backoff_min_ms] [-N] [-P prio] [-v]\n");
+                    "       [-K k_defer] [-b backoff_min_ms] [-N] [-P prio] [-F safe|ungoverned] [-L budget]\n"
+                    "       [-t] [-v]\n");
 }
 
 int main(int argc, char **argv)
@@ -769,9 +877,22 @@ int main(int argc, char **argv)
     O.want_notify = true;
     O.prio = 15;
     O.bargs = "";
+    O.ug_budget = 4u;
     int c;
-    while ((c = getopt(argc, argv, "n:s:p:B:m:H:T:W:S:K:b:NP:v")) != -1) {
+    while ((c = getopt(argc, argv, "n:s:p:B:m:H:T:W:S:K:b:NP:F:L:tv")) != -1) {
         switch (c) {
+        case 'F':
+            if (strcmp(optarg, "safe") == 0) {
+                O.ungoverned = false;
+            } else if (strcmp(optarg, "ungoverned") == 0) {
+                O.ungoverned = true;
+            } else {
+                usage();
+                return 2;
+            }
+            break;
+        case 'L': O.ug_budget = (uint32_t)strtoul(optarg, NULL, 10); break;
+        case 't': O.trace = true; break;
         case 'n': O.name = optarg; break;
         case 's': O.svc = optarg; break;
         case 'p': O.path = optarg; break;

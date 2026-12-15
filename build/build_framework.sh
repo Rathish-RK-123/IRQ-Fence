@@ -13,7 +13,7 @@ CFLAGS="${CCFLAGS:-} -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror"
 CORE="core/irqf_bucket.c core/irqf_fsm.c core/irqf_gov.c core/irqf_registry.c core/irqf_config.c core/irqf_ring.c core/irqf_stats.c \
 telemetry/irqf_record.c telemetry/irqf_tele.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c supervisor/irqf_sup_fsm.c"
 POSIX="telemetry/irqf_mirror.c ledger/irqf_ledger_store.c"
-QNXL="fw/qnx/irqf_qnx_compat.c fw/qnx/irqf_qnx_line.c fw/qnx/irqf_host.c fw/qnx/irqf_svc_server.c"
+QNXL="fw/qnx/irqf_qnx_compat.c fw/qnx/irqf_qnx_line.c fw/qnx/irqf_host.c fw/qnx/irqf_svc_server.c fw/qnx/irqf_state_index.c"
 MOCK="adapters/mock/irqf_mock_dev.c"
 CLIENT="fw/client/irqf_client.c"
 echo "# $(uname -a)"
@@ -49,11 +49,14 @@ $CC $CFLAGS -o $OUT/irqf-ledgerd    qnx/irqf_ledgerd.c ledger/irqf_ledger.c ledg
 $CC $CFLAGS -o $OUT/irqf-tele       tools/irqf_tele_dump.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_tele.c telemetry/irqf_record.c telemetry/irqf_mirror.c
 $CC $CFLAGS -o $OUT/irqf-sigdfl     tools/irqf_sigdfl.c
 $CC $CFLAGS -o $OUT/irqf-timing     tools/irqf_timing.c
+$CC $CFLAGS -o $OUT/irqf-kev-latency tools/irqf_kev_latency.c
 # tests
 $CC $CFLAGS -o $OUT/irqf-test-fw  tests/test_framework.c $L
 $CC $CFLAGS -o $OUT/irqf-test-qnx tests/qnx/test_qnx_fw.c fw/qnx/irqf_mock_driver.c $OUT/libirqf_client.a $L
 # real driver integration: public client API + separate irqf-svcd / irqf-sample-driver processes
 $CC $CFLAGS -Iinclude -o $OUT/irqf-test-rdi tests/qnx/test_real_driver_integration.c $OUT/libirqf_client.a
+# measurement (public client API only)
+$CC $CFLAGS -Iinclude -o $OUT/irqf-bench tests/qnx/bench_integration.c $OUT/libirqf_client.a
 set +x
 echo "== platform-independence check of the generic build"
 P=0
