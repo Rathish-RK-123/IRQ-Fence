@@ -1,0 +1,36 @@
+﻿# branch binaries built natively on the target (NOT committed; hashes only)
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+Tue Dec 15 11:32:07 UTC 2026
+## generic framework (out/fw)
+393acf7753ae5e4e0d05a5843dbec9c03168200adf9c8e7c4ddf0ab9d31e1463  out/fw/irqf-caps
+09d2ab45ac94310c37db91d2a6cb757aa18acf5fe4fb37d2cb648d6296bfe171  out/fw/irqf-guard
+87b381b382bc7f55aa43e06a55e9c8f782c97be8337091882c253e36a239ca2a  out/fw/irqf-host-mock
+55e3aa4a33db1a9b2c704a50c6c7ad6c8b29f428f226556b356d6750c03eda99  out/fw/irqf-ledgerd
+69d9711fae3789b2982af287ecb33e8c66d2a6b96d8b983c9d83516b9757e37b  out/fw/irqf-mockdrv
+b8d8941ea427fb8f1f6176796591b45b93171aad3e932bef8c211d49fbe549f7  out/fw/irqf-sigdfl
+39cc2da0d918a59d8e1f6994278ae21302f86d1f6d687d4c893ec54dd7392f60  out/fw/irqf-supervisor
+36118d1577b85d63125c1668010944d505878c07664d306acaaccc68383048eb  out/fw/irqf-svcctl
+b52f05c2e190847b6cac0064058202652614d5d170e8a2987b4cc298125dddb0  out/fw/irqf-svcd
+186a4af317529ddfcda3567b5e93ab97c5640db290d06a9acd7ee8ab7523046d  out/fw/irqf-tele
+ca0f5846e482b94af3a608a97f51bf11c5824a130632a34bbc86797a8701faba  out/fw/irqf-test-fw
+a819b0b64895f1d9b3f2b2b101d4df9b5d3a56082acb4881847a2ae449f0f18f  out/fw/irqf-test-qnx
+757b42f47da70ea6473b134fc331a7770e18e1d5d88d29a2f25573ae6ea99fa5  out/fw/irqf-timing
+71529ac3c23ff07cb2a7e5d9b9b16a4299b2217b12290030a9a6f74714ec79d7  out/fw/libirqf_client.a
+c657428c477c9c3207e6822981bfb7d185f905b443f86d1165910012324d6d9d  out/fw/libirqf_core.a
+e2248d6ab0713afac7dd537c0846915a48eba3a71ffe67238c174598d1d948f8  out/fw/libirqf_qnx.a
+## Raspberry Pi 4 reference adapter (out/rpi4)
+09d2ab45ac94310c37db91d2a6cb757aa18acf5fe4fb37d2cb648d6296bfe171  out/rpi4/irqf-guard
+07fb89297d4fa65081476b68c1e31c80a30a7b03a25df2dd0f8343bbcc3b64c9  out/rpi4/irqf-host-pl011
+7201cb53ba0d6ff81a571873e7d4b3e664cb0125ad19ac2eccd2250bc630cb71  out/rpi4/irqf-host-pl011-test
+55e3aa4a33db1a9b2c704a50c6c7ad6c8b29f428f226556b356d6750c03eda99  out/rpi4/irqf-ledgerd
+39cc2da0d918a59d8e1f6994278ae21302f86d1f6d687d4c893ec54dd7392f60  out/rpi4/irqf-supervisor
+5b2ff99503cc6b064bf42a82398cd8e19b3718282c59156857af981e1ea3acfd  out/rpi4/irqf-test-core
+757b42f47da70ea6473b134fc331a7770e18e1d5d88d29a2f25573ae6ea99fa5  out/rpi4/irqf-timing
+5f21ab67f7ed3f311b461b4d6be1c6be5fd99514ae7faa3c96e8b9f991204c07  out/rpi4/devc-irqf
+1c95dc49e3bc281acf60af3aa32f2bfaf069e322ebe7c6a33f907a1cc4200683  out/rpi4/devc-irqf-test
+bd5d77f8af7c9fab14452805f9d82b09163db7094832d8c72666a0a360280cfc  out/rpi4/pl011-clkprobe
+f6e580b5dca1a12e2743db47c8dea3954819061e05a52763d7a84366a31b8ad7  out/rpi4/pl011-peek
+## the RC2 binary set is identical to the one the RC2 regression ran with: yes
+## deployed build 29 (/data/IRQ-Fence/bin) after all branch tests vs. before: identical
+[ssh exit 0]

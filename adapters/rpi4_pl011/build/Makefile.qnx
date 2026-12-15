@@ -1,0 +1,57 @@
+# QNX OS 8.0 AArch64 build (gate Q1). Needs the QNX SDP 8.0.5 environment
+# (qnxsdp-env.bat / qnxsdp-env.sh sets QNX_HOST, QNX_TARGET, PATH).
+# NOT RUN: the SDP is not installed on the build host. The verified route is the
+# native on-target build, adapters/rpi4_pl011/build/build_rpi4_legacy.sh (same sources and flags; RC2
+# source lists kept identical to it).
+#   make -f adapters/rpi4_pl011/build/Makefile.qnx            # release
+#   make -f adapters/rpi4_pl011/build/Makefile.qnx TEST=1     # adds -DIRQF_TEST (synthetic stuck source, -x)
+CC       = qcc
+VARIANT  = -Vgcc_ntoaarch64le
+CFLAGS   = $(VARIANT) -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror
+ifeq ($(TEST),1)
+CFLAGS  += -DIRQF_TEST
+endif
+CORE     = core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c \
+           telemetry/irqf_tele.c telemetry/irqf_mirror.c adapters/rpi4_pl011/pl011.c core/irqf_ring.c \
+           core/irqf_stats.c
+LEDGER   = ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c
+OUT      = out/aarch64le
+
+all: $(OUT)/devc-irqf $(OUT)/irqf-guard $(OUT)/irqf-supervisor $(OUT)/irqf-ledgerd \
+     $(OUT)/irqf-test-core $(OUT)/pl011-peek $(OUT)/pl011-clkprobe $(OUT)/irqf-timing
+
+$(OUT)/devc-irqf: $(CORE) adapters/rpi4_pl011/irqf_drv.c adapters/rpi4_pl011/irqf_dev.c adapters/rpi4_pl011/irqf_pty.c
+	mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $@ $(CORE) adapters/rpi4_pl011/irqf_drv.c adapters/rpi4_pl011/irqf_dev.c adapters/rpi4_pl011/irqf_pty.c
+
+$(OUT)/irqf-guard: guard/irqf_guard.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_record.c telemetry/irqf_mirror.c
+	mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $@ guard/irqf_guard.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_record.c telemetry/irqf_mirror.c
+
+$(OUT)/irqf-supervisor: supervisor/irqf_supervisor.c supervisor/irqf_sup_fsm.c
+	mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $@ supervisor/irqf_supervisor.c supervisor/irqf_sup_fsm.c
+
+$(OUT)/irqf-ledgerd: qnx/irqf_ledgerd.c $(LEDGER)
+	mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $@ qnx/irqf_ledgerd.c $(LEDGER)
+
+# the host test suite cross-compiled, to run on the Pi (QNX_TARGET_SOFTWARE_TEST)
+$(OUT)/irqf-test-core: $(CORE) $(LEDGER) supervisor/irqf_sup_fsm.c tests/test_core.c
+	mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $@ $(CORE) $(LEDGER) supervisor/irqf_sup_fsm.c tests/test_core.c
+
+$(OUT)/pl011-peek: adapters/rpi4_pl011/tools/pl011_peek.c
+	mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $@ adapters/rpi4_pl011/tools/pl011_peek.c
+
+$(OUT)/pl011-clkprobe: adapters/rpi4_pl011/tools/pl011_clkprobe.c
+	mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $@ adapters/rpi4_pl011/tools/pl011_clkprobe.c
+
+$(OUT)/irqf-timing: tools/irqf_timing.c
+	mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $@ tools/irqf_timing.c
+
+clean:
+	rm -rf $(OUT)

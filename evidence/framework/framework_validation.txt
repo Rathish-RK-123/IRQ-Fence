@@ -1,0 +1,217 @@
+﻿# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Tue Dec 15 11:27:57 UTC 2026
+
+########## B1 portable core: strict ISO C11, no QNX headers, include audit, tests
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+== include audit (only ISO C headers allowed)
+only ISO C headers: ok
+no platform token in any code line: ok
+== compile (CFLAGS=-std=c11 -pedantic-errors -O2 -g -Wall -Wextra -Wshadow -Werror, no _QNX_SOURCE)
++ set +x
+== portable tests
+framework: 448 passed, 0 failed (portable; simulated events only)
+rc=0
+
+########## B2 generic QNX framework build (-Werror), PL011-symbol check
+rc=0
+== platform-independence check of the generic build
+  no PL011 / device-memory symbol in any generic binary or library: ok
+irqf-caps irqf-guard irqf-host-mock irqf-ledgerd irqf-mockdrv irqf-sigdfl irqf-supervisor irqf-svcctl irqf-svcd irqf-tele irqf-test-fw irqf-test-qnx irqf-timing libirqf_client.a libirqf_core.a libirqf_qnx.a 
+
+########## T1 portable framework tests (QNX build of the same sources)
+framework: 448 passed, 0 failed (portable; simulated events only)
+
+########## T2 capability report and requirement checks
+IRQ-Fence QNX capability report
+  compiled for _NTO_VERSION 800 (verified release)
+  running on   QNX 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B (matches compiled release)
+  cpus 4, system tick 1000000 ns
+  compile-time: INTR_EXCLUSIVE=1 INTR_NO_UNMASK=1 INTR_TRK_MSK=1 TIMER_PRECISE=1 SCHED_SPORADIC=1 REG_EVENTS=1 AID_INTERRUPT=1 CHF_PRIVATE=1
+  yes channel+pulses
+  yes timer_create(CLOCK_MONOTONIC)
+  yes TIMER_PRECISE
+  yes shared memory
+  no  I/O privilege (ThreadCtl _NTO_TCTL_IO)
+  yes name service (/dev/name/local)
+  yes exclusive InterruptAttachEvent (compiled)
+  yes MsgRegisterEvent (compiled)
+  no  root
+requirement 'synth': met
+rc=0 (qnxuser, synth)
+rc=1 (qnxuser, owned: must fail safe)
+requirement 'owned': NOT MET (missing: I/O privilege (ThreadCtl _NTO_TCTL_IO);)
+requirement 'owned': met
+rc=0 (root, owned)
+
+########## T3 QNX integration suite (in-process services, mock drivers, child processes)
+rc=0
+# irqf-test-qnx: service irqf/test.40235057, records /tmp/irqf_test_state.40235057 (all interrupts SIMULATED)
+  yes channel+pulses
+  yes timer_create(CLOCK_MONOTONIC)
+  yes TIMER_PRECISE
+  yes shared memory
+  yes I/O privilege (ThreadCtl _NTO_TCTL_IO)
+  yes name service (/dev/name/local)
+  yes exclusive InterruptAttachEvent (compiled)
+  yes MsgRegisterEvent (compiled)
+  yes root
+## negotiation and unsupported capabilities
+## normal traffic (managed, notify)
+  normal: events=299 server=299 services=301 raised=300 serviced=299 svc_max_ns=685 errors=0
+## synthetic storm -> quarantine -> LATCHED
+  storm: state=LATCHED strikes=5 reason=1 events=174 holds=40 probes=4 notifies=41 errors=0
+## synthetic storm that heals (polling driver)
+  heal: state=ARMED strikes=1 quarantines=1 probes=1 polls=9 events=40 masked=0 src_on=1 err=0
+## observed mode
+  observed: events=15769 services=15769 unadmitted=14741 quarantines=4 advisories=4 state=QUARANTINED
+## concurrency
+  concurrency: 8 drivers x 250 Hz + 1 storming: 8/8 clean, 3984 events; storm neighbour LATCHED strikes=5
+## ownership (child process)
+  ownership child rc=0 (0 = all refusals/permissions as specified)
+  ownership: 2 queued directive set(s), union 0xb, last poll 0
+## driver death in SERVICE (child processes)
+mockdrv dies: [SYNTHETIC] dying with a SERVICE directive outstanding
+mockdrv dies: [SYNTHETIC] dying with a SERVICE directive outstanding
+mockdrv dies: [SYNTHETIC] dying with a SERVICE directive outstanding
+  death evidence: crashes=3 state=LATCHED reason=5 health=3
+## persistence and fail-safe record
+## per-CPU budget admission
+# service: msgs=41348 notifies=145 notify_failed=1 disconnects=4
+qnx-integration: 95 passed, 0 failed (QNX 8.0 APIs; simulated interrupts)
+
+########## H1 generic host + mock device: normal traffic 2 s @ 1 kHz
+irqf-host-mock: device=mock tau=250us B=4 state=ARMED strikes=0 precise_timer=1
+irqf-host-mock: final state=STOPPING strikes=0 crashes=0 reason=0 irqs=2000 passes=2040 holds=0 quarantines=0 probes=0 sentinel=40 u1_viol=0 svc_n=2040 svc_max_us=0.7 probe_fail=0 contain_max_ms=0.000 precise_timer=1
+irqf-host-mock: device raised=2001 serviced=2001 idle=39 probes=0 line_events=2001 (SYNTHETIC)
+rc=0
+
+########## H2 synthetic storm that never heals -> 5 strikes -> LATCHED; restart stays LATCHED
+irqf-host-mock: device=mock tau=250us B=4 state=ARMED strikes=0 precise_timer=1
+irqf-host-mock: [SYNTHETIC] storm started (stuck cause)
+irqf-host-mock: contained (mask + source off) 6.964 ms after the first refused interrupt of the episode
+irqf-host-mock: contained (mask + source off) 7.005 ms after the first refused interrupt of the episode
+irqf-host-mock: contained (mask + source off) 7.008 ms after the first refused interrupt of the episode
+irqf-host-mock: contained (mask + source off) 7.005 ms after the first refused interrupt of the episode
+irqf-host-mock: t=1866.525 ms -> LATCHED strikes=5 reason=1 irqs=224 passes=224 holds=40
+irqf-host-mock: contained (mask + source off) 6.998 ms after the first refused interrupt of the episode
+irqf-host-mock: final state=STOPPING strikes=5 crashes=0 reason=1 irqs=224 passes=224 holds=40 quarantines=5 probes=4 sentinel=5 u1_viol=0 svc_n=224 svc_max_us=0.6 probe_fail=0 contain_max_ms=7.008 precise_timer=1
+irqf-host-mock: device raised=600 serviced=219 idle=5 probes=4 line_events=224 (SYNTHETIC)
+rc=0
+irqf-host-mock: device=mock tau=250us B=4 state=LATCHED strikes=5 precise_timer=1
+irqf-host-mock: final state=STOPPING strikes=5 crashes=0 reason=1 irqs=0 passes=0 holds=0 quarantines=0 probes=0 sentinel=0 u1_viol=0 svc_n=0 svc_max_us=0.0 probe_fail=0 contain_max_ms=0.000 precise_timer=1
+irqf-host-mock: device raised=200 serviced=0 idle=0 probes=0 line_events=0 (SYNTHETIC)
+rc=0
+
+########## H3 operator RESET by SIGHUP while the parent ignores SIGHUP (RC2 L-50)
+rc=0
+irqf-host-mock: device=mock tau=250us B=4 state=LATCHED strikes=5 precise_timer=1
+irqf-host-mock: t=1026.980 ms -> PROBING strikes=0 reason=0 irqs=0 passes=0 holds=0
+irqf-host-mock: t=1102.294 ms -> ARMED strikes=0 reason=0 irqs=41 passes=41 holds=1
+irqf-host-mock: t=3001.294 ms -> STOPPING strikes=0 reason=0 irqs=991 passes=1029 holds=1
+irqf-host-mock: final state=STOPPING strikes=0 crashes=0 reason=0 irqs=991 passes=1029 holds=1 quarantines=0 probes=1 sentinel=38 u1_viol=0 svc_n=1029 svc_max_us=0.8 probe_fail=0 contain_max_ms=0.000 precise_timer=1
+mirror /tmp/irqf_fwv2.rec: magic ok, seq=5 latched=0 reason=0(none) strikes=0 crashes=0 t=12520.465 s (boot-relative)
+
+########## H4 synthetic storm that heals after one device reset
+irqf-host-mock: device=mock tau=250us B=4 state=ARMED strikes=0 precise_timer=1
+irqf-host-mock: [SYNTHETIC] storm started (stuck cause)
+irqf-host-mock: contained (mask + source off) 6.951 ms after the first refused interrupt of the episode
+irqf-host-mock: final state=STOPPING strikes=1 crashes=0 reason=1 irqs=410 passes=444 holds=8 quarantines=1 probes=1 sentinel=35 u1_viol=0 svc_n=444 svc_max_us=0.6 probe_fail=0 contain_max_ms=6.951 precise_timer=1
+irqf-host-mock: device raised=400 serviced=409 idle=35 probes=1 line_events=410 (SYNTHETIC)
+rc=0
+
+########## H5 probe always fails -> LATCHED
+irqf-host-mock: device=mock tau=250us B=4 state=ARMED strikes=0 precise_timer=1
+irqf-host-mock: [SYNTHETIC] storm started (stuck cause)
+irqf-host-mock: contained (mask + source off) 6.950 ms after the first refused interrupt of the episode
+irqf-host-mock: t=1837.170 ms -> LATCHED strikes=5 reason=4 irqs=92 passes=96 holds=8
+irqf-host-mock: contained (mask + source off) 6.950 ms after the first refused interrupt of the episode
+irqf-host-mock: final state=STOPPING strikes=5 crashes=0 reason=4 irqs=92 passes=96 holds=8 quarantines=5 probes=4 sentinel=5 u1_viol=0 svc_n=96 svc_max_us=0.7 probe_fail=4 contain_max_ms=6.950 precise_timer=1
+irqf-host-mock: device raised=600 serviced=91 idle=5 probes=4 line_events=92 (SYNTHETIC)
+rc=0
+
+########## H6 guard (unchanged RC2 supervisor) + host crashing in SERVICE x3 -> evidence -> LATCHED
+irqf-guard: spawned pid 40362034
+irqf-host-mock: device=mock tau=250us B=4 state=ARMED strikes=0 precise_timer=1
+irqf-host-mock: [SYNTHETIC] raising SIGSEGV in phase SERVICE
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 1
+irqf-guard: spawned pid 40366130
+irqf-host-mock: device=mock tau=250us B=4 state=ARMED strikes=0 precise_timer=1
+irqf-host-mock: [SYNTHETIC] raising SIGSEGV in phase SERVICE
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 2
+irqf-guard: spawned pid 40370226
+irqf-host-mock: device=mock tau=250us B=4 state=ARMED strikes=0 precise_timer=1
+irqf-host-mock: [SYNTHETIC] raising SIGSEGV in phase SERVICE
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 3 -> LATCHED
+irqf-guard: spawned pid 40382514
+irqf-host-mock: device=mock tau=250us B=4 state=LATCHED strikes=0 precise_timer=1
+irqf-host-mock: final state=STOPPING strikes=0 crashes=3 reason=5 irqs=0 passes=0 holds=0 quarantines=0 probes=0 sentinel=0 u1_viol=0 svc_n=0 svc_max_us=0.0 probe_fail=0 contain_max_ms=0.000 precise_timer=1
+irqf-host-mock: device raised=1000 serviced=0 idle=0 probes=0 line_events=0 (SYNTHETIC)
+irqf-guard: driver exited (status 0), not restarting
+
+########## D1 service daemon as a separate process; drivers and operator as other processes
+service: fwv.38072367
+api 1 scaps 0x7f registrations 0/32 built for _NTO_VERSION 800 sentinel 50 ms
+rc=0 (qnxuser client)
+-- normal driver (notification), qnxuser
+mockdrv nic0: mode=2 state=ARMED strikes=0 reason=0 events=749(server 749) services=751 probes=0 notifies=3 polls=3 errors=0 last_err=0 raised=750 serviced=749 proto_viol=0 line_masked=1 source_on=1 (SIMULATED)
+rc=0
+-- storming driver, never heals (notification), qnxuser, kept registered
+mockdrv disk0: mode=2 state=LATCHED strikes=5 reason=1 events=174(server 174) services=171 probes=4 notifies=41 polls=41 errors=0 last_err=0 raised=250 serviced=169 proto_viol=0 line_masked=1 source_on=0 (SIMULATED)
+rc=0
+-- polling driver with -W 200 whose storm heals
+mockdrv gpio0: mode=2 state=ARMED strikes=1 reason=1 events=170(server 170) services=169 probes=1 notifies=0 polls=9 errors=0 last_err=0 raised=150 serviced=169 proto_viol=0 line_masked=1 source_on=1 (SIMULATED)
+rc=0
+-- 16 registrations in 16 threads on one connection
+mockdrv bulk.14: mode=2 state=ARMED strikes=0 reason=0 events=299(server 299) services=303 probes=0 notifies=5 polls=5 errors=0 last_err=0 raised=300 serviced=299 proto_viol=0 line_masked=1 source_on=1 (SIMULATED)
+mockdrv bulk.15: mode=2 state=ARMED strikes=0 reason=0 events=299(server 299) services=303 probes=0 notifies=5 polls=5 errors=0 last_err=0 raised=300 serviced=299 proto_viol=0 line_masked=1 source_on=1 (SIMULATED)
+rc=0
+-- CPU budget: 40 us per pass on cpu 1
+mockdrv budget0: mode=2 state=ARMED strikes=0 reason=0 events=49(server 49) services=54 probes=0 notifies=6 polls=6 errors=0 last_err=0 raised=50 serviced=49 proto_viol=0 line_masked=1 source_on=1 (SIMULATED)
+rc=0
+-- OBSERVED driver with a storm: advisory only
+mockdrv sensor0: mode=3 state=LATCHED strikes=5 reason=1 events=25087(server 25087) services=25087 probes=0 notifies=0 polls=0 errors=0 last_err=0 raised=0 serviced=25087 proto_viol=0 line_masked=1 source_on=1 (SIMULATED)
+rc=0
+-- OWNED requested from the service: refused (never takes an interrupt)
+mockdrv owned0: REFUSED: capability or mode not supported
+rc=1 (1 expected)
+-- operator view
+disk0                managed  LATCHED     strikes=5 crashes=0 reason=1 health=dead events=174 passes=171 holds=40 quarantines=5 probes=4 svc_max_us=0.3 over_cost=0 proto_viol=0 unadmitted=0 faults=0 pending=0 dropped=0
+1 registration(s)
+disk0                managed  LATCHED     strikes=5 crashes=0 reason=1 health=dead events=174 passes=171 holds=40 quarantines=5 probes=4 svc_max_us=0.3 over_cost=0 proto_viol=0 unadmitted=0 faults=0 pending=0 dropped=0
+irqf-svcctl: recover: not the owner
+rc=1 (qnxuser, not owner: refused)
+irqf-svcctl: recover: not valid in the current state
+rc=1 (root operator; the owner has exited: nobody can probe)
+irqf-svcd: serving /dev/name/local/irqf/fwv.38072367, state /tmp/irqf_fwv_state.38072367, scaps 0x7f
+irqf-svcd: stopped: msgs=62529 notifies=104 notify_failed=0 disconnects=12
+records: budget0.rec
+bulk.0.rec
+bulk.1.rec
+bulk.10.rec
+bulk.11.rec
+bulk.12.rec
+bulk.13.rec
+bulk.14.rec
+bulk.15.rec
+bulk.2.rec
+bulk.3.rec
+bulk.4.rec
+bulk.5.rec
+bulk.6.rec
+bulk.7.rec
+bulk.8.rec
+bulk.9.rec
+disk0.rec
+gpio0.rec
+nic0.rec
+sensor0.rec
+
+########## END
+stray: 0
+names: 0   shm: 0
+interrupts attached by this run: none (pidin irqs 0x99 owners: 0)
+[ssh exit 0]

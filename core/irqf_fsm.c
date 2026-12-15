@@ -360,6 +360,48 @@ irqf_act_t irqf_fsm_on_stop(irqf_fsm_t *f, uint64_t now_ns)
     return a;
 }
 
+irqf_act_t irqf_fsm_on_fault(irqf_fsm_t *f, uint64_t now_ns, irqf_reason_t why, bool latch)
+{
+    irqf_act_t a = {0u, 0u};
+    switch (f->state) {
+    case IRQF_ARMED:
+    case IRQF_DEFERRED:
+    case IRQF_PROBING:
+        if (latch && f->strikes + 1u < f->cfg.max_strikes) {
+            f->strikes = f->cfg.max_strikes - 1u;   /* the strike below latches */
+        }
+        quarantine(f, &a, now_ns, why);
+        break;
+    case IRQF_QUARANTINED:
+        if (latch) {
+            do_disarm(f, &a);
+            if (f->strikes < f->cfg.max_strikes) {
+                f->strikes = f->cfg.max_strikes;
+            }
+            f->last_reason = why;
+            enter(f, IRQF_LATCHED, now_ns);
+            a.flags |= IRQF_A_LATCH_SAVE;
+        }
+        break;
+    default:            /* LATCHED, STOPPING: already contained */
+        break;
+    }
+    return a;
+}
+
+irqf_act_t irqf_fsm_on_recover(irqf_fsm_t *f, uint64_t now_ns)
+{
+    irqf_act_t a = {0u, 0u};
+    if (f->state == IRQF_QUARANTINED) {
+        do_disarm(f, &a);
+        f->ctr.probes++;
+        a.flags |= IRQF_A_PROBE;
+    } else if (f->state == IRQF_LATCHED) {
+        a = irqf_fsm_on_reset(f, now_ns);
+    }
+    return a;
+}
+
 bool irqf_budget_check(const irqf_cfg_t *cfg, uint64_t window_ns, uint64_t c_ns,
                        uint64_t c_o_ns, uint64_t budget_ns, uint64_t *demand_ns)
 {

@@ -1,0 +1,10 @@
+﻿# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Tue Dec 15 11:30:59 UTC 2026
+run 1 rc=0 qnx-integration: 95 passed, 0 failed (QNX 8.0 APIs; simulated interrupts)
+run 2 rc=0 qnx-integration: 95 passed, 0 failed (QNX 8.0 APIs; simulated interrupts)
+run 3 rc=0 qnx-integration: 95 passed, 0 failed (QNX 8.0 APIs; simulated interrupts)
+run 4 rc=0 qnx-integration: 95 passed, 0 failed (QNX 8.0 APIs; simulated interrupts)
+run 5 rc=0 qnx-integration: 95 passed, 0 failed (QNX 8.0 APIs; simulated interrupts)
+leftover state dirs: 0
+stray: 0
+[ssh exit 0]

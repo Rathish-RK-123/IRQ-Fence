@@ -1,0 +1,118 @@
+﻿rc=0
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Tue Dec 15 11:15:41 UTC 2026
+0x99 owners at start: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+
+########## G0 [QTS] refusals: no base/vector default, UART0, -x without -L / release build
+[g0a] rc=2
+[g0a] irqf-host-pl011: -b base and -i vector are required (no defaults)
+[g0b] rc=2
+[g0b] irqf-host-pl011: UART0 is refused
+[g0c] rc=2
+[g0c] irqf-host-pl011: -x is only allowed with -L
+[g0d] rc=2
+[g0d] irqf-host-pl011: -x needs a build with -DIRQF_TEST
+
+########## G1 [RHI] generic host attaches 153 exclusively, loopback self-test, idle 3 s, stops
+attached: 		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+rc=0
+irqf-host-pl011: base=0xfe201400 vector=153 loopback=1
+irqf-host-pl011: device=pl011 tau=250us B=4 state=ARMED strikes=0 precise_timer=1
+irqf-host-pl011: t=3002.803 ms -> STOPPING strikes=0 reason=0 irqs=0 passes=60 holds=0
+irqf-host-pl011: final state=STOPPING strikes=0 crashes=0 reason=0 irqs=0 passes=60 holds=0 quarantines=0 probes=0 sentinel=60 u1_viol=0 svc_n=60 svc_max_us=1.5 probe_fail=0 contain_max_ms=0.000 precise_timer=1
+irqf-host-pl011: uart rx_bytes=0 tx_bytes=0 selftest_fail=0
+after stop 0x99 owners: 0   IMSC=0xfe201400+0x038 = 0x00000000
+
+########## G2 [SFI on RHI] stuck TX cause: generic FSM quarantines, backs off, probes, LATCHES (3 trials)
+[trial 1] rc=0
+[trial 1] irqf-host-pl011: base=0xfe201400 vector=153 loopback=1 [SYNTHETIC STUCK SOURCE]
+[trial 1] irqf-host-pl011: device=pl011 tau=250us B=4 state=ARMED strikes=0 precise_timer=1
+[trial 1] irqf-host-pl011: t=37.196 ms -> QUARANTINED strikes=1 reason=1 irqs=31 passes=30 holds=8
+[trial 1] irqf-host-pl011: contained (mask + source off) 6.638 ms after the first refused interrupt of the episode
+[trial 1] irqf-host-pl011: t=108.702 ms -> PROBING strikes=1 reason=1 irqs=31 passes=30 holds=8
+[trial 1] irqf-host-pl011: t=142.877 ms -> QUARANTINED strikes=2 reason=1 irqs=61 passes=59 holds=16
+[trial 1] irqf-host-pl011: contained (mask + source off) 6.329 ms after the first refused interrupt of the episode
+[trial 1] irqf-host-pl011: t=316.708 ms -> PROBING strikes=2 reason=1 irqs=61 passes=59 holds=16
+[trial 1] irqf-host-pl011: t=349.534 ms -> QUARANTINED strikes=3 reason=1 irqs=91 passes=88 holds=24
+[trial 1] irqf-host-pl011: contained (mask + source off) 6.326 ms after the first refused interrupt of the episode
+[trial 1] irqf-host-pl011: t=724.703 ms -> PROBING strikes=3 reason=1 irqs=91 passes=88 holds=24
+[trial 1] irqf-host-pl011: t=761.852 ms -> QUARANTINED strikes=4 reason=1 irqs=121 passes=117 holds=32
+[trial 1] irqf-host-pl011: contained (mask + source off) 6.338 ms after the first refused interrupt of the episode
+[trial 1] irqf-host-pl011: t=1532.703 ms -> PROBING strikes=4 reason=1 irqs=121 passes=117 holds=32
+[trial 1] irqf-host-pl011: t=1566.884 ms -> LATCHED strikes=5 reason=1 irqs=151 passes=146 holds=40
+[trial 1] irqf-host-pl011: contained (mask + source off) 6.331 ms after the first refused interrupt of the episode
+[trial 1] irqf-host-pl011: t=3001.626 ms -> STOPPING strikes=5 reason=1 irqs=151 passes=146 holds=40
+[trial 1] irqf-host-pl011: final state=STOPPING strikes=5 crashes=0 reason=1 irqs=151 passes=146 holds=40 quarantines=5 probes=4 sentinel=0 u1_viol=0 svc_n=146 svc_max_us=3.7 probe_fail=0 contain_max_ms=6.638 precise_timer=1
+[trial 1] irqf-host-pl011: uart rx_bytes=120 tx_bytes=120 selftest_fail=0
+[trial 1] IMSC after: 0xfe201400+0x038 = 0x00000000
+[trial 2] rc=0
+[trial 2] irqf-host-pl011: base=0xfe201400 vector=153 loopback=1 [SYNTHETIC STUCK SOURCE]
+[trial 2] irqf-host-pl011: device=pl011 tau=250us B=4 state=ARMED strikes=0 precise_timer=1
+[trial 2] irqf-host-pl011: t=39.327 ms -> QUARANTINED strikes=1 reason=1 irqs=31 passes=30 holds=8
+[trial 2] irqf-host-pl011: contained (mask + source off) 6.669 ms after the first refused interrupt of the episode
+[trial 2] irqf-host-pl011: t=108.749 ms -> PROBING strikes=1 reason=1 irqs=31 passes=30 holds=8
+[trial 2] irqf-host-pl011: t=141.359 ms -> QUARANTINED strikes=2 reason=1 irqs=61 passes=59 holds=16
+[trial 2] irqf-host-pl011: contained (mask + source off) 6.333 ms after the first refused interrupt of the episode
+[trial 2] irqf-host-pl011: t=316.747 ms -> PROBING strikes=2 reason=1 irqs=61 passes=59 holds=16
+[trial 2] irqf-host-pl011: t=351.072 ms -> QUARANTINED strikes=3 reason=1 irqs=91 passes=88 holds=24
+[trial 2] irqf-host-pl011: contained (mask + source off) 6.331 ms after the first refused interrupt of the episode
+[trial 2] irqf-host-pl011: t=724.748 ms -> PROBING strikes=3 reason=1 irqs=91 passes=88 holds=24
+[trial 2] irqf-host-pl011: t=770.235 ms -> QUARANTINED strikes=4 reason=1 irqs=121 passes=117 holds=32
+[trial 2] irqf-host-pl011: contained (mask + source off) 6.326 ms after the first refused interrupt of the episode
+[trial 2] irqf-host-pl011: t=1532.754 ms -> PROBING strikes=4 reason=1 irqs=121 passes=117 holds=32
+[trial 2] irqf-host-pl011: t=1568.528 ms -> LATCHED strikes=5 reason=1 irqs=151 passes=146 holds=40
+[trial 2] irqf-host-pl011: contained (mask + source off) 6.325 ms after the first refused interrupt of the episode
+[trial 2] irqf-host-pl011: t=3001.664 ms -> STOPPING strikes=5 reason=1 irqs=151 passes=146 holds=40
+[trial 2] irqf-host-pl011: final state=STOPPING strikes=5 crashes=0 reason=1 irqs=151 passes=146 holds=40 quarantines=5 probes=4 sentinel=0 u1_viol=0 svc_n=146 svc_max_us=3.6 probe_fail=0 contain_max_ms=6.669 precise_timer=1
+[trial 2] irqf-host-pl011: uart rx_bytes=120 tx_bytes=120 selftest_fail=0
+[trial 2] IMSC after: 0xfe201400+0x038 = 0x00000000
+[trial 3] rc=0
+[trial 3] irqf-host-pl011: base=0xfe201400 vector=153 loopback=1 [SYNTHETIC STUCK SOURCE]
+[trial 3] irqf-host-pl011: device=pl011 tau=250us B=4 state=ARMED strikes=0 precise_timer=1
+[trial 3] irqf-host-pl011: t=42.062 ms -> QUARANTINED strikes=1 reason=1 irqs=30 passes=29 holds=8
+[trial 3] irqf-host-pl011: contained (mask + source off) 6.279 ms after the first refused interrupt of the episode
+[trial 3] irqf-host-pl011: t=108.376 ms -> PROBING strikes=1 reason=1 irqs=30 passes=29 holds=8
+[trial 3] irqf-host-pl011: t=142.345 ms -> QUARANTINED strikes=2 reason=1 irqs=60 passes=58 holds=16
+[trial 3] irqf-host-pl011: contained (mask + source off) 6.328 ms after the first refused interrupt of the episode
+[trial 3] irqf-host-pl011: t=316.371 ms -> PROBING strikes=2 reason=1 irqs=60 passes=58 holds=16
+[trial 3] irqf-host-pl011: t=371.891 ms -> QUARANTINED strikes=3 reason=1 irqs=90 passes=87 holds=24
+[trial 3] irqf-host-pl011: contained (mask + source off) 6.334 ms after the first refused interrupt of the episode
+[trial 3] irqf-host-pl011: t=724.373 ms -> PROBING strikes=3 reason=1 irqs=90 passes=87 holds=24
+[trial 3] irqf-host-pl011: t=761.902 ms -> QUARANTINED strikes=4 reason=1 irqs=120 passes=116 holds=32
+[trial 3] irqf-host-pl011: contained (mask + source off) 6.332 ms after the first refused interrupt of the episode
+[trial 3] irqf-host-pl011: t=1532.372 ms -> PROBING strikes=4 reason=1 irqs=120 passes=116 holds=32
+[trial 3] irqf-host-pl011: t=1564.521 ms -> LATCHED strikes=5 reason=1 irqs=150 passes=145 holds=40
+[trial 3] irqf-host-pl011: contained (mask + source off) 6.333 ms after the first refused interrupt of the episode
+[trial 3] irqf-host-pl011: t=3001.289 ms -> STOPPING strikes=5 reason=1 irqs=150 passes=145 holds=40
+[trial 3] irqf-host-pl011: final state=STOPPING strikes=5 crashes=0 reason=1 irqs=150 passes=145 holds=40 quarantines=5 probes=4 sentinel=0 u1_viol=0 svc_n=145 svc_max_us=3.9 probe_fail=0 contain_max_ms=6.334 precise_timer=1
+[trial 3] irqf-host-pl011: uart rx_bytes=120 tx_bytes=120 selftest_fail=0
+[trial 3] IMSC after: 0xfe201400+0x038 = 0x00000000
+
+########## G3 [SFI] LATCHED survives restart (record), then operator RESET (SIGHUP, parent ignores HUP)
+irqf-host-pl011: base=0xfe201400 vector=153 loopback=1
+irqf-host-pl011: device=pl011 tau=250us B=4 state=LATCHED strikes=5 precise_timer=1
+irqf-host-pl011: t=1028.266 ms -> PROBING strikes=0 reason=0 irqs=0 passes=0 holds=0
+irqf-host-pl011: t=1096.541 ms -> ARMED strikes=0 reason=0 irqs=0 passes=0 holds=0
+irqf-host-pl011: t=3001.551 ms -> STOPPING strikes=0 reason=0 irqs=0 passes=39 holds=0
+irqf-host-pl011: final state=STOPPING strikes=0 crashes=0 reason=0 irqs=0 passes=39 holds=0 quarantines=0 probes=1 sentinel=39 u1_viol=0 svc_n=39 svc_max_us=0.9 probe_fail=0 contain_max_ms=0.000 precise_timer=1
+irqf-host-pl011: uart rx_bytes=0 tx_bytes=0 selftest_fail=0
+
+########## G4 [RHI] ownership: a line owned by another driver is refused, never taken over
+owner: 		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+[g4] rc=1
+[g4] irqf-host-pl011: InterruptAttachEvent(153) refused: Resource busy (the line is owned by another driver: IRQ-Fence never takes it over)
+owner still: 		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+devc-irqf rc=0
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=81 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=81 u1_viol=0 rx_bytes=0 tx_bytes=0
+[g4r] rc=1
+[g4r] devc-irqf: SCHED_FIFO prio 20
+[g4r] devc-irqf: InterruptAttachEvent(153) failed: Resource busy (line owned by another driver?)
+generic host rc=0
+irqf-host-pl011: final state=STOPPING strikes=0 crashes=0 reason=0 irqs=0 passes=60 holds=0 quarantines=0 probes=0 sentinel=60 u1_viol=0 svc_n=60 svc_max_us=1.0 probe_fail=0 contain_max_ms=0.000 precise_timer=1
+
+########## END
+0x99 owners at end: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+stray: 0
+[ssh exit 0]

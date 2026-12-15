@@ -1,5 +1,7 @@
 # Build Guide
 
+> **Framework branch note (feature/qnx-native-independent):** this document describes RC2 (build 29) as released on `main`. On this branch the Raspberry Pi/PL011 files moved to `adapters/rpi4_pl011/` (`uart/` → adapter, `qnx/irqf_drv.c` → adapter, `tests/hw/` → `adapters/rpi4_pl011/tests/hw/`, `tools/irqf-demo.sh` → `adapters/rpi4_pl011/demo/`, `build/build_native.sh` → `adapters/rpi4_pl011/build/build_rpi4_legacy.sh`). Full path map: `docs/PLATFORM_INDEPENDENCE_AUDIT.md` section 4. Build-29 binaries are byte-reproducible only from `main`.
+
 ## 1. Primary route: native build on the Pi (verified)
 
 The QNX 8.0 image ships a C toolchain (`cc`/`gcc` = QNX clang 22.1.8). Nothing is installed or changed on the OS. Build in the user's own tree `~/irqf`; it needs no privilege.

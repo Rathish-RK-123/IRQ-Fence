@@ -134,6 +134,23 @@ irqf_act_t irqf_fsm_on_sentinel(irqf_fsm_t *f, uint64_t now_ns);
 irqf_act_t irqf_fsm_on_reset(irqf_fsm_t *f, uint64_t now_ns);
 irqf_act_t irqf_fsm_on_stop(irqf_fsm_t *f, uint64_t now_ns);
 
+/*
+ * Framework extension (QNX-native framework, see docs/QNX_NATIVE_ARCHITECTURE.md).
+ * Both are new entry points; no existing transition changed.
+ *
+ * on_fault: an external fault notification (driver-reported HAL fault, operator
+ * quarantine request, a driver that died while a service pass was outstanding).
+ * ARMED/DEFERRED/PROBING -> quarantine with reason 'why' (one strike, normal
+ * backoff). With latch=true the line goes to LATCHED at once. QUARANTINED +
+ * latch -> LATCHED. LATCHED/STOPPING: no change (already contained).
+ *
+ * on_recover: a recovery request. QUARANTINED -> probe now (instead of waiting
+ * for the backoff timer). LATCHED -> same as on_reset (operator RESET). Other
+ * states: no change. The probe result comes back through irqf_fsm_on_probe().
+ */
+irqf_act_t irqf_fsm_on_fault(irqf_fsm_t *f, uint64_t now_ns, irqf_reason_t why, bool latch);
+irqf_act_t irqf_fsm_on_recover(irqf_fsm_t *f, uint64_t now_ns);
+
 const char *irqf_state_name(irqf_state_t s);
 
 /* Worst-case service demand in one window (proposal start-up check):

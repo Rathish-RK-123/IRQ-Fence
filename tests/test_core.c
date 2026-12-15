@@ -17,8 +17,8 @@
 #include "../ledger/irqf_ledger_proto.h"
 #include "../telemetry/irqf_record.h"
 #include "../telemetry/irqf_tele.h"
-#include "../uart/pl011.h"
-#include "../uart/irqf_ring.h"
+#include "../adapters/rpi4_pl011/pl011.h"
+#include "../core/irqf_ring.h"
 #if defined(__QNX__) || defined(__unix__)
 #include <pthread.h>
 #include <fcntl.h>

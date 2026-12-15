@@ -1,0 +1,14 @@
+﻿# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+== 1. hardware tokens in code lines of generic sources
+  none
+== 2. includes of adapter code from generic sources
+  none (only adapters/mock, the software device)
+== 3. generic build scripts naming the Pi adapter
+  none
+== 4. symbols of the generic build (out/fw)
+  none in 16 binaries/libraries
+PLATFORM_INDEPENDENT
+rc=0
+--- negative control: PL011 symbols in the Pi adapter binary irqf-host-pl011:
+14
+[ssh exit 0]

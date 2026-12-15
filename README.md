@@ -1,154 +1,136 @@
-# IRQ FENCE: interrupt-storm containment for QNX OS 8.0
+# IRQ FENCE: interrupt governance and fault containment for QNX
 
-IRQ-Fence is a QNX user-space driver framework that **bounds, contains and remembers interrupt storms**.
-- A token bucket limits how often the interrupt handler may run.
-- A governor state machine quarantines a misbehaving device and probes it with exponential back-off.
-- A CRC-protected fault record latches the line so that a restarted driver does not walk back into the same fault.
-- A guard and a supervisor turn process crashes and hangs into evidence.
+IRQ-Fence is a **QNX-native, hardware-independent framework** that bounds, contains and remembers interrupt storms. It provides:
+- a **token bucket** that limits how often a device may be serviced;
+- a six-state **governor** that quarantines a misbehaving device, probes it with exponential back-off and latches it after repeated failure;
+- a CRC-protected **fault record**, so a restarted driver does not walk back into the same fault;
+- a **guard and supervisor** that turn crashes and hangs during device service into evidence;
+- a per-CPU **admission ledger**.
 
-**Status:** release RC2 (build 29) plus a terminal-demo addendum. Verified on a **Raspberry Pi 4B running QNX 8.0.0**, on the PL011 UART2 in **internal loopback**, with **synthetic (software-injected) faults**. See [What is and is not claimed](#what-is-and-is-not-claimed).
+The governance core is portable ISO C11. The QNX layer uses only documented QNX Neutrino interfaces. Device drivers integrate through a small API or a device module, and no hardware is built into the framework.
+
+> **Who owns the hardware.** Interrupt routing, the vector of a device, its registers, how its causes are cleared, its reset and its service routine stay with the **QNX driver and the BSP**. IRQ-Fence decides *when* to mask, disable causes, probe, recover or latch. It either performs that through a device module on a line it owns exclusively, or it tells the owning driver what to do. It never attaches to an interrupt another driver owns, and it never assumes QNX can observe another driver's interrupts: no such universal interface exists.
+
+**Status.**
+- **Branch `feature/qnx-native-independent`:** the framework described here. Verified on **QNX 8.0.0** (Raspberry Pi 4B as the test machine), with **simulated** interrupts for the generic parts and with the PL011 reference adapter for real hardware interrupts.
+- **Release RC2 (build 29)**, the Pi-specific driver, is preserved unchanged on `main` and as the reference adapter here.
+
+See [What is and is not claimed](#what-is-and-is-not-claimed).
 
 ---
 
-## Problem
-A faulty or misconfigured device can raise interrupts faster than its driver can service them.
-- On a real-time OS this *interrupt storm* steals CPU time from all lower-priority work, so deadlines are missed.
-- Restarting the driver does not help: it re-attaches to the same faulty line.
-- Usually nothing records why the device was shut off.
+## Architecture
 
-## How IRQ-Fence works
-
-![Architecture](docs/ARCHITECTURE_DIAGRAM.svg)
-
-| Component | Source | Responsibility |
+| Layer | Directory | Content |
 |---|---|---|
-| Token bucket | `core/irqf_bucket.c` | Every service pass needs a token (refill τ = 250 µs, burst B = 4). Without a token the interrupt stays masked and is *held* (state DEFERRED). |
-| Governor FSM | `core/irqf_fsm.c` | Pure C11 policy with no side effects; it returns action flags. Too many holds, a stuck source, a HAL error or a failed probe is a **strike**: the line is masked, the device's sources are switched off (QUARANTINED), and after a 100 ms · 2^(s−1) back-off the device is **probed**. Strike 5 → **LATCHED**. |
-| Fault record | `telemetry/irqf_record.c`, `telemetry/irqf_mirror.c` | 32-byte record, CRC-16, two copies in shared memory plus a disk mirror (tmp + fsync + rename). A valid LATCHED record makes a restarted driver start LATCHED; a corrupt record also yields LATCHED (fail-safe). Only an operator RESET (SIGHUP) with a clean probe re-arms the line. |
-| Telemetry | `telemetry/irqf_tele.c` | 104-byte seqlock block in shared memory: state, strikes, reason, irqs, passes, holds, quarantines, probes, invariant counters. |
-| QNX driver | `qnx/irqf_drv.c`, `qnx/irqf_dev.c`, `qnx/irqf_pty.c` | One handler thread (SCHED_FIFO 20) owns the UART registers. `InterruptAttachEvent` EXCLUSIVE; pulses for IRQ, token timer, 50 ms sentinel, STOP and RESET. Actions run in a fixed order: mask → source off → probe → service → source on → unmask → timers → save. |
-| PL011 HAL | `uart/pl011.c`, `uart/irqf_ring.c` | Bounded service passes, quiesce, loopback self-test, SPSC rings. |
-| Guard | `guard/irqf_guard.c` | Spawns the driver and reads a phase byte. A crash or hang while servicing the device is *device evidence*; 3 of them latch the line. |
-| Supervisor | `supervisor/` | Restarts a dead or hung guard with back-off, after stopping the guard's orphaned driver. |
-| Admission ledger | `ledger/`, `qnx/irqf_ledgerd.c` | `/dev/irqf/ledger` resource manager for per-CPU interrupt-budget admission. Runs as uid 1000 after setup. |
-| Tools | `tools/` | `irqf-demo.sh` (terminal demo), `irqf_tele_dump.c` (`irqf-tele` read-only viewer), `irqf_sigdfl.c` (`irqf-sigdfl` launcher), `pl011_peek.c`, `irqf_timing.c`. |
+| A. Portable governance core (ISO C11, no OS calls) | `core/`, `telemetry/irqf_record.c`, `telemetry/irqf_tele.c`, `ledger/irqf_ledger*.c`, `include/irqf/irqf_api.h` | token bucket, FSM, **owned-line executor** `irqf_gov`, **integration registry** `irqf_registry`, configuration, fault record, telemetry, ledger |
+| B. QNX OS integration | `fw/qnx/irqf_qnx_compat.c`, `irqf_qnx_line.c`, `telemetry/irqf_mirror.c` | compile-time feature detection, run-time capability checks, exclusive interrupt attach, synthetic line, persistence |
+| C. QNX service integration | `fw/qnx/irqf_host.c`, `fw/qnx/irqf_svc_server.c`, `fw/client/` | generic **OWNED host** (one line, one device module); **`irqf-svcd`** integration service for drivers that keep their interrupts; client library |
+| D. Device / driver interfaces | `include/irqf/irqf_client.h`, `irqf_dev_ops_t` in `core/irqf_gov.h`, `adapters/` | `adapters/mock` (software device, generic); `adapters/rpi4_pl011` (optional Raspberry Pi 4 reference) |
 
-Design notes: `docs/ARCHITECTURE_OVERVIEW.md`, `docs/ARCHITECTURE.md`, `docs/SUPERVISOR_DESIGN.md`, `docs/LEDGER_PERSISTENCE.md`, `docs/IOCHAR_INTEGRATION.md`, `docs/DESIGN_DECISIONS.md`.
+Three integration modes, chosen by who owns the interrupt:
 
-## Target and hardware
+| Mode | Interrupt owner | IRQ-Fence role |
+|---|---|---|
+| **OWNED** | IRQ-Fence (`InterruptAttachEvent`, exclusive: refused with `EBUSY` if taken) | governs directly through a device module |
+| **DRIVER_MANAGED** | the existing driver | decides; the driver carries out directives (mask, source off, probe, service, source on, unmask) |
+| **OBSERVED** | the existing driver | accounting and storm detection; advisory only |
 
-| Item | Value |
-|---|---|
-| Board | Raspberry Pi 4B (BCM2711, 4 × Cortex-A72, AArch64) |
-| OS | **QNX 8.0.0** (`uname`: `QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le`) |
-| Toolchain | QNX clang 22.1.8, native on the target; `-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror` |
-| Interrupt line | PL011 UART2 at `0xfe201400`, vector 153 (0x99), otherwise unused |
-| UART mode | **Internal loopback** (`UARTCR.LBE`); no pins are driven |
-| Untouched | Console UART (vector 0x7d), boot configuration, pin mux, clocks, interrupt routing, system services |
+Documentation:
+- [`docs/QNX_NATIVE_ARCHITECTURE.md`](docs/QNX_NATIVE_ARCHITECTURE.md): layers, QNX APIs used, threads, failure behaviour.
+- [`docs/QNX_DRIVER_INTEGRATION.md`](docs/QNX_DRIVER_INTEGRATION.md): client API, capability negotiation, ownership/concurrency/lifecycle/error contracts, writing a device module.
+- [`docs/QNX_API_COMPATIBILITY.md`](docs/QNX_API_COMPATIBILITY.md): version check, feature detection, run-time capabilities, safe failure.
+- [`docs/SUPPORTED_QNX_VERSIONS.md`](docs/SUPPORTED_QNX_VERSIONS.md): QNX 8.0.0 only, and why.
+- [`docs/GENERIC_DEPLOYMENT_GUIDE.md`](docs/GENERIC_DEPLOYMENT_GUIDE.md): package, configuration, operation.
+- [`docs/PLATFORM_INDEPENDENCE_AUDIT.md`](docs/PLATFORM_INDEPENDENCE_AUDIT.md): what was hardware-specific and where it went (including the RC2 → branch path map).
+- [`docs/VALIDATION_MATRIX.md`](docs/VALIDATION_MATRIX.md): every test, its class (simulated / hardware) and its result.
 
-## Build and deploy (on the target)
-No QNX SDP is needed: the image's own compiler builds everything. Copy the source tree to `~/irqf` on the Pi, then:
+## Build and test without hardware
+
+On a QNX 8.0.0 target with its native compiler, from the source root:
+
 ```sh
-cd ~/irqf
-sh build/build_native.sh            # release build into out/native (test variant: sh build/build_native.sh test)
-sh build/rebuild_deploy_native.sh   # both variants + unit tests, then deploy to /data/IRQ-Fence/bin (keeps the old binaries in bin_prev/)
-sh tools/build_demo_tools.sh        # demo helpers into /data/IRQ-Fence/demo/bin only
+sh build/build_portable.sh                 # portable core: -std=c11 -pedantic-errors, no QNX headers; 448 tests
+sh build/build_framework.sh                # generic framework -> out/fw (fails if a PL011 symbol appears)
+sudo out/fw/irqf-test-qnx                  # QNX integration suite: 95 checks, simulated interrupts
+sh tests/qnx/run_framework_validation.sh   # everything above + host and service scenarios
+sh tests/check_platform_independence.sh
 ```
-Set your target's address in `build/pi_target.conf` (`IRQF_PI_HOST=<PI_ADDRESS>`). Details: `docs/BUILD_GUIDE.md` and `docs/DEPLOYMENT_GUIDE.md`.
 
-This repository is **source-only**. The expected SHA-256 of every binary is in `docs/BINARY_HASHES.md`, and a rebuild reproduces them byte-for-byte.
+Integration service and mock driver:
 
-## Run the demo
 ```sh
-cd ~/irqf && sh tools/irqf-demo.sh        # interactive menu; or: sh tools/irqf-demo.sh <0-9>
+sudo out/fw/irqf-svcd -s /tmp/irqf_state &
+out/fw/irqf-mockdrv -N disk0 -d 2500 -r 100 -x 100   # a mock driver with a synthetic storm
+out/fw/irqf-svcctl list
 ```
-| Option | Action |
+
+## Optional reference adapter: Raspberry Pi 4 / PL011
+
+`adapters/rpi4_pl011/` contains all hardware-specific code:
+- the RC2 driver `devc-irqf` (unchanged logic), its demo and its hardware regression;
+- `irqf-host-pl011`, which is the generic host plus a PL011 device module.
+
+See `adapters/rpi4_pl011/README.md`.
+
+| Measured on the branch (Pi 4B, QNX 8.0.0, internal loopback) | Result |
 |---|---|
-| 1 | Start the service: supervisor → guard → driver |
-| 2 | Loopback traffic |
-| 3 | Synthetic storm |
-| 4 | Live telemetry and token bucket |
-| 5 | Quarantine status |
-| 6 | Recovery and latching |
-| 7 | Fault records |
-| 8 | Everything |
-| 9 | Regression suite |
-| 0 | Exit and clean up |
+| RC2 unit tests, branch build | **395 passed, 0 failed** |
+| RC2 hardware regression with the branch binaries | all groups reproduce RC2; containment 6.3 ms; deployed build 29 untouched |
+| Generic host on the PL011, synthetic stuck source, 3 trials | 5 strikes → **LATCHED** each time; containment 6.28–6.93 ms after the first refused interrupt (2 runs) |
+| Ownership | generic host refused (`EBUSY`) while `devc-irqf` owns vector 153, and vice versa |
 
-Every option runs the real binaries and prints their complete output and exit codes. Guide: `docs/TERMINAL_DEMO_GUIDE.md`. Video plan: `docs/VIDEO_DEMONSTRATION_GUIDE.md`.
+### RC2 release (build 29), unchanged on `main`
+- Verified results: 395 unit tests; a hardware regression with 9/9 automatic checks; synthetic storm contained and latched in 3/3 trials (6.32–7.27 ms); latch survives restart; guard crash/hang evidence; corrupt-record fail-safe; ledger as uid 1000; 2930-byte UART round trip.
+- Evidence: `evidence/demo/final/`, `docs/FINAL_SUBMISSION_REPORT.md`.
+- Byte-identical reproduction of build 29 (`docs/BINARY_HASHES.md`) works from the `main` tree only. The paths moved on this branch, and debug information embeds them.
+- The RC2 documents keep their RC2 paths (see the map in the audit).
 
-**About the "storm":** it is **controlled software fault injection**. The test build (`devc-irqf-test -x`) enables the UART TX interrupt and never clears the interrupt causes. The PL011 then really keeps asserting its interrupt and the kernel really delivers it, but the fault is injected; it is not a physical or electrical fault.
-
-## Measured results (Pi 4B, QNX 8.0.0, build 29)
-Latest run: `evidence/demo/final/R03_latest_pi_regression_2026-12-15.txt`. All figures are user-space measurements.
-
-| Test | Result |
-|---|---|
-| Unit tests on the target (`irqf-test-core`) | **395 passed, 0 failed** |
-| Hardware regression (demo option 9) | **PASS**, exit 0; 9/9 automatic checks |
-| Synthetic storm, 3 trials | Contained and **LATCHED** every time; containment 6.32–6.33 ms after the first interrupt *pulse received by the driver* (R03; 6.32–7.27 ms across all final runs) |
-| Token bucket during the storm | 29 service passes per 200 ms against a bound of 804; 40 holds per episode (`D06`) |
-| Latch survives a driver restart; RESET re-arms | PASS (`D08`, `R02`, R03 S2) |
-| Guard: 3 crashes in SERVICE → LATCHED; hang detection; false-latch prevention | PASS (R03 S3, H1, H2) |
-| Corrupt fault record → LATCHED (fail-safe) | PASS (R03 S4) |
-| Admission ledger as uid 1000; second driver refused | PASS (R03 I2) |
-| UART data path | 2930 bytes identical (R03 C1); 4096 bytes identical through the PTY (`D04`) |
-| Timer characterization | Lateness mean ≈ 0.69 ms, max < 1 ms (1 ms system tick) |
-| Cleanup | Vector 0x99: 0 owners; console 0x7d untouched; 0 stray processes |
-| Reproducibility | 9/9 build-29 binaries rebuilt byte-identical from this source (`F02`, `R01`) |
-| Launcher validation | 26/26, including error paths (`F04`) |
-
-The acceptance table is in `docs/FINAL_SUBMISSION_REPORT.md`. The evidence index is in `evidence/demo/final/README.md`.
+**About "storms":** every storm in this repository is **controlled fault injection**: a software mock device, or the PL011 test build that enables TX interrupts and never clears them. None is a physical or electrical fault.
 
 ## What is and is not claimed
+
 | Area | Status |
 |---|---|
-| QNX version | **Measured on QNX 8.0.0 only.** QNX 8.0.5 compatibility is not claimed. |
-| UART | **Internal loopback only.** No external UART or physical interrupt-storm testing. |
+| QNX version | **QNX 8.0.0 only.** Other releases are refused at compile time unless explicitly overridden. QNX 8.0.5, 7.x and x86_64 are **not** claimed. |
+| Hardware independence | The generic framework contains no hardware code (checked mechanically). Real hardware was validated **only** with the Pi 4 PL011 in internal loopback. No other device or board was tested. |
+| Driver integration | The client API was exercised by the mock driver only. **No third-party QNX driver was integrated.** |
+| Interrupt observation | IRQ-Fence does **not** observe interrupts of lines it does not own; drivers report them. |
 | Faults | Storms, crashes and hangs are **synthetic fault injection**. |
-| Client data path | `/dev/ser9` is a **raw resource manager**, plus a **PTY bridge** (`-P`) through `devc-pty`. It is **not a native QNX io-char driver**: no io-char library or headers are on the image. |
-| HAM | **Not integrated**: HAM is not on the image. The guard and supervisor are the substitute. |
-| Latency | **No kernel interrupt-entry latency** was measured (no trace decoder on the image). |
-| Reboot persistence | The latch survives driver restarts and loss of shared memory. **No controlled reboot-persistence test was run.** The Pi restarted on its own several times; those restarts are not used as evidence. |
+| io-char | **Not a native io-char driver** (no io-char SDK on the image). `/dev/ser9` in the RC2 adapter is a raw resource manager plus a PTY bridge. |
+| HAM | **Not integrated** (not on the image); the guard and supervisor are the substitute. |
+| Latency | **No kernel interrupt-entry latency** measured; all figures are user-space. |
+| Reboot persistence | Records survive process restarts and shm loss. **No controlled reboot test.** |
 
-## Known limitations and future work
-All limitations are listed in `docs/KNOWN_LIMITATIONS.md` (L-01 … L-50). The most important:
-- **L-50:** the build-29 driver loses an operator RESET if it was started with SIGHUP ignored (for example under `nohup`). The demo works around this with `irqf-sigdfl`.
-- **L-41:** the supervisor itself is not supervised.
-- **L-40:** the PTY bridge polls termios changes.
-- **L-45:** there is no kernel-latency trace decoder.
-- **L-47:** the SDP cross-build makefiles were never run.
+## Known limitations
+See `docs/KNOWN_LIMITATIONS.md` (L-01 … L-56). Framework-specific items:
+- **L-51:** polling drivers need `hold_window ≥ k_defer × poll period`.
+- **L-52:** the service has a single receive thread and 32 registrations.
+- **L-53:** OBSERVED mode is advisory only.
+- **L-54:** a death outside SERVICE/PROBE is not evidence.
+- **L-55:** RC2 hashes are reproducible only on `main`.
+- **L-56:** only the mock driver has used the client API.
 
-Future work:
-- native io-char integration once its SDK is available;
-- HAM integration;
-- external UART wiring and physical fault tests;
-- a controlled reboot / power-cut persistence test;
-- kernel latency from a `tracelogger` capture;
-- the L-50 driver fix (`SIG_DFL` before blocking SIGHUP).
-
-## Evidence
-| Folder | Content |
-|---|---|
-| `evidence/demo/final/` | Final verification: integrity (F01–F04), demo run (D01–D11), re-checks (R01–R03). Index in its README. |
-| `evidence/demo/` | Terminal-demo development, **including failed initial runs (T05, V1, V2), kept on purpose** |
-| `evidence/rc2/`, `evidence/rc1/`, `evidence/hw/` | Earlier release-candidate and hardware runs |
-| `evidence/pi/`, `evidence/env/`, `evidence/recovery*/` | Target inspection and recovery records |
+The RC2 limitation **L-50** (lost RESET under an ignored SIGHUP) is fixed in the generic host; the RC2 driver keeps it.
 
 ## Repository structure
 ```
-core/         portable policy: token bucket, governor FSM, statistics
-telemetry/    fault record, disk mirror, seqlock telemetry
-uart/         PL011 HAL, SPSC rings
-qnx/          QNX driver (devc-irqf), /dev/ser9 resource manager, PTY bridge, ledger daemon
-guard/        crash/hang guard
-supervisor/   guard supervisor
-ledger/       admission ledger core and store
-tools/        terminal demo, telemetry viewer, signal launcher, register peek, timing
-tests/        unit tests (test_core.c), policy model, hardware scripts (tests/hw/)
-build/        native build/deploy scripts, cross-build files (unverified), target config
-docs/         architecture, guides, reports, limitations, traceability
-evidence/     raw test and demonstration output
+include/irqf/   public API: irqf_api.h (portable types), irqf_client.h (QNX driver API)
+core/           portable core: bucket, FSM, gov (owned-line executor), registry, config, ring, stats
+telemetry/      fault record, seqlock telemetry, disk mirror
+ledger/         admission ledger core, protocol, store
+fw/qnx/         QNX layer: compat, line, generic host, integration service, protocol, mock host/driver
+fw/client/      driver-side client library
+fw/tools/       irqf-svcd, irqf-svcctl, irqf-mockdrv, irqf-caps
+guard/, supervisor/   crash/hang guard and its supervisor
+qnx/            irqf-ledgerd (/dev/irqf/ledger resource manager)
+tools/          telemetry viewer, signal launcher, timer characterisation
+adapters/mock/          software device (generic)
+adapters/rpi4_pl011/    OPTIONAL Raspberry Pi 4 reference: PL011 HAL, generic-host adapter, RC2 driver, demo, hardware tests, Pi build/deploy
+tests/          test_core.c (RC2, 395), test_framework.c (portable), qnx/ (integration suite, validation script), check_platform_independence.sh
+build/          build_portable.sh, build_framework.sh, Makefile.host
+docs/           architecture, integration, compatibility, deployment, audit, validation; RC2 documents
+evidence/       raw output: framework/ (this branch), demo/, rc2/, rc1/, hw/ (RC2)
 ```
 
 ## Licence

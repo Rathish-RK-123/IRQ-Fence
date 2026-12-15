@@ -7,18 +7,27 @@ CFLAGS  ?= -std=c11 -O2 -g -Wall -Wextra -Wpedantic -Wshadow -Werror
 SAN     ?= -fsanitize=address,undefined
 SRC      = core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c \
            telemetry/irqf_tele.c telemetry/irqf_mirror.c ledger/irqf_ledger.c \
-           ledger/irqf_ledger_proto.c uart/pl011.c uart/irqf_ring.c \
+           ledger/irqf_ledger_proto.c adapters/rpi4_pl011/pl011.c core/irqf_ring.c \
            ledger/irqf_ledger_store.c supervisor/irqf_sup_fsm.c core/irqf_stats.c
 OUT      = out/host
 
-all: $(OUT)/test_core
+FW_SRC   = core/irqf_bucket.c core/irqf_fsm.c core/irqf_gov.c core/irqf_registry.c core/irqf_config.c \
+           telemetry/irqf_record.c ledger/irqf_ledger.c adapters/mock/irqf_mock_dev.c
+
+all: $(OUT)/test_core $(OUT)/test_framework
+
+# Hardware-independent framework tests: ISO C11 only (the same command as build/build_portable.sh)
+$(OUT)/test_framework: $(FW_SRC) tests/test_framework.c
+	mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -pedantic-errors $(SAN) -o $@ $(FW_SRC) tests/test_framework.c
 
 $(OUT)/test_core: $(SRC) tests/test_core.c
 	mkdir -p $(OUT)
 	$(CC) $(CFLAGS) $(SAN) -o $@ $(SRC) tests/test_core.c -lpthread
 
-test: $(OUT)/test_core
+test: $(OUT)/test_core $(OUT)/test_framework
 	$(OUT)/test_core | tee $(OUT)/test_core.log
+	$(OUT)/test_framework | tee $(OUT)/test_framework.log
 
 clean:
 	rm -rf $(OUT)

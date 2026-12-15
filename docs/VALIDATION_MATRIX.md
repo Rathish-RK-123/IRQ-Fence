@@ -1,0 +1,70 @@
+# Validation matrix (framework branch)
+
+Target: Raspberry Pi 4B, **QNX 8.0.0**, QNX clang 22.1.8 (native), 2026-12-15. Evidence: `evidence/framework/` (index in its README).
+
+**Classes.**
+- **SIM:** simulated interrupt events. The mock device runs on a synthetic line, through real QNX pulses, timers, scheduling, message passing and shared memory.
+- **HW:** a real hardware interrupt (PL011 UART2, vector 153, internal loopback).
+- **SFI:** synthetic fault injection on real hardware.
+
+A SIM result proves the governance logic and the QNX mechanisms. **It does not validate any hardware interrupt path.**
+
+## 1. Suites
+
+| Suite | Command | Class | Result |
+|---|---|---|---|
+| Portable framework tests (strict ISO C11, no QNX headers) | `sh build/build_portable.sh` | SIM (pure logic) | **448 passed, 0 failed** |
+| Same sources, QNX build | `out/fw/irqf-test-fw` | SIM | **448 passed, 0 failed** |
+| QNX integration suite | `sudo out/fw/irqf-test-qnx` | SIM on real QNX APIs | **95 passed, 0 failed** (final sources: 1 run in the validation script + 5 repeats, all 95/95; `qnx_suite_repeat.txt`) |
+| RC2 unit suite, branch build | `out/rpi4/irqf-test-core` | logic + PL011 HAL | **395 passed, 0 failed** |
+| RC2 hardware regression, branch binaries | `IRQF_BIN=out/rpi4 sh adapters/rpi4_pl011/tests/hw/regression_rc1.sh` | HW + SFI | all groups (T1, R1–R3, S1, S1L, S2–S4, H1, H2, I2, U1, C1, V1, TM) give the RC2 results; exit 0 |
+| Generic host on the PL011 | `sh adapters/rpi4_pl011/tests/hw/host_pl011_hw.sh` | HW + SFI | G0–G4 as expected; exit 0 |
+| Framework end-to-end (no hardware) | `sh tests/qnx/run_framework_validation.sh` | SIM | B1–B2, T1–T3, H1–H6, D1 as expected |
+| Platform independence | `sh tests/check_platform_independence.sh` | static + `nm` | `PLATFORM_INDEPENDENT` |
+
+## 2. Required test areas
+
+| Area | Tests | Class | Result |
+|---|---|---|---|
+| Portable unit tests | `test_framework.c`: all 18 groups | SIM | pass |
+| QNX API integration | `test_qnx_fw.c`: compat probe, `name_attach`/`name_open`, `MsgSendv`, `MsgRegisterEvent`/`MsgDeliverEvent`, disconnect pulses, timers; `irqf-caps` | SIM | pass |
+| Mock driver | `irqf_mock_driver.c` in `t_normal_traffic`, `t_storm_*`, `t_concurrency`; `irqf-mockdrv` in D1 | SIM | pass |
+| Synthetic events | mock device (raise, storm, heal, probe fail) on the synthetic line: `test_gov_*`, H1–H6 | SIM | pass |
+| Service accounting / budget | `test_reg_accounting` (events, passes, `svc_ns_max`, `over_cost`), `test_reg_cpu_budget`, `t_cpu_budget`, D1 `budget0` | SIM | pass |
+| Fault containment | `test_gov_storm_latches`, `test_gov_contain_latency_episode`, `test_reg_storm_containment`, `t_storm_latch`; HW: G2 (3 trials) and RC2 S1/S1L | SIM + SFI on HW | pass. HW containment 6.28–6.93 ms after the first refused interrupt (2 runs × 3 trials × 5 episodes) |
+| Registration | `test_reg_ownership_and_lifecycle` (NOSPC, EXIST, stale handles, adoption), `t_ownership_child` (PERM from another process) | SIM | pass |
+| Recovery | `test_gov_storm_heals`, `test_reg_heal_and_no_probe_cap`, operator recover/quarantine, `t_storm_heal_and_poll`, H3 SIGHUP reset, HW G3 | SIM + HW | pass |
+| Capability negotiation | `test_reg_negotiation`, `t_negotiation` (unknown bits, unoffered scaps, OWNED refused, degrade to OBSERVED, OBSERVED + enforcement refused) | SIM | pass |
+| Concurrency | `t_concurrency`: 8 drivers × 250 Hz on one shared connection + 1 storming neighbour in parallel threads; D1 16 registrations in 16 threads; RC2 seqlock/ring stress | SIM | pass: 8/8 clean, neighbour LATCHED |
+| Unsupported capability | `t_unavailable` (no service → `IRQF_E_UNAVAIL`); service without NOTIFY/CPU_BUDGET → `IRQF_E_NOTSUP`; `irqf-caps -r owned` as qnxuser → NOT MET, exit 1; `irqf-svcd` refuses policy keys | SIM | pass |
+| Persistence / fail-safe | `test_reg_persistence_failsafe`, `t_persistence` (record file 32 B, corrupt → LATCHED reason 6), H2 restart LATCHED | SIM | pass |
+| Crash evidence | `test_reg_owner_death`, `t_death_evidence` (3 driver processes die in SERVICE → LATCHED), H6 (unchanged guard + host), RC2 S3/H1/H2 | SIM + SFI | pass |
+| Interrupt ownership | HW G4: generic host refused (EBUSY) while `devc-irqf` owns vector 153, and the reverse; OWNED registration refused by the service | HW | pass |
+| New device without core change | `test_gov_new_device_module` (a device module written in the test, not in the core) | SIM | pass |
+
+## 3. Acceptance criteria
+
+| # | Criterion | Evidence | Met |
+|---|---|---|---|
+| 1 | Generic framework has no Pi/PL011/BCM dependency | `platform_independence_check.txt` | yes |
+| 2 | Core builds independently | `build_portable.sh`: ISO C11, `-pedantic-errors`, no `_QNX_SOURCE` | yes |
+| 3 | QNX layer builds against the verified SDK | `build_framework.sh`, `-Werror`, QNX 8.0.0 | yes |
+| 4 | Runs with mock drivers | `irqf-test-qnx`, `run_framework_validation.sh` | yes (SIM) |
+| 5 | Registration and accounting work | section 2 | yes (SIM) |
+| 6 | Unsupported capabilities fail safely | section 2 | yes |
+| 7 | Pi preserved as an optional adapter | `adapters/rpi4_pl011`, HW runs | yes |
+| 8 | Regression preserved | 395/395, RC2 hardware regression with branch binaries | yes |
+| 9 | Compatibility documented accurately | `SUPPORTED_QNX_VERSIONS.md`, `QNX_API_COMPATIBILITY.md` | yes |
+| 10 | Hardware operations isolated | `irqf_dev_ops_t`, `irqf_line_ops_t`, audit | yes |
+| 11 | A new device needs no core change | `test_gov_new_device_module`; integration guide | yes (SIM; no second real device was available) |
+| 12 | No universal-compatibility claim | `SUPPORTED_QNX_VERSIONS.md` | yes |
+
+## 4. Not validated
+
+- **Any real device other than the Pi's PL011**, and any external interrupt source. All storms are synthetic.
+- **A real third-party QNX driver** integrating through `irqf-svcd`. Only the mock driver did.
+- **QNX releases other than 8.0.0; x86_64; other BSPs.**
+- **Kernel interrupt-entry latency** (no trace decoder); all times are user-space.
+- **Reboot / power-cut persistence** of the per-registration records (controlled test not run, same as RC2).
+- **The SDP cross-build route** (no SDP available).
+- **Long-duration soak** of `irqf-svcd`. The longest run was the validation script; the integration suite was repeated 5 times.

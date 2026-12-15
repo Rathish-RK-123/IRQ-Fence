@@ -1,5 +1,7 @@
 # IRQ-Fence: video demonstration guide (2 min 45 s)
 
+> **Framework branch note (feature/qnx-native-independent):** this document describes RC2 (build 29) as released on `main`. On this branch the Raspberry Pi/PL011 files moved to `adapters/rpi4_pl011/` (`uart/` → adapter, `qnx/irqf_drv.c` → adapter, `tests/hw/` → `adapters/rpi4_pl011/tests/hw/`, `tools/irqf-demo.sh` → `adapters/rpi4_pl011/demo/`, `build/build_native.sh` → `adapters/rpi4_pl011/build/build_rpi4_legacy.sh`). Full path map: `docs/PLATFORM_INDEPENDENCE_AUDIT.md` section 4. Build-29 binaries are byte-reproducible only from `main`.
+
 **Rule for this video:** every number and output line shown or spoken comes from the final recorded run on the Raspberry Pi (`evidence/demo/final/D01…D11`, 2026-12-15). Nothing is mocked up.
 - When you record live, show what your run prints. Storm timings vary by tens of microseconds between runs; say "about 6.3 milliseconds", not a fixed value.
 - Any cut or speed-up must be captioned on screen.
