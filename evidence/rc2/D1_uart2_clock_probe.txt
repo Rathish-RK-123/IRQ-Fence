@@ -1,0 +1,17 @@
+﻿# captured 2026-12-15T07:22:13.2587219+05:30
+# RC2 defect D14 diagnosis: UART2 TX FIFO stuck after the Dec 15 01:14 reboot; one-byte internal-loopback clock probe
+# script:
+#   cd ~/irqf || exit 1
+#   cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/pl011-clkprobe tools/pl011_clkprobe.c; echo "build rc=$?"
+#   echo "UART2 users (expect 0): $(pidin -f an | grep -c devc-irqf), 0x99 attached: $(sudo -n pidin irqs | grep -c 0x99)"
+#   sudo -n ./out/native/pl011-clkprobe; echo "rc=$?"
+build rc=0
+UART2 users (expect 0): 0, 0x99 attached: 0
+before:   FR=0x039 CR=0x0000 LCRH=0x70 IMSC=0x000
+flushed:  FR=0x091 (BUSY clear)
+enabled:  FR=0x090 CR=0x0381
+after:    FR=0x080 tx_done=yes rx=yes byte=0xA5 (match)
+RESULT: CLOCKED  (1 frame = 10 bits: TX drained after 88.3 us, RX after 85.6 us; 86.8 us expected at 115200 if UARTCLK = 48 MHz)
+quiesced: FR=0x091 CR=0x0000 IMSC=0x000
+rc=0
+[ssh exit 0]

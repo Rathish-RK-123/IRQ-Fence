@@ -1,0 +1,15 @@
+﻿# captured 2026-12-14T23:32:06.2055562+05:30
+# class: QNX_TARGET_SOFTWARE_TEST (E8 step 6 re-run): closing the owning descriptor releases its admission; table read through a fresh descriptor
+# script:
+#   L=/dev/irqf/ledger #   sudo -n sh -c 'echo $$ > /tmp/ld.pid; exec /data/IRQ-Fence/bin/irqf-ledgerd -m 666' > /tmp/ld.txt 2>&1 & #   sleep 1 #   exec 3<>$L; printf 'admit 1 A 40000 250000 250000' >&3; echo "admit rc=$?" #   echo 'while fd 3 open:'; cat $L | grep -E 'cpu1|id=' #   exec 3<&- #   echo 'after closing fd 3:'; cat $L | grep -E 'cpu1|id=' ; echo "(no id= line means no admissions remain)" #   cat /tmp/ld.txt #   sudo -n kill $(cat /tmp/ld.pid); sleep 1; ls $L 2>&1
+admit rc=0
+while fd 3 open:
+cpu1 util_ppm=160000 cap_ppm=200000
+id=1 cpu=1 class=A cost_ns=40000 tau_ns=250000 tau_min_ns=250000 tau_max_ns=250000
+after closing fd 3:
+cpu1 util_ppm=0 cap_ppm=200000
+(no id= line means no admissions remain)
+irqf-ledgerd: serving /dev/irqf/ledger ncpu=4 cap_ppm=200000 mode=666 abilities dropped
+irqf-ledgerd: descriptor closed, released 1 admission(s)
+ls: /dev/irqf/ledger: No such file or directory
+[ssh exit 1]

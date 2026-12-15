@@ -1,0 +1,20 @@
+﻿# captured 2026-12-14T22:24:43.6268035+05:30
+# class: REAL_HARDWARE_INTERRUPT_TEST (R1) UART2 fe201400, vector 153, internal loopback, no traffic, 3 s
+# script:
+#   date #   sudo -n /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -d 3 -n /irqf.r1 -m /data/IRQ-Fence/var/irqf_r1.rec > /tmp/r1.txt 2>&1 & #   sleep 1 #   echo '### pidin irqs during run (devc-irqf rows)' #   sudo -n pidin irqs | grep -A3 devc-irqf #   wait #   echo '### driver output'; cat /tmp/r1.txt #   echo '### after exit: vector 0x99 owners'; sudo -n pidin irqs | grep -c 0x99 #   echo '### console still owned'; sudo -n pidin irqs | grep 0x7d
+Mon Dec 14 16:54:40 UTC 2026
+### pidin irqs during run (devc-irqf rows)
+ 4718641   1 data/IRQ-Fence/bin/devc-irqf 
+ 4718641   2 data/IRQ-Fence/bin/devc-irqf 
+ 4718641   3 data/IRQ-Fence/bin/devc-irqf 
+		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+ 4726832   1 system/bin/sudo              
+ 4726834   1 proc/boot/grep               
+### driver output
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=60 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=60 u1_viol=0 rx_bytes=0 tx_bytes=0
+### after exit: vector 0x99 owners
+0
+### console still owned
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+[ssh exit 0]

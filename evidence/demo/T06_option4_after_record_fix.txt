@@ -1,0 +1,111 @@
+﻿# captured 2026-12-15T09:50:19.9928062+05:30
+# Terminal demo validation: option 4 re-run after the fix (the previous LATCHED live.rec is now archived to history before the temporary run; T05 shows the FAIL that led to the fix)
+# script:
+#   cd ~/irqf && sh -n tools/irqf-demo.sh && sh tools/irqf-demo.sh 4; echo "DEMO_EXIT=$?"
+IRQ-Fence terminal demo, session 12
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7446MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 0
+
+----------------------------------------------------------------------
+== 4. Live telemetry and token-bucket status
+----------------------------------------------------------------------
+   source: the driver's seqlock telemetry block /irqf.demo*.tele in shared memory, read with irqf_tele_read();
+   rates are computed from consecutive real snapshots. Bucket parameters: driver defaults tau=250 us, burst=4.
+   build 29 publishes passes and holds (a hold = an interrupt arrived with NO token and was deferred);
+   the instantaneous token count is printed by the driver itself in its event timeline (tokens=N, below).
+-- the service is not running: starting a temporary SYNTHETIC storm run (see option 3 for what that is)
+   and sampling its telemetry live every 0.2 s while the token bucket and quarantine act
+   previous record kept as /data/IRQ-Fence/var/demo/history/live.1.rec
+$ sudo /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 4 -n /irqf.demo_live -m /data/IRQ-Fence/var/demo/live.rec
+[1248.678 s] state=QUARANTINED strikes=1 reason=defer-limit irqs=31 passes=30 holds=8 quarantines=1 probes=0 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=39
+[1248.872 s] state=QUARANTINED strikes=2 reason=defer-limit irqs=61 passes=59 holds=16 quarantines=2 probes=1 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=81
+          rates over 0.194 s: irqs/s=154.6 passes/s=149.5 holds/s=41.2  | bucket bound: <= 4 + dt/tau = 780 passes in this interval (tau=250 us, B=4); observed 29
+[1249.072 s] state=QUARANTINED strikes=3 reason=defer-limit irqs=91 passes=88 holds=24 quarantines=3 probes=2 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=123
+          rates over 0.200 s: irqs/s=150.0 passes/s=145.0 holds/s=40.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 29
+[1249.272 s] state=QUARANTINED strikes=3 reason=defer-limit irqs=91 passes=88 holds=24 quarantines=3 probes=2 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=127
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1249.472 s] state=QUARANTINED strikes=4 reason=defer-limit irqs=121 passes=117 holds=32 quarantines=4 probes=3 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=169
+          rates over 0.200 s: irqs/s=150.0 passes/s=145.0 holds/s=40.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 29
+[1249.672 s] state=QUARANTINED strikes=4 reason=defer-limit irqs=121 passes=117 holds=32 quarantines=4 probes=3 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=173
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1249.872 s] state=QUARANTINED strikes=4 reason=defer-limit irqs=121 passes=117 holds=32 quarantines=4 probes=3 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=177
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1250.072 s] state=QUARANTINED strikes=4 reason=defer-limit irqs=121 passes=117 holds=32 quarantines=4 probes=3 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=181
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1250.272 s] state=LATCHED strikes=5 reason=defer-limit irqs=151 passes=146 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=223
+          rates over 0.200 s: irqs/s=150.0 passes/s=145.0 holds/s=40.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 29
+[1250.472 s] state=LATCHED strikes=5 reason=defer-limit irqs=151 passes=146 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=227
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1250.672 s] state=LATCHED strikes=5 reason=defer-limit irqs=151 passes=146 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=231
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1250.872 s] state=LATCHED strikes=5 reason=defer-limit irqs=151 passes=146 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=235
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1251.072 s] state=LATCHED strikes=5 reason=defer-limit irqs=151 passes=146 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=239
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1251.272 s] state=LATCHED strikes=5 reason=defer-limit irqs=151 passes=146 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=243
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+shm latch record: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1250.166 s (boot-relative)
+-- token bucket as recorded by the driver in its first-episode event timeline
+   (I = interrupt pulse, S = service pass, T = token timer; DEFERRED = no token, interrupt held):
+   | devc-irqf: evt   0 t=+    2.906 ms I state=ARMED       holds=0 tokens=3 mis_after=0x000
+   | devc-irqf: evt   1 t=+    2.908 ms S state=ARMED       holds=0 tokens=3 mis_after=0x020
+   | devc-irqf: evt   2 t=+    2.929 ms I state=ARMED       holds=0 tokens=2 mis_after=0x000
+   | devc-irqf: evt   3 t=+    2.930 ms S state=ARMED       holds=0 tokens=2 mis_after=0x020
+   | devc-irqf: evt   4 t=+    2.946 ms I state=ARMED       holds=0 tokens=1 mis_after=0x000
+   | devc-irqf: evt   5 t=+    2.947 ms S state=ARMED       holds=0 tokens=1 mis_after=0x020
+   | devc-irqf: evt   6 t=+    2.960 ms I state=ARMED       holds=0 tokens=0 mis_after=0x000
+   | devc-irqf: evt   7 t=+    2.961 ms S state=ARMED       holds=0 tokens=0 mis_after=0x020
+   | devc-irqf: evt   8 t=+    2.976 ms I state=DEFERRED    holds=1 tokens=0 mis_after=0x000
+   | devc-irqf: evt   9 t=+    3.432 ms T state=ARMED       holds=1 tokens=1 mis_after=0x000
+   | devc-irqf: evt  10 t=+    3.433 ms S state=ARMED       holds=1 tokens=1 mis_after=0x020
+   | devc-irqf: evt  11 t=+    3.449 ms I state=ARMED       holds=1 tokens=0 mis_after=0x000
+   | devc-irqf: evt  12 t=+    3.450 ms S state=ARMED       holds=1 tokens=0 mis_after=0x020
+   | devc-irqf: evt  13 t=+    3.461 ms I state=DEFERRED    holds=2 tokens=0 mis_after=0x000
+   | devc-irqf: evt  14 t=+    4.433 ms T state=ARMED       holds=2 tokens=3 mis_after=0x000
+   | devc-irqf: evt  15 t=+    4.442 ms S state=ARMED       holds=2 tokens=3 mis_after=0x020
+   | devc-irqf: evt  16 t=+    4.460 ms I state=ARMED       holds=2 tokens=2 mis_after=0x000
+   | devc-irqf: evt  17 t=+    4.461 ms S state=ARMED       holds=2 tokens=2 mis_after=0x020
+   | devc-irqf: evt  18 t=+    4.476 ms I state=ARMED       holds=2 tokens=1 mis_after=0x000
+   | devc-irqf: evt  19 t=+    4.477 ms S state=ARMED       holds=2 tokens=1 mis_after=0x020
+   | devc-irqf: evt  20 t=+    4.490 ms I state=ARMED       holds=2 tokens=0 mis_after=0x000
+   | devc-irqf: evt  21 t=+    4.491 ms S state=ARMED       holds=2 tokens=0 mis_after=0x020
+   | devc-irqf: evt  22 t=+    4.504 ms I state=DEFERRED    holds=3 tokens=0 mis_after=0x000
+   | devc-irqf: evt  23 t=+    5.433 ms T state=ARMED       holds=3 tokens=2 mis_after=0x000
+   | devc-irqf: evt  24 t=+    5.434 ms S state=ARMED       holds=3 tokens=2 mis_after=0x020
+   | devc-irqf: evt  25 t=+    5.450 ms I state=ARMED       holds=3 tokens=2 mis_after=0x000
+   | devc-irqf: evt  26 t=+    5.451 ms S state=ARMED       holds=3 tokens=2 mis_after=0x020
+   | devc-irqf: evt  27 t=+    5.465 ms I state=ARMED       holds=3 tokens=1 mis_after=0x000
+   | devc-irqf: evt  28 t=+    5.466 ms S state=ARMED       holds=3 tokens=1 mis_after=0x020
+   | devc-irqf: evt  29 t=+    5.479 ms I state=ARMED       holds=3 tokens=0 mis_after=0x000
+   | devc-irqf: evt  30 t=+    5.480 ms S state=ARMED       holds=3 tokens=0 mis_after=0x020
+   | devc-irqf: evt  31 t=+    5.493 ms I state=DEFERRED    holds=4 tokens=0 mis_after=0x000
+   | devc-irqf: evt  32 t=+    6.431 ms T state=ARMED       holds=4 tokens=2 mis_after=0x000
+   | devc-irqf: evt  33 t=+    6.432 ms S state=ARMED       holds=4 tokens=2 mis_after=0x020
+   | devc-irqf: evt  34 t=+    6.447 ms I state=ARMED       holds=4 tokens=2 mis_after=0x000
+   | devc-irqf: evt  35 t=+    6.447 ms S state=ARMED       holds=4 tokens=2 mis_after=0x020
+   | devc-irqf: evt  36 t=+    6.461 ms I state=ARMED       holds=4 tokens=1 mis_after=0x000
+   | devc-irqf: evt  37 t=+    6.462 ms S state=ARMED       holds=4 tokens=1 mis_after=0x020
+   | devc-irqf: evt  38 t=+    6.474 ms I state=ARMED       holds=4 tokens=0 mis_after=0x000
+   | devc-irqf: evt  39 t=+    6.475 ms S state=ARMED       holds=4 tokens=0 mis_after=0x020
+   (68 timeline entries in total; complete driver output: /data/IRQ-Fence/demo/run/live.log)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.591 ms after first IRQ; persisted 50.377 ms after first IRQ (irqs=31 passes=30 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.338 ms after first IRQ; persisted 33.062 ms after first IRQ (irqs=61 passes=59 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.353 ms after first IRQ; persisted 32.967 ms after first IRQ (irqs=91 passes=88 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.355 ms after first IRQ; persisted 33.108 ms after first IRQ (irqs=121 passes=117 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.348 ms after first IRQ; persisted 33.146 ms after first IRQ (irqs=151 passes=146 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=151 passes=146 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   [driver exit 0]
+
+>> option 4 result: PASS (rc 0) live snapshots read during the run; token timeline printed by the driver
+DEMO_EXIT=0
+[ssh exit 0]

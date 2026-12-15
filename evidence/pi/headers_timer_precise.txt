@@ -1,0 +1,22 @@
+﻿# captured 2026-12-14T22:26:02.3298626+05:30
+# read-only: timer precision support in installed headers; current clock period
+# script:
+#   grep -n -E 'TIMER_PRECISE|TIMER_TOLERANCE|TIMER_ABSTIME' /usr/include/time.h /usr/include/sys/*.h 2>/dev/null | head #   grep -n -E 'HIGH_RESOLUTION_TIMER' /usr/include/sys/procmgr.h #   grep -n -E 'ClockPeriod|_NTO_TIMEOUT' /usr/include/sys/neutrino.h | head -5 #   cat > /tmp/cp.c <<'EOF' #   #include <stdio.h> #   #include <sys/neutrino.h> #   int main(void){ struct _clockperiod cp; if (ClockPeriod(CLOCK_REALTIME, NULL, &cp, 0) == -1) { perror("ClockPeriod"); return 1; } printf("clock period ns=%lu fract=%ld\n", (unsigned long)cp.nsec, (long)cp.fract); return 0; } #   EOF #   cc -std=c11 -D_QNX_SOURCE -o /tmp/cp /tmp/cp.c && /tmp/cp
+/usr/include/time.h:105:#define TIMER_ABSTIME       0x80000000u
+/usr/include/time.h:107:#define TIMER_TOLERANCE		0x40000000u
+/usr/include/time.h:108:#define TIMER_PRECISE		0x20000000u
+/usr/include/sys/procmgr.h:154:#define PROCMGR_AID_DEFAULT_TIMER_TOLERANCE		48u		/* SR: none */
+/usr/include/sys/procmgr.h:253:	DEFINE_ABILITY( PROCMGR_AID_DEFAULT_TIMER_TOLERANCE, "DEFAULT_TIMER_TOLERANCE", "default_timer_tolerance", (ABLE_ALLOW_ROOT|ABLE_NO_SUBRANGE)) \
+/usr/include/sys/procmsg.h:88:	_PROC_TIMER_TOLERANCE,
+/usr/include/sys/procmsg.h:152:	_PROC_TIMER_TOLERANCE_GET,
+/usr/include/sys/procmsg.h:153:	_PROC_TIMER_TOLERANCE_SET
+/usr/include/sys/procmsg.h:645: * Message of _PROC_TIMER_TOLERANCE
+172:#define PROCMGR_AID_HIGH_RESOLUTION_TIMER		66u		/* SR: none */
+268:	DEFINE_ABILITY( PROCMGR_AID_HIGH_RESOLUTION_TIMER, "HIGH_RESOLUTION_TIMER", "high_resolution_timer", (ABLE_ALLOW_ROOT|ABLE_NO_SUBRANGE)) \
+120:#define _NTO_TIMEOUT_FLAG(__state)  ((_Uint32t)1 << (__state))
+121:#define _NTO_TIMEOUT_RECEIVE        _NTO_TIMEOUT_FLAG(STATE_RECEIVE)
+122:#define _NTO_TIMEOUT_SEND           _NTO_TIMEOUT_FLAG(STATE_SEND)
+123:#define _NTO_TIMEOUT_REPLY          _NTO_TIMEOUT_FLAG(STATE_REPLY)
+124:#define _NTO_TIMEOUT_MQ_SEND        _NTO_TIMEOUT_FLAG(STATE_MQ_SEND)
+clock period ns=1000000 fract=0
+[ssh exit 0]

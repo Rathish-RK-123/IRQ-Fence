@@ -1,0 +1,57 @@
+﻿# captured 2026-12-14T22:37:33.6042918+05:30
+# class: SYNTHETIC_FAULT_INJECTION (S3) irqf-guard crash classification. (a) SIGSEGV raised inside SERVICE phase on every run -> 3 device-evidence deaths -> LATCHED, mirror updated; (b) external SIGSEGV while IDLE -> driver fault, no crash counted.
+# script:
+#   G=/data/IRQ-Fence/bin/irqf-guard; B=/data/IRQ-Fence/bin/devc-irqf-test; M=/data/IRQ-Fence/var/irqf_s3.rec #   sudo -n rm -f $M /dev/shmem/irqf.s3 /dev/shmem/irqf.s3.tele #   echo '### (a) crash in SERVICE (3rd service pass of each run)' #   sudo -n $G -n /irqf.s3 -m $M -r 6 -- $B -b fe201400 -i 153 -L -K 3 -d 2 -n /irqf.s3 -m $M 2>&1 | grep -vE ' evt |transition' #   echo "guard exit=$?" #   echo '### mirror after (a)'; sudo -n od -A d -t x1 $M #   echo '### (b) external SIGSEGV while IDLE, fresh record' #   sudo -n rm -f $M /dev/shmem/irqf.s3 /dev/shmem/irqf.s3.tele #   sudo -n $G -n /irqf.s3 -m $M -r 1 -- $B -b fe201400 -i 153 -L -d 3 -n /irqf.s3 -m $M > /tmp/s3b.txt 2>&1 & #   sleep 1 #   P=$(grep 'spawned pid' /tmp/s3b.txt | head -1 | awk '{print $4}'); echo "sending SIGSEGV to driver pid $P"; sudo -n kill -SEGV $P #   wait #   grep -vE ' evt |transition' /tmp/s3b.txt #   echo '### mirror after (b) (absent = guard wrote nothing, expected)'; sudo -n ls -l $M 2>&1; sudo -n od -A d -t x1 $M 2>&1 #   echo '### console + vector 153'; sudo -n pidin irqs | grep 0x7d; echo "0x99 owners: $(sudo -n pidin irqs | grep -c 0x99)"
+### (a) crash in SERVICE (3rd service pass of each run)
+irqf-guard: spawned pid 10919986
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: [TEST] raising SIGSEGV in phase SERVICE
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 1
+irqf-guard: spawned pid 10924082
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: [TEST] raising SIGSEGV in phase SERVICE
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 2
+irqf-guard: spawned pid 10928178
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: [TEST] raising SIGSEGV in phase SERVICE
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 3 -> LATCHED
+irqf-guard: spawned pid 10932274
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=7 crashes=3 precise_timer=1
+devc-irqf: PL011 MIS bits seen (OR) = 0x000
+irqf-guard: driver exited (status 0), not restarting
+guard exit=0
+### mirror after (a)
+0000000 49 52 51 46 01 00 01 05 02 00 00 00 00 00 03 00
+0000016 27 93 11 66 09 09 00 00 04 e1 00 00 00 00 00 00
+0000032
+### (b) external SIGSEGV while IDLE, fresh record
+sending SIGSEGV to driver pid 10993714
+irqf-guard: spawned pid 10993714
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+irqf-guard: driver died (signal 11) in phase 2 -> driver fault
+irqf-guard: spawned pid 11042864
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=60 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=60 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=60 mean=0.65 us max=1.33 us
+devc-irqf: PL011 MIS bits seen (OR) = 0x000
+irqf-guard: driver exited (status 0), not restarting
+### mirror after (b) (absent = guard wrote nothing, expected)
+ls: /data/IRQ-Fence/var/irqf_s3.rec: No such file or directory
+od: /data/IRQ-Fence/var/irqf_s3.rec: No such file or directory
+0000000
+### console + vector 153
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+0x99 owners: 0
+[ssh exit 0]

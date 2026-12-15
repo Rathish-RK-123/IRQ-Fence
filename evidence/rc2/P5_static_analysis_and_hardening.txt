@@ -1,0 +1,294 @@
+﻿# captured 2026-12-15T07:11:41.4006704+05:30
+# RC2 Phase 5: clang static analyzer per file + hardened build + hardened unit tests
+# script:
+#   cd ~/irqf || exit 1
+#   F="core/irqf_bucket.c core/irqf_fsm.c core/irqf_stats.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c supervisor/irqf_sup_fsm.c supervisor/irqf_supervisor.c qnx/irqf_drv.c qnx/irqf_dev.c qnx/irqf_pty.c qnx/irqf_ledgerd.c guard/irqf_guard.c tools/pl011_peek.c tools/irqf_timing.c tests/test_core.c"
+#   mkdir -p /tmp/irqf_an
+#   for f in $F; do
+#     echo "=== analyze $f"
+#     cc -std=c11 -D_QNX_SOURCE -DIRQF_TEST --analyze -Xclang -analyzer-output=text -o /tmp/irqf_an/x.plist $f; echo "rc=$?"
+#   done
+#   echo "=== hardened build (-fstack-protector-strong -D_FORTIFY_SOURCE=2)"
+#   mkdir -p /tmp/irqf_hard
+#   H="-std=c11 -D_QNX_SOURCE -O2 -Wall -Wextra -Werror -fstack-protector-strong -D_FORTIFY_SOURCE=2 -DIRQF_TEST"
+#   CORE="core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c core/irqf_stats.c"
+#   cc $H -o /tmp/irqf_hard/test-core $CORE ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c supervisor/irqf_sup_fsm.c tests/test_core.c; echo "rc=$?"
+#   cc $H -o /tmp/irqf_hard/devc-irqf $CORE qnx/irqf_drv.c qnx/irqf_dev.c qnx/irqf_pty.c; echo "rc=$?"
+#   cc $H -o /tmp/irqf_hard/ledgerd qnx/irqf_ledgerd.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c; echo "rc=$?"
+#   cc $H -o /tmp/irqf_hard/sup supervisor/irqf_supervisor.c supervisor/irqf_sup_fsm.c; echo "rc=$?"
+#   cc $H -o /tmp/irqf_hard/guard guard/irqf_guard.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_record.c telemetry/irqf_mirror.c; echo "rc=$?"
+#   /tmp/irqf_hard/test-core | tail -n 1; echo "rc=$?"
+=== analyze core/irqf_bucket.c
+rc=0
+=== analyze core/irqf_fsm.c
+rc=0
+=== analyze core/irqf_stats.c
+rc=0
+=== analyze telemetry/irqf_record.c
+rc=0
+=== analyze telemetry/irqf_tele.c
+rc=0
+=== analyze telemetry/irqf_mirror.c
+rc=0
+=== analyze uart/pl011.c
+rc=0
+=== analyze uart/irqf_ring.c
+rc=0
+=== analyze ledger/irqf_ledger.c
+rc=0
+=== analyze ledger/irqf_ledger_proto.c
+rc=0
+=== analyze ledger/irqf_ledger_store.c
+rc=0
+=== analyze supervisor/irqf_sup_fsm.c
+rc=0
+=== analyze supervisor/irqf_supervisor.c
+rc=0
+=== analyze qnx/irqf_drv.c
+rc=0
+=== analyze qnx/irqf_dev.c
+rc=0
+=== analyze qnx/irqf_pty.c
+rc=0
+=== analyze qnx/irqf_ledgerd.c
+rc=0
+=== analyze guard/irqf_guard.c
+rc=0
+=== analyze tools/pl011_peek.c
+rc=0
+=== analyze tools/irqf_timing.c
+rc=0
+=== analyze tests/test_core.c
+rc=0
+=== hardened build (-fstack-protector-strong -D_FORTIFY_SOURCE=2)
+rc=0
+rc=1
+rc=1
+rc=0
+rc=0
+395 passed, 0 failed
+rc=0
+[stderr] supervisor/irqf_supervisor.c:201:9: warning: Potential leak of memory pointed to by 'gargv' [unix.Malloc]
+[stderr]   201 |         perror("irqf-supervisor: status shm");
+[stderr]       |         ^
+[stderr] supervisor/irqf_supervisor.c:158:12: note: Assuming the condition is false
+[stderr]   158 |     while ((c = getopt(argc, argv, "n:r:W:w:q")) != -1) {
+[stderr]       |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[stderr] supervisor/irqf_supervisor.c:158:5: note: Loop condition is false. Execution continues on line 178
+[stderr]   158 |     while ((c = getopt(argc, argv, "n:r:W:w:q")) != -1) {
+[stderr]       |     ^
+[stderr] supervisor/irqf_supervisor.c:178:9: note: 'do_query' is 0
+[stderr]   178 |     if (do_query) {
+[stderr]       |         ^~~~~~~~
+[stderr] supervisor/irqf_supervisor.c:178:5: note: Taking false branch
+[stderr]   178 |     if (do_query) {
+[stderr]       |     ^
+[stderr] supervisor/irqf_supervisor.c:181:9: note: Assuming 'optind' is < 'argc'
+[stderr]   181 |     if (optind >= argc) {
+[stderr]       |         ^~~~~~~~~~~~~~
+[stderr] supervisor/irqf_supervisor.c:181:5: note: Taking false branch
+[stderr]   181 |     if (optind >= argc) {
+[stderr]       |     ^
+[stderr] supervisor/irqf_supervisor.c:188:20: note: Memory is allocated
+[stderr]   188 |     char **gargv = calloc((size_t)gargc + 3u, sizeof *gargv);
+[stderr]       |                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[stderr] supervisor/irqf_supervisor.c:189:9: note: Assuming 'gargv' is not equal to NULL
+[stderr]   189 |     if (gargv == NULL) {
+[stderr]       |         ^~~~~~~~~~~~~
+[stderr] supervisor/irqf_supervisor.c:189:5: note: Taking false branch
+[stderr]   189 |     if (gargv == NULL) {
+[stderr]       |     ^
+[stderr] supervisor/irqf_supervisor.c:195:21: note: Assuming 'i' is >= 'gargc'
+[stderr]   195 |     for (int i = 1; i < gargc; i++) {
+[stderr]       |                     ^~~~~~~~~
+[stderr] supervisor/irqf_supervisor.c:195:5: note: Loop condition is false. Execution continues on line 199
+[stderr]   195 |     for (int i = 1; i < gargc; i++) {
+[stderr]       |     ^
+[stderr] supervisor/irqf_supervisor.c:200:9: note: 'r' is equal to NULL
+[stderr]   200 |     if (r == NULL) {
+[stderr]       |         ^
+[stderr] supervisor/irqf_supervisor.c:200:5: note: Taking true branch
+[stderr]   200 |     if (r == NULL) {
+[stderr]       |     ^
+[stderr] supervisor/irqf_supervisor.c:201:9: note: Potential leak of memory pointed to by 'gargv'
+[stderr]   201 |         perror("irqf-supervisor: status shm");
+[stderr]       |         ^
+[stderr] 1 warning generated.
+[stderr] qnx/irqf_drv.c:294:33: warning: Dereference of null pointer (loaded from variable 'e1') [core.NullDereference]
+[stderr]   294 |             if (e1 == optarg || *e1 != ':' || e2 == NULL || *e2 != '\0' || u <= 0 || g <= 0) {
+[stderr]       |                                 ^~~
+[stderr] qnx/irqf_drv.c:258:9: note: Assuming 'ncpu' is >= 1
+[stderr]   258 |     if (ncpu < 1 || ncpu > 32) {
+[stderr]       |         ^~~~~~~~
+[stderr] qnx/irqf_drv.c:258:9: note: Left side of '||' is false
+[stderr] qnx/irqf_drv.c:258:21: note: Assuming 'ncpu' is <= 32
+[stderr]   258 |     if (ncpu < 1 || ncpu > 32) {
+[stderr]       |                     ^~~~~~~~~
+[stderr] qnx/irqf_drv.c:258:5: note: Taking false branch
+[stderr]   258 |     if (ncpu < 1 || ncpu > 32) {
+[stderr]       |     ^
+[stderr] qnx/irqf_drv.c:268:12: note: Assuming the condition is true
+[stderr]   268 |     while ((c = getopt(argc, argv, "b:i:ULg:xd:t:B:C:p:n:m:FS:K:l:c:s:u:TH:P:")) != -1) {
+[stderr]       |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[stderr] qnx/irqf_drv.c:268:5: note: Loop condition is true.  Entering loop body
+[stderr]   268 |     while ((c = getopt(argc, argv, "b:i:ULg:xd:t:B:C:p:n:m:FS:K:l:c:s:u:TH:P:")) != -1) {
+[stderr]       |     ^
+[stderr] qnx/irqf_drv.c:269:9: note: Control jumps to 'case 117:'  at line 290
+[stderr]   269 |         switch (c) {
+[stderr]       |         ^
+[stderr] qnx/irqf_drv.c:292:22: note: Value assigned to 'e1'
+[stderr]   292 |             long u = strtol(optarg, &e1, 10);
+[stderr]       |                      ^~~~~~~~~~~~~~~~~~~~~~~
+[stderr] qnx/irqf_drv.c:293:23: note: Assuming 'e1' is equal to NULL
+[stderr]   293 |             long g = (e1 != NULL && *e1 == ':') ? strtol(e1 + 1, &e2, 10) : -1;
+[stderr]       |                       ^~~~~~~~~~
+[stderr] qnx/irqf_drv.c:293:34: note: Left side of '&&' is false
+[stderr]   293 |             long g = (e1 != NULL && *e1 == ':') ? strtol(e1 + 1, &e2, 10) : -1;
+[stderr]       |                                  ^
+[stderr] qnx/irqf_drv.c:294:17: note: Assuming 'e1' is not equal to 'optarg'
+[stderr]   294 |             if (e1 == optarg || *e1 != ':' || e2 == NULL || *e2 != '\0' || u <= 0 || g <= 0) {
+[stderr]       |                 ^~~~~~~~~~~~
+[stderr] qnx/irqf_drv.c:294:17: note: Left side of '||' is false
+[stderr] qnx/irqf_drv.c:294:33: note: Dereference of null pointer (loaded from variable 'e1')
+[stderr]   294 |             if (e1 == optarg || *e1 != ':' || e2 == NULL || *e2 != '\0' || u <= 0 || g <= 0) {
+[stderr]       |                                 ^~~
+[stderr] 1 warning generated.
+[stderr] tools/irqf_timing.c:81:9: warning: Potential leak of memory pointed to by 'v' [unix.Malloc]
+[stderr]    81 |         perror("setup");
+[stderr]       |         ^
+[stderr] tools/irqf_timing.c:54:16: note: Assuming 'argc' is <= 1
+[stderr]    54 |     size_t n = argc > 1 ? (size_t)strtoul(argv[1], NULL, 10) : 2000u;
+[stderr]       |                ^~~~~~~~
+[stderr] tools/irqf_timing.c:54:16: note: '?' condition is false
+[stderr] tools/irqf_timing.c:55:24: note: 'argc' is <= 2
+[stderr]    55 |     uint64_t period = (argc > 2 ? strtoull(argv[2], NULL, 10) : 250u) * 1000ull;
+[stderr]       |                        ^~~~
+[stderr] tools/irqf_timing.c:55:24: note: '?' condition is false
+[stderr] tools/irqf_timing.c:56:9: note: 'n' is >= 10
+[stderr]    56 |     if (n < 10u || n > 100000u || period == 0u) {
+[stderr]       |         ^
+[stderr] tools/irqf_timing.c:56:9: note: Left side of '||' is false
+[stderr] tools/irqf_timing.c:56:20: note: 'n' is <= 100000
+[stderr]    56 |     if (n < 10u || n > 100000u || period == 0u) {
+[stderr]       |                    ^
+[stderr] tools/irqf_timing.c:56:9: note: Left side of '||' is false
+[stderr]    56 |     if (n < 10u || n > 100000u || period == 0u) {
+[stderr]       |         ^
+[stderr] tools/irqf_timing.c:56:35: note: 'period' is not equal to 0
+[stderr]    56 |     if (n < 10u || n > 100000u || period == 0u) {
+[stderr]       |                                   ^~~~~~
+[stderr] tools/irqf_timing.c:56:5: note: Taking false branch
+[stderr]    56 |     if (n < 10u || n > 100000u || period == 0u) {
+[stderr]       |     ^
+[stderr] tools/irqf_timing.c:61:9: note: Assuming the condition is false
+[stderr]    61 |     if (pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp) != 0) {
+[stderr]       |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[stderr] tools/irqf_timing.c:61:5: note: Taking false branch
+[stderr]    61 |     if (pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp) != 0) {
+[stderr]       |     ^
+[stderr] tools/irqf_timing.c:67:9: note: Assuming the condition is false
+[stderr]    67 |     if (ClockPeriod(CLOCK_REALTIME, NULL, &cp, 0) == 0) {
+[stderr]       |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[stderr] tools/irqf_timing.c:67:5: note: Taking false branch
+[stderr]    67 |     if (ClockPeriod(CLOCK_REALTIME, NULL, &cp, 0) == 0) {
+[stderr]       |     ^
+[stderr] tools/irqf_timing.c:73:9: note: Assuming the condition is false
+[stderr]    73 |     if (clock_getres(CLOCK_MONOTONIC, &res) == 0) {
+[stderr]       |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[stderr] tools/irqf_timing.c:73:5: note: Taking false branch
+[stderr]    73 |     if (clock_getres(CLOCK_MONOTONIC, &res) == 0) {
+[stderr]       |     ^
+[stderr] tools/irqf_timing.c:77:19: note: Memory is allocated
+[stderr]    77 |     uint64_t *v = calloc(n, sizeof *v);
+[stderr]       |                   ^~~~~~~~~~~~~~~~~~~~
+[stderr] tools/irqf_timing.c:80:9: note: Assuming 'v' is not equal to NULL
+[stderr]    80 |     if (v == NULL || chid == -1 || coid == -1) {
+[stderr]       |         ^~~~~~~~~
+[stderr] tools/irqf_timing.c:80:9: note: Left side of '||' is false
+[stderr] tools/irqf_timing.c:80:22: note: Assuming the condition is true
+[stderr]    80 |     if (v == NULL || chid == -1 || coid == -1) {
+[stderr]       |                      ^~~~~~~~~~
+[stderr] tools/irqf_timing.c:80:33: note: Left side of '||' is true
+[stderr]    80 |     if (v == NULL || chid == -1 || coid == -1) {
+[stderr]       |                                 ^
+[stderr] tools/irqf_timing.c:81:9: note: Potential leak of memory pointed to by 'v'
+[stderr]    81 |         perror("setup");
+[stderr]       |         ^
+[stderr] 1 warning generated.
+[stderr] tests/test_core.c:128:9: warning: Value stored to 'a' is never read [deadcode.DeadStores]
+[stderr]   128 |         a = run(&r, a, IRQF_SVC_PRODUCTIVE, true);
+[stderr]       |         ^   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[stderr] tests/test_core.c:128:9: note: Value stored to 'a' is never read
+[stderr]   128 |         a = run(&r, a, IRQF_SVC_PRODUCTIVE, true);
+[stderr]       |         ^   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[stderr] tests/test_core.c:840:5: warning: Value stored to 'a' is never read [deadcode.DeadStores]
+[stderr]   840 |     a = irqf_fsm_on_stop(&r.f, MS(10));
+[stderr]       |     ^   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[stderr] tests/test_core.c:840:5: note: Value stored to 'a' is never read
+[stderr]   840 |     a = irqf_fsm_on_stop(&r.f, MS(10));
+[stderr]       |     ^   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[stderr] 2 warnings generated.
+[stderr] In file included from qnx/irqf_drv.c:37:
+[stderr] In file included from /usr/include/sys/neutrino.h:1013:
+[stderr] /usr/include/sys/neutrino_chk.h:1018:10: error: use of undeclared identifier '__bvap_len'
+[stderr]  1018 |     if ( __bvap_len > 4 ) {
+[stderr]       |          ^~~~~~~~~~
+[stderr] /usr/include/sys/neutrino_chk.h:1025:64: error: use of undeclared identifier '__bvap_len'
+[stderr]  1025 |                  ((unsigned int)__code >> 28) > (unsigned int)(__bvap_len + 1),
+[stderr]       |                                                                ^~~~~~~~~~
+[stderr] /usr/include/sys/neutrino_chk.h:1025:64: error: use of undeclared identifier '__bvap_len'
+[stderr]  1025 |                  ((unsigned int)__code >> 28) > (unsigned int)(__bvap_len + 1),
+[stderr]       |                                                                ^~~~~~~~~~
+[stderr] /usr/include/sys/neutrino_chk.h:1029:39: error: use of undeclared identifier '__bvap'
+[stderr]  1029 |     return __TraceEvent_alias(__code, __bvap);
+[stderr]       |                                       ^~~~~~
+[stderr] 4 errors generated.
+[stderr] In file included from qnx/irqf_dev.c:8:
+[stderr] In file included from /usr/include/sys/dispatch.h:38:
+[stderr] In file included from /usr/include/sys/resmgr.h:38:
+[stderr] In file included from /usr/include/sys/iomsg.h:47:
+[stderr] In file included from /usr/include/sys/neutrino.h:1013:
+[stderr] /usr/include/sys/neutrino_chk.h:1018:10: error: use of undeclared identifier '__bvap_len'
+[stderr]  1018 |     if ( __bvap_len > 4 ) {
+[stderr]       |          ^~~~~~~~~~
+[stderr] /usr/include/sys/neutrino_chk.h:1025:64: error: use of undeclared identifier '__bvap_len'
+[stderr]  1025 |                  ((unsigned int)__code >> 28) > (unsigned int)(__bvap_len + 1),
+[stderr]       |                                                                ^~~~~~~~~~
+[stderr] /usr/include/sys/neutrino_chk.h:1025:64: error: use of undeclared identifier '__bvap_len'
+[stderr]  1025 |                  ((unsigned int)__code >> 28) > (unsigned int)(__bvap_len + 1),
+[stderr]       |                                                                ^~~~~~~~~~
+[stderr] /usr/include/sys/neutrino_chk.h:1029:39: error: use of undeclared identifier '__bvap'
+[stderr]  1029 |     return __TraceEvent_alias(__code, __bvap);
+[stderr]       |                                       ^~~~~~
+[stderr] 4 errors generated.
+[stderr] In file included from qnx/irqf_pty.c:32:
+[stderr] In file included from /usr/include/sys/neutrino.h:1013:
+[stderr] /usr/include/sys/neutrino_chk.h:1018:10: error: use of undeclared identifier '__bvap_len'
+[stderr]  1018 |     if ( __bvap_len > 4 ) {
+[stderr]       |          ^~~~~~~~~~
+[stderr] /usr/include/sys/neutrino_chk.h:1025:64: error: use of undeclared identifier '__bvap_len'
+[stderr]  1025 |                  ((unsigned int)__code >> 28) > (unsigned int)(__bvap_len + 1),
+[stderr]       |                                                                ^~~~~~~~~~
+[stderr] /usr/include/sys/neutrino_chk.h:1025:64: error: use of undeclared identifier '__bvap_len'
+[stderr]  1025 |                  ((unsigned int)__code >> 28) > (unsigned int)(__bvap_len + 1),
+[stderr]       |                                                                ^~~~~~~~~~
+[stderr] /usr/include/sys/neutrino_chk.h:1029:39: error: use of undeclared identifier '__bvap'
+[stderr]  1029 |     return __TraceEvent_alias(__code, __bvap);
+[stderr]       |                                       ^~~~~~
+[stderr] 4 errors generated.
+[stderr] In file included from qnx/irqf_ledgerd.c:34:
+[stderr] In file included from /usr/include/sys/neutrino.h:1013:
+[stderr] /usr/include/sys/neutrino_chk.h:1018:10: error: use of undeclared identifier '__bvap_len'
+[stderr]  1018 |     if ( __bvap_len > 4 ) {
+[stderr]       |          ^~~~~~~~~~
+[stderr] /usr/include/sys/neutrino_chk.h:1025:64: error: use of undeclared identifier '__bvap_len'
+[stderr]  1025 |                  ((unsigned int)__code >> 28) > (unsigned int)(__bvap_len + 1),
+[stderr]       |                                                                ^~~~~~~~~~
+[stderr] /usr/include/sys/neutrino_chk.h:1025:64: error: use of undeclared identifier '__bvap_len'
+[stderr]  1025 |                  ((unsigned int)__code >> 28) > (unsigned int)(__bvap_len + 1),
+[stderr]       |                                                                ^~~~~~~~~~
+[stderr] /usr/include/sys/neutrino_chk.h:1029:39: error: use of undeclared identifier '__bvap'
+[stderr]  1029 |     return __TraceEvent_alias(__code, __bvap);
+[stderr]       |                                       ^~~~~~
+[stderr] 4 errors generated.
+[ssh exit 0]

@@ -1,0 +1,87 @@
+﻿# captured 2026-12-14T23:22:01.8678882+05:30
+# POST-POWER-LOSS read-only inspection (no writes, no process changes)
+# script:
+#   echo '### uname'; uname -a #   echo '### pidin info'; pidin info #   echo '### date'; date #   echo '### uptime'; (uptime 2>&1 || true) #   echo '### id / home'; id; echo $HOME #   echo '### df'; df -h 2>/dev/null || df #   echo '### mounts'; mount #   echo '### ~/irqf'; ls -la ~/irqf 2>&1 #   echo '### /data/IRQ-Fence (recursive)'; ls -laR /data/IRQ-Fence 2>&1 #   echo '### shm objects irqf.*'; ls -l /dev/shmem/ 2>&1 | grep irqf || echo none #   echo '### irqf processes'; pidin -f an 2>/dev/null | grep -iE 'irqf' || echo none #   echo '### interrupts 0x99 / 0x7d (sudo pidin irqs, read-only)'; sudo -n pidin irqs | grep -E '0x99|0x7d'; echo "0x99 owners: $(sudo -n pidin irqs | grep -c 0x99)"
+### uname
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+### pidin info
+CPU:AARCH64 Release:8.0.0  FreeMem:7435MB/8128MB BootTime:Dec 14 17:42:52 UTC 2026
+Processes: 5, Threads: 5
+Processor1: 1091555459 Cortex-A72 1500MHz FPU 
+Processor2: 1091555459 Cortex-A72 1500MHz FPU 
+Processor3: 1091555459 Cortex-A72 1500MHz FPU 
+Processor4: 1091555459 Cortex-A72 1500MHz FPU 
+### date
+Mon Dec 14 17:52:00 UTC 2026
+### uptime
+sh: <stdin>[4]: uptime: cannot execute - No such file or directory
+### id / home
+uid=1000(qnxuser) gid=1000(qnxuser) groups=1000(qnxuser),27(sudo),2001(abuild),36(screen),521(sensor),522(gpio),523(mbox),524(spi),525(i2c)
+/data/home/qnxuser
+### df
+ifs                          19M       19M         0     100%  /               
+/dev/hd0t179                 19G      1.4G       17G       8%  /data/          
+/dev/hd0t12                 800M       21M      778M       3%  /boot/          
+/dev/hd0t178                9.9G      3.7G      6.2G      38%  /usr/           
+/dev/hd0                     30G       30G         0     100%                  
+/dev/shmem                     0         0         0     100%  (/dev/shmem)    
+### mounts
+ifs on / type ifs 
+/dev/hd0t179 on /data type qnx6 
+/dev/hd0t12 on /boot type dos (fat16) 
+/dev/hd0t178 on /usr type qnx6 
+/dev/shmem on /dev/shmem type shmem 
+### ~/irqf
+total 96
+drwxr-xr-x  12 qnxuser qnxuser 4096 2026-12-14 16:50 .
+drwx--x---+ 14 qnxuser qnxuser 4096 2026-12-14 16:48 ..
+drwx------   2 qnxuser qnxuser 4096 2026-12-14 16:54 build
+drwx------   2 qnxuser qnxuser 4096 2026-12-14 16:48 core
+drwx------   2 qnxuser qnxuser 4096 2026-12-14 16:48 guard
+drwx------   2 qnxuser qnxuser 4096 2026-12-14 16:48 ledger
+drwxr-xr-x   4 qnxuser qnxuser 4096 2026-12-14 16:53 out
+drwx------   2 qnxuser qnxuser 4096 2026-12-14 16:48 qnx
+drwx------   2 qnxuser qnxuser 4096 2026-12-14 16:48 telemetry
+drwx------   3 qnxuser qnxuser 4096 2026-12-14 16:48 tests
+drwx------   2 qnxuser qnxuser 4096 2026-12-14 16:50 tools
+drwx------   2 qnxuser qnxuser 4096 2026-12-14 16:48 uart
+### /data/IRQ-Fence (recursive)
+/data/IRQ-Fence:
+total 40
+drwxr-xr-x  5 qnxuser qnxuser 4096 2026-12-14 16:53 .
+drwxr-xr-x  7 root    root    4096 2026-12-14 16:53 ..
+drwxr-xr-x  2 qnxuser qnxuser 4096 2026-12-14 16:53 bin
+drwxr-xr-x  2 qnxuser qnxuser 4096 2026-12-14 16:53 logs
+drwxr-xr-x  2 qnxuser qnxuser 4096 2026-12-14 17:22 var
+
+/data/IRQ-Fence/bin:
+total 668
+drwxr-xr-x  2 qnxuser qnxuser   4096 2026-12-14 16:53 .
+drwxr-xr-x  5 qnxuser qnxuser   4096 2026-12-14 16:53 ..
+-rwxr-xr-x  1 qnxuser qnxuser  91536 2026-12-14 17:21 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser  96984 2026-12-14 17:21 devc-irqf-test
+-rwxr-xr-x  1 qnxuser qnxuser  38376 2026-12-14 17:21 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser 107056 2026-12-14 17:21 irqf-test-core
+
+/data/IRQ-Fence/logs:
+total 16
+drwxr-xr-x  2 qnxuser qnxuser 4096 2026-12-14 16:53 .
+drwxr-xr-x  5 qnxuser qnxuser 4096 2026-12-14 16:53 ..
+
+/data/IRQ-Fence/var:
+total 16
+drwxr-xr-x  2 qnxuser qnxuser 4096 2026-12-14 17:22 .
+drwxr-xr-x  5 qnxuser qnxuser 4096 2026-12-14 16:53 ..
+-rw-------  1 root    root      32 2026-12-14 17:22 irqf_f4.rec
+-rw-------  1 root    root      32 2026-12-14 17:22 irqf_f6.rec
+-rw-r--r--  1 root    root      32 2026-12-14 17:22 irqf_f7.rec
+-rw-------  1 root    root      32 2026-12-14 17:05 irqf_s1.rec
+-rw-------  1 root    root      32 2026-12-14 17:13 irqf_s4.rec
+### shm objects irqf.*
+none
+### irqf processes
+none
+### interrupts 0x99 / 0x7d (sudo pidin irqs, read-only)
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+0x99 owners: 0
+[ssh exit 0]

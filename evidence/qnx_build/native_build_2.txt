@@ -1,0 +1,26 @@
+﻿# captured 2026-12-14T22:23:11.2542354+05:30
+# rebuild after PL011 probe/mapping fixes
+# script:
+#   cd ~/irqf && sh build/build_native.sh 2>&1; echo build_exit=$? #   sh build/build_native.sh test > /tmp/bt.txt 2>&1; rc=$?; mkdir -p out/test; cp out/native/devc-irqf out/test/devc-irqf-test; tail -1 /tmp/bt.txt; echo test_build_exit=$rc #   sh build/build_native.sh > /dev/null 2>&1; echo release_rebuild_exit=$? #   cksum out/native/* out/test/*
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS=-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-test-core core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c ledger/irqf_ledger.c tests/test_core.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/devc-irqf core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c qnx/irqf_drv.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-guard guard/irqf_guard.c telemetry/irqf_record.c
++ set +x
+total 436
+-rwxr-xr-x  1 qnxuser qnxuser 80824 2026-12-14 16:52 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser 33664 2026-12-14 16:52 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser 98088 2026-12-14 16:52 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser  9768 2026-12-14 16:51 pl011-peek
+build_exit=0
+-rwxr-xr-x  1 qnxuser qnxuser  9768 2026-12-14 16:51 pl011-peek
+test_build_exit=0
+release_rebuild_exit=0
+1212636909 80824 out/native/devc-irqf
+3579353580 33664 out/native/irqf-guard
+3019920091 98088 out/native/irqf-test-core
+530987415 9768 out/native/pl011-peek
+2610280597 81928 out/test/devc-irqf-test
+[ssh exit 0]

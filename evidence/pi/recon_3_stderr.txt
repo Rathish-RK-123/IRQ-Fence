@@ -1,0 +1,1 @@
+sh: <stdin>[10]: 2>&1 : illegal file descriptor name

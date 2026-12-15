@@ -1,0 +1,15 @@
+﻿# captured 2026-12-15T07:09:03.4257123+05:30
+# RC2 unit tests, first run (test variant build)
+# script:
+#   cd ~/irqf || exit 1
+#   ./out/native/irqf-test-core; echo "RC=$?"
+IRQ-Fence host tests
+  bucket: 404 grants in 100 ms, worst 10 ms window 44 (bound 46)
+  stuck source quarantined at 1.810 ms after onset, passes=11 holds=8
+  stuck source, 1 ms timer tick: quarantined at 7.150 ms, passes=32 holds=8
+  mirror: absent/ok/bit-flip/truncated -> ABSENT/OK/CORRUPT/CORRUPT
+  seqlock stress: 1 writer + 3 readers, 530749 snapshots accepted, 0 torn/backwards
+  ring stress: 1 producer + 1 consumer, 8388608 bytes, 0 wrong
+395 passed, 0 failed
+RC=0
+[ssh exit 0]

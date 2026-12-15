@@ -1,0 +1,36 @@
+﻿# captured 2026-12-14T23:27:12.5217008+05:30
+# read-only: availability of HAM, io-char, resource-manager framework on the target image
+# script:
+#   echo '### ham binaries / libs / headers' #   for c in ham hamctrl; do printf "%s: " $c; command -v $c || echo none; done #   ls /usr/lib/libham* /lib/libham* /system/lib/libham* 2>/dev/null || echo 'no libham*' #   ls /usr/include/ha/ 2>/dev/null || echo 'no /usr/include/ha' #   echo '### io-char' #   ls /usr/include/sys/iochar.h 2>/dev/null || echo 'no sys/iochar.h' #   ls /usr/lib/libio-char* /lib/libio-char* /system/lib/libio-char* 2>/dev/null || echo 'no libio-char*' #   find /usr/include -name '*chario*' -o -name 'io-char*' 2>/dev/null | head #   echo '### resource manager framework (libc)' #   ls -l /usr/include/sys/resmgr.h /usr/include/sys/iofunc.h /usr/include/sys/dispatch.h 2>&1 #   grep -c 'resmgr_attach' /usr/include/sys/resmgr.h #   grep -n 'iofunc_read_default\|iofunc_attr_init\|resmgr_attach\b\|dispatch_create\b' /usr/include/sys/iofunc.h /usr/include/sys/resmgr.h /usr/include/sys/dispatch.h | head #   echo '### serial drivers present' #   ls /system/bin/devc-* /proc/boot/devc-* 2>/dev/null #   echo '### libs dir names (lib*.so with char/ham/resmgr)' #   ls /usr/lib /system/lib 2>/dev/null | grep -iE 'char|ham|resmgr|secpol' | head #   echo '### secpol' #   for c in secpolgenerate secpolcompile secpol; do printf "%s: " $c; command -v $c || echo none; done
+### ham binaries / libs / headers
+ham: none
+hamctrl: none
+no libham*
+no /usr/include/ha
+### io-char
+no sys/iochar.h
+no libio-char*
+### resource manager framework (libc)
+-rw-r--r--  1 root root  9495 2026-07-24 14:04 /usr/include/sys/dispatch.h
+-rw-r--r--  1 root root 30007 2026-07-24 14:04 /usr/include/sys/iofunc.h
+-rw-r--r--  1 root root 13390 2026-07-24 14:04 /usr/include/sys/resmgr.h
+1
+### serial drivers present
+/proc/boot/devc-serminiuart
+/system/bin/devc-pty
+### libs dir names (lib*.so with char/ham/resmgr)
+libcharset.so
+libcharset.so.1
+libcharset.so.1.0.0
+libsecpol.so.1
+libsecpolev.so.1
+pam_secpol.so
+pam_secpol.so.2
+libcharset.so
+libcharset.so.1
+libcharset.so.1.0.0
+### secpol
+secpolgenerate: none
+secpolcompile: none
+secpol: /system/bin/secpol
+[ssh exit 0]

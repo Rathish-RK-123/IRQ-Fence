@@ -1,0 +1,17 @@
+﻿# captured 2026-12-14T22:31:39.1394004+05:30
+# class: SYNTHETIC_FAULT_INJECTION (S1 run 7) timer lateness diagnostics, 1 s
+# script:
+#   sudo -n rm -f /data/IRQ-Fence/var/irqf_s1.rec /dev/shmem/irqf.s1 /dev/shmem/irqf.s1.tele #   sudo -n /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 1 -n /irqf.s1 -m /data/IRQ-Fence/var/irqf_s1.rec 2>&1 | grep -v transition
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED [SYNTHETIC STUCK SOURCE]
+devc-irqf: trace: QUARANTINED 42.730 ms after first IRQ of this episode (irqs=32 passes=31 holds=8)
+devc-irqf: trace: QUARANTINED 28.766 ms after first IRQ of this episode (irqs=62 passes=60 holds=16)
+devc-irqf: trace: QUARANTINED 28.700 ms after first IRQ of this episode (irqs=92 passes=89 holds=24)
+devc-irqf: trace: QUARANTINED 28.202 ms after first IRQ of this episode (irqs=122 passes=118 holds=32)
+devc-irqf: final state=STOPPING strikes=4 irqs=122 passes=118 holds=32 quarantines=4 probes=3 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=96 tx_bytes=96
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=118 mean=0.39 us max=5.17 us
+devc-irqf: unmask->IRQ re-delivery: n=122 mean=22.7 us min=1.1 us max=604.9 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=110,8,4,0,0
+devc-irqf: timer lateness: n=31 mean=722.2 us max=983.4 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,31,0,0
+devc-irqf: PL011 MIS bits seen (OR) = 0x070
+[ssh exit 0]

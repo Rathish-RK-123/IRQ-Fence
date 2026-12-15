@@ -1,0 +1,143 @@
+﻿# captured 2026-12-15T00:50:30.2981160+05:30
+# RC1 build 24: D3 least privilege (-u 1000:1000, REAL_HARDWARE_INTERRUPT_TEST + SYNTHETIC), D4 guard hang detection (-H, SYNTHETIC), D5 SIGSTOP false-latch prevention, D6 coarse timers (-T), D7 option validation + stty re-run
+# script:
+#   D=/data/IRQ-Fence/bin; V=/data/IRQ-Fence/var; P=~/irqf/out/native/pl011-peek
+#   echo '######## D3a: -u 1000:1000, real loopback traffic 6 s'
+#   sudo -n rm -f /dev/shmem/irqf.d3* $V/irqf_d3.rec $V/irqf_d3b.rec
+#   sudo -n sh -c "echo \$\$ > /tmp/d3.pid; exec $D/devc-irqf -b fe201400 -i 153 -L -g 8 -d 6 -u 1000:1000 -n /irqf.d3 -m $V/irqf_d3.rec" > /tmp/d3.txt 2>&1 &
+#   DRV=$!; sleep 2; DP=$(cat /tmp/d3.pid)
+#   echo "process owner via /proc: $(ls -ld /proc/$DP 2>&1)"; ls -l /proc/$DP/as 2>&1
+#   pidin -p $DP -F '%a %b %N %U %V' 2>&1 | head -3
+#   wait $DRV; echo "driver rc=$?"; grep -E 'now uid|final|precise|abilities|warning' /tmp/d3.txt
+#   echo '######## D3b: -u 1000:1000 + synthetic stuck source: timers, quarantine, persistence as non-root'
+#   sudo -n sh -c "exec $D/devc-irqf-test -b fe201400 -i 153 -L -x -d 3 -u 1000:1000 -n /irqf.d3b -m $V/irqf_d3b.rec" > /tmp/d3b.txt 2>&1; echo "rc=$?"
+#   grep -E 'now uid|contained|final|last_reason|warning|timer lateness|persistence' /tmp/d3b.txt
+#   ls -l $V/irqf_d3b.rec; od -An -tx1 $V/irqf_d3b.rec
+#   echo '######## D4: guard -w 1000, driver hangs inside a service pass (-H 5) each run'
+#   sudo -n rm -f /dev/shmem/irqf.d4* $V/irqf_d4.rec
+#   sudo -n $D/irqf-guard -w 1000 -r 5 -n /irqf.d4 -m $V/irqf_d4.rec -- $D/devc-irqf-test -b fe201400 -i 153 -L -g 8 -H 5 -d 2 -n /irqf.d4 -m $V/irqf_d4.rec > /tmp/d4.txt 2>&1; echo "guard rc=$?"
+#   grep -E 'irqf-guard|spinning|state=LATCHED|last_reason' /tmp/d4.txt
+#   echo "IMSC after the hang kills: $(sudo -n $P fe201400 38)"
+#   echo '######## D5: guard -w 1000, driver SIGSTOPped while IDLE -> killed and restarted, NOT counted as device evidence'
+#   sudo -n rm -f /dev/shmem/irqf.d5* $V/irqf_d5.rec
+#   sudo -n $D/irqf-guard -w 1000 -r 3 -n /irqf.d5 -m $V/irqf_d5.rec -- $D/devc-irqf -b fe201400 -i 153 -L -d 3 -n /irqf.d5 -m $V/irqf_d5.rec > /tmp/d5.txt 2>&1 & G=$!
+#   sleep 2; FP=$(sed -n 's/^irqf-guard: spawned pid \([0-9]*\).*/\1/p' /tmp/d5.txt | head -1); echo "stopping driver pid $FP"; sudo -n kill -STOP $FP
+#   wait $G; echo "guard rc=$?"; grep -E 'irqf-guard|last_reason|final' /tmp/d5.txt
+#   echo "record crashes field: $(od -An -tu2 -j12 -N2 $V/irqf_d5.rec 2>&1)"
+#   echo '######## D6: coarse timers (-T) vs precise, synthetic stuck source, 3 trials each'
+#   for m in "" "-T"; do for k in 1 2 3; do
+#     sudo -n rm -f /dev/shmem/irqf.d6* $V/irqf_d6.rec
+#     sudo -n $D/devc-irqf-test -b fe201400 -i 153 -L -x -d 3 $m -n /irqf.d6 -m $V/irqf_d6.rec 2>&1 | grep -E 'trace: LATCHED|timer lateness|precise_timer' | sed "s/^/[mode${m:-precise} trial $k] /"
+#   done; done
+#   echo '######## D7: option validation (each must be refused, exit 2, nothing attached)'
+#   for a in "-C 40" "-C -1" "-t 0" "-t 99999999" "-B 0" "-i x" "-c 0" "-l /dev/irqf/ledger" "-s /dev/ser9" "-u 0:0" "-u 1000"; do
+#     case "$a" in "-s /dev/ser9") L="";; *) L="-L";; esac
+#     sudo -n $D/devc-irqf -b fe201400 -i 153 $L -d 1 $a -n /irqf.d7 -m $V/irqf_d7.rec > /tmp/d7.txt 2>&1; echo "[$a] rc=$? : $(grep -vE '^ |^usage' /tmp/d7.txt | head -1)"
+#   done
+#   echo '--- stty re-run (opened under sudo)'
+#   sudo -n rm -f /dev/shmem/irqf.d8*
+#   sudo -n sh -c "echo \$\$ > /tmp/d8.pid; exec $D/devc-irqf -b fe201400 -i 153 -L -d 4 -s /dev/ser9 -n /irqf.d8 -m $V/irqf_d8.rec" > /tmp/d8.txt 2>&1 & DRV=$!; sleep 1
+#   sudo -n sh -c 'stty < /dev/ser9; echo "stty rc=$?"' 2>&1
+#   wait $DRV
+#   sudo -n rm -f /dev/shmem/irqf.d3 /dev/shmem/irqf.d3.tele /dev/shmem/irqf.d3b /dev/shmem/irqf.d3b.tele /dev/shmem/irqf.d4 /dev/shmem/irqf.d4.tele /dev/shmem/irqf.d5 /dev/shmem/irqf.d5.tele /dev/shmem/irqf.d6 /dev/shmem/irqf.d6.tele /dev/shmem/irqf.d7 /dev/shmem/irqf.d7.tele /dev/shmem/irqf.d8 /dev/shmem/irqf.d8.tele
+#   echo "0x99 owners end: $(sudo -n pidin irqs | grep -c 0x99)"; sudo -n pidin irqs | grep 0x7d; pidin info | head -1
+######## D3a: -u 1000:1000, real loopback traffic 6 s
+process owner via /proc: dr-xr-xr-x  2 qnxuser qnxuser 1 2026-12-14 19:19 /proc/3596338
+-rw-------  1 qnxuser qnxuser 929792 2026-12-14 19:19 /proc/3596338/as
+     pid tid name                      uid        gid
+ 3596338   1 devc-irqf                1000       1000
+ 3596338   2 devc-irqf                1000       1000
+driver rc=0
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: now uid 1000 gid 1000; kept IO, INTERRUPT, HIGH_RESOLUTION_TIMER
+devc-irqf: final state=STOPPING strikes=0 irqs=120 passes=241 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=121 u1_viol=0 rx_bytes=960 tx_bytes=968
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+######## D3b: -u 1000:1000 + synthetic stuck source: timers, quarantine, persistence as non-root
+rc=0
+devc-irqf: now uid 1000 gid 1000; kept IO, INTERRUPT, HIGH_RESOLUTION_TIMER
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.508 ms after first IRQ; persisted 51.757 ms after first IRQ (irqs=30 passes=29 holds=8)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.425 ms after first IRQ; persisted 33.287 ms after first IRQ (irqs=60 passes=58 holds=16)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.457 ms after first IRQ; persisted 33.412 ms after first IRQ (irqs=90 passes=87 holds=24)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.436 ms after first IRQ; persisted 33.516 ms after first IRQ (irqs=120 passes=116 holds=32)
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.438 ms after first IRQ; persisted 33.550 ms after first IRQ (irqs=150 passes=145 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=150 passes=145 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: timer lateness: n=39 mean=705.6 us max=958.3 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,39,0,0
+devc-irqf: latch record persistence (shm + mirror fsync): n=5 mean=30.64 ms max=45.24 ms
+-rw-------  1 qnxuser qnxuser 32 2026-12-14 19:19 /data/IRQ-Fence/var/irqf_d3b.rec
+ 49 52 51 46 01 00 01 01 04 00 00 00 05 00 00 00
+ 2d e2 d2 74 77 00 00 00 92 3e 00 00 00 00 00 00
+######## D4: guard -w 1000, driver hangs inside a service pass (-H 5) each run
+guard rc=0
+irqf-guard: spawned pid 3735602
+devc-irqf: [TEST] spinning forever in phase SERVICE
+irqf-guard: HANG: no heartbeat for 1007 ms in phase 3; sending SIGABRT
+irqf-guard: driver died (signal 6) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 1
+irqf-guard: spawned pid 3739698
+devc-irqf: [TEST] spinning forever in phase SERVICE
+irqf-guard: HANG: no heartbeat for 1008 ms in phase 3; sending SIGABRT
+irqf-guard: driver died (signal 6) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 2
+irqf-guard: spawned pid 3743794
+devc-irqf: [TEST] spinning forever in phase SERVICE
+irqf-guard: HANG: no heartbeat for 1007 ms in phase 3; sending SIGABRT
+irqf-guard: driver died (signal 6) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 3 -> LATCHED
+irqf-guard: spawned pid 3747890
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: last_reason=5 crashes=3 precise_timer=1
+irqf-guard: driver exited (status 0), not restarting
+IMSC after the hang kills: 0xfe201400+0x038 = 0x00000000
+######## D5: guard -w 1000, driver SIGSTOPped while IDLE -> killed and restarted, NOT counted as device evidence
+stopping driver pid 3813427
+guard rc=0
+irqf-guard: spawned pid 3813427
+irqf-guard: HANG: no heartbeat for 1007 ms in phase 2; sending SIGABRT
+irqf-guard: HANG: driver ignored SIGABRT; sending SIGKILL (UART source may stay enabled, KNOWN_LIMITATIONS L-25)
+irqf-guard: driver died (signal 9) in phase 2 -> driver fault
+irqf-guard: spawned pid 3854386
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=60 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=60 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+irqf-guard: driver exited (status 0), not restarting
+record crashes field: od: /data/IRQ-Fence/var/irqf_d5.rec: No such file or directory
+######## D6: coarse timers (-T) vs precise, synthetic stuck source, 3 trials each
+[modeprecise trial 1] devc-irqf: trace: LATCHED: contained (mask+source off) 6.435 ms after first IRQ; persisted 33.318 ms after first IRQ (irqs=150 passes=145 holds=40)
+[modeprecise trial 1] devc-irqf: last_reason=1 crashes=0 precise_timer=1
+[modeprecise trial 1] devc-irqf: timer lateness: n=39 mean=695.2 us max=966.6 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,1,38,0,0
+[modeprecise trial 2] devc-irqf: trace: LATCHED: contained (mask+source off) 6.421 ms after first IRQ; persisted 31.444 ms after first IRQ (irqs=152 passes=147 holds=40)
+[modeprecise trial 2] devc-irqf: last_reason=1 crashes=0 precise_timer=1
+[modeprecise trial 2] devc-irqf: timer lateness: n=39 mean=721.3 us max=989.0 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,39,0,0
+[modeprecise trial 3] devc-irqf: trace: LATCHED: contained (mask+source off) 6.457 ms after first IRQ; persisted 33.480 ms after first IRQ (irqs=152 passes=147 holds=40)
+[modeprecise trial 3] devc-irqf: last_reason=1 crashes=0 precise_timer=1
+[modeprecise trial 3] devc-irqf: timer lateness: n=39 mean=714.3 us max=990.4 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,39,0,0
+[mode-T trial 1] devc-irqf: trace: LATCHED: contained (mask+source off) 6.425 ms after first IRQ; persisted 31.469 ms after first IRQ (irqs=151 passes=146 holds=40)
+[mode-T trial 1] devc-irqf: last_reason=1 crashes=0 precise_timer=0
+[mode-T trial 1] devc-irqf: timer lateness: n=39 mean=715.7 us max=986.5 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,39,0,0
+[mode-T trial 2] devc-irqf: trace: LATCHED: contained (mask+source off) 6.468 ms after first IRQ; persisted 33.243 ms after first IRQ (irqs=151 passes=146 holds=40)
+[mode-T trial 2] devc-irqf: last_reason=1 crashes=0 precise_timer=0
+[mode-T trial 2] devc-irqf: timer lateness: n=39 mean=703.9 us max=962.6 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,39,0,0
+[mode-T trial 3] devc-irqf: trace: LATCHED: contained (mask+source off) 6.433 ms after first IRQ; persisted 33.289 ms after first IRQ (irqs=152 passes=147 holds=40)
+[mode-T trial 3] devc-irqf: last_reason=1 crashes=0 precise_timer=0
+[mode-T trial 3] devc-irqf: timer lateness: n=39 mean=712.0 us max=968.9 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,39,0,0
+######## D7: option validation (each must be refused, exit 2, nothing attached)
+[-C 40] rc=2 : devc-irqf: -C 40: expected an integer in [0, 3]
+[-C -1] rc=2 : devc-irqf: -C -1: expected an integer in [0, 3]
+[-t 0] rc=2 : devc-irqf: -t 0: expected an integer in [1, 1000000]
+[-t 99999999] rc=2 : devc-irqf: -t 99999999: expected an integer in [1, 1000000]
+[-B 0] rc=2 : devc-irqf: -B 0: expected an integer in [1, 64]
+[-i x] rc=2 : devc-irqf: -i x: expected an integer in [0, 4095]
+[-c 0] rc=2 : devc-irqf: -c 0: expected an integer in [1, 10000000000]
+[-l /dev/irqf/ledger] rc=2 : devc-irqf: -l needs -C cpu (the admission is per CPU)
+[-s /dev/ser9] rc=2 : devc-irqf: -s is only allowed together with -L in this release
+[-u 0:0] rc=2 : devc-irqf: -u needs uid:gid, both > 0 (never root)
+[-u 1000] rc=2 : devc-irqf: -u needs uid:gid, both > 0 (never root)
+--- stty re-run (opened under sudo)
+stty: Not a terminal device
+stty rc=1
+0x99 owners end: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+CPU:AARCH64 Release:8.0.0  FreeMem:7416MB/8128MB BootTime:Dec 14 19:11:18 UTC 2026
+[ssh exit 0]
+
+# NOTE (added after capture; output above unchanged): D5 'No such file' is the expected result. No device-evidence death happened, so neither the guard nor the driver wrote a record for /irqf.d5: the IDLE-phase kill was not counted against the device. The second driver run ended with crashes=0.

@@ -1,0 +1,37 @@
+﻿# captured 2026-12-14T22:43:04.6012333+05:30
+# class: SYNTHETIC_FAULT_INJECTION (S4) corrupt disk mirror with blank shm (reboot analogue) must start LATCHED (reason 6); absent mirror must start ARMED (control); latched restart must keep the recorded reason
+# script:
+#   D=/data/IRQ-Fence/bin; V=/data/IRQ-Fence/var #   cksum $D/devc-irqf $D/devc-irqf-test #   sudo -n rm -f /dev/shmem/irqf.s4 /dev/shmem/irqf.s4.tele $V/irqf_s4.rec #   echo '########## (a) control: no shm, no mirror -> ARMED, 1 s' #   sudo -n $D/devc-irqf -b fe201400 -i 153 -L -d 1 -n /irqf.s4 -m $V/irqf_s4.rec 2>&1 | grep -E 'state=|last_reason' #   echo '########## (b) shm removed, mirror = 32 bytes of junk with valid magic prefix, 1 s' #   sudo -n rm -f /dev/shmem/irqf.s4 /dev/shmem/irqf.s4.tele #   sudo -n sh -c "printf 'IRQFjunkjunkjunkjunkjunkjunkjunk' > $V/irqf_s4.rec"; sudo -n od -A d -c $V/irqf_s4.rec #   sudo -n $D/devc-irqf -b fe201400 -i 153 -L -d 1 -n /irqf.s4 -m $V/irqf_s4.rec 2>&1 #   echo '########## (c) shm removed, mirror truncated to 7 bytes, 1 s' #   sudo -n rm -f /dev/shmem/irqf.s4 /dev/shmem/irqf.s4.tele #   sudo -n sh -c "printf 'IRQF123' > $V/irqf_s4.rec" #   sudo -n $D/devc-irqf -b fe201400 -i 153 -L -d 1 -n /irqf.s4 -m $V/irqf_s4.rec 2>&1 | grep -E 'CORRUPT|state=|last_reason' #   echo '########## (d) reason restore: S1 stuck source to LATCHED, then restart from mirror only' #   sudo -n rm -f /dev/shmem/irqf.s4 /dev/shmem/irqf.s4.tele $V/irqf_s4.rec #   sudo -n $D/devc-irqf-test -b fe201400 -i 153 -L -x -d 2 -n /irqf.s4 -m $V/irqf_s4.rec 2>&1 | grep -E 'final|last_reason' #   sudo -n rm -f /dev/shmem/irqf.s4 /dev/shmem/irqf.s4.tele #   sudo -n $D/devc-irqf -b fe201400 -i 153 -L -d 1 -n /irqf.s4 -m $V/irqf_s4.rec 2>&1 | grep -E 'state=|last_reason' #   echo '########## system' #   echo "0x99 owners: $(sudo -n pidin irqs | grep -c 0x99)"; sudo -n pidin irqs | grep 0x7d
+3951058480 91392 /data/IRQ-Fence/bin/devc-irqf
+4076903870 92744 /data/IRQ-Fence/bin/devc-irqf-test
+########## (a) control: no shm, no mirror -> ARMED, 1 s
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=21 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=21 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+########## (b) shm removed, mirror = 32 bytes of junk with valid magic prefix, 1 s
+0000000   I   R   Q   F   j   u   n   k   j   u   n   k   j   u   n   k
+0000016   j   u   n   k   j   u   n   k   j   u   n   k   j   u   n   k
+0000032
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: latch record CORRUPT (/data/IRQ-Fence/var/irqf_s4.rec); starting LATCHED
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=6 crashes=0 precise_timer=1
+devc-irqf: PL011 MIS bits seen (OR) = 0x000
+devc-irqf: transition t=+    1.010 ms -> LATCHED     strikes=0
+devc-irqf: transition t=+ 1045.909 ms -> STOPPING    strikes=0
+########## (c) shm removed, mirror truncated to 7 bytes, 1 s
+devc-irqf: latch record CORRUPT (/data/IRQ-Fence/var/irqf_s4.rec); starting LATCHED
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=6 crashes=0 precise_timer=1
+########## (d) reason restore: S1 stuck source to LATCHED, then restart from mirror only
+devc-irqf: final state=STOPPING strikes=5 irqs=152 passes=147 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=5 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+########## system
+0x99 owners: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+[ssh exit 0]

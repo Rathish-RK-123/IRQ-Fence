@@ -1,0 +1,16 @@
+﻿# captured 2026-12-14T22:39:56.0796004+05:30
+# class: REAL_UART_HARDWARE_TEST (R2, final build, windowed detector) UART2 internal loopback, 32 bytes per 50 ms, 10 s: false-positive regression
+# script:
+#   sudo -n rm -f /dev/shmem/irqf.r2 /dev/shmem/irqf.r2.tele /data/IRQ-Fence/var/irqf_r2.rec #   sudo -n /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -g 32 -d 10 -n /irqf.r2 -m /data/IRQ-Fence/var/irqf_r2.rec 2>&1 | grep -v ' evt ' #   echo exit=$? #   sudo -n pidin irqs | grep 0x7d
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: final state=STOPPING strikes=0 irqs=398 passes=598 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=200 u1_viol=0 rx_bytes=6368 tx_bytes=6400
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=598 mean=2.15 us max=5.50 us
+devc-irqf: unmask->IRQ re-delivery: n=398 mean=1384.3 us min=1372.7 us max=1388.5 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,0,398,0
+devc-irqf: PL011 MIS bits seen (OR) = 0x010
+devc-irqf: transition t=+    1.848 ms -> ARMED       strikes=0
+devc-irqf: transition t=+10000.097 ms -> STOPPING    strikes=0
+exit=0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+[ssh exit 0]

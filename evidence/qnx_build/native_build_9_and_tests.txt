@@ -1,0 +1,27 @@
+﻿# captured 2026-12-14T22:33:13.5756760+05:30
+# rebuild + tests + deploy with event timeline
+# script:
+#   cd ~/irqf && sh build/rebuild_deploy_native.sh; echo exit=$?
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS=-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror
+total 454
+-rwxr-xr-x  1 qnxuser qnxuser 89536 2026-12-14 17:03 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser 33664 2026-12-14 17:03 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser 99832 2026-12-14 17:03 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser  9768 2026-12-14 16:51 pl011-peek
+IRQ-Fence host tests
+  bucket: 404 grants in 100 ms, worst 10 ms window 44 (bound 46)
+  stuck source quarantined at 1.810 ms after onset, passes=11 holds=8
+  stuck source, 1 ms timer tick: quarantined at 7.150 ms, passes=32 holds=8
+113 passed, 0 failed
+1581130496 89536 /data/IRQ-Fence/bin/devc-irqf
+3830446814 90672 /data/IRQ-Fence/bin/devc-irqf-test
+3579353580 33664 /data/IRQ-Fence/bin/irqf-guard
+382650515 99832 /data/IRQ-Fence/bin/irqf-test-core
+exit=0
+[stderr] + cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-test-core core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c ledger/irqf_ledger.c tests/test_core.c
+[stderr] + cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/devc-irqf core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c qnx/irqf_drv.c
+[stderr] + cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-guard guard/irqf_guard.c telemetry/irqf_record.c
+[stderr] + set +x
+[ssh exit 0]

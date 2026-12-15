@@ -1,0 +1,24 @@
+﻿# captured 2026-12-15T01:29:43.1661442+05:30
+# RC1 release copied to the Pi and verified (zip sha256, extraction, manifest check)
+# script:
+#   cd /data/IRQ-Fence/release/RC1 && sha256sum IRQ-Fence-RC1.zip
+#   if command -v unzip >/dev/null; then unzip -q IRQ-Fence-RC1.zip && echo "unzip rc=$?"; else echo "no unzip on target"; fi
+#   if [ -d IRQ-Fence-RC1 ]; then cd IRQ-Fence-RC1 && sha256sum -c MANIFEST.sha256 > /tmp/rc1chk.txt 2>&1; echo "manifest check rc=$?"; grep -vc ': OK$' /tmp/rc1chk.txt; grep -c ': OK$' /tmp/rc1chk.txt; echo "-- bin vs deployed:"; for f in bin/*; do cmp -s $f /data/IRQ-Fence/bin/$(basename $f) && echo "SAME $f" || echo "DIFF $f"; done; fi
+#   ls -l /data/IRQ-Fence/release/RC1
+412679176c100034a7ef60dc1774d244309f49fc0630a9b2dbfdb77e1da6d406  IRQ-Fence-RC1.zip
+unzip rc=0
+manifest check rc=0
+0
+167
+-- bin vs deployed:
+SAME bin/devc-irqf
+SAME bin/devc-irqf-test
+SAME bin/irqf-guard
+SAME bin/irqf-ledgerd
+SAME bin/irqf-test-core
+SAME bin/irqf-timing
+SAME bin/pl011-peek
+total 1680
+drwxr-xr-x  6 qnxuser qnxuser   4096 2026-12-14 19:59 IRQ-Fence-RC1
+-rw-r--r--  1 qnxuser qnxuser 856378 2026-12-14 19:59 IRQ-Fence-RC1.zip
+[ssh exit 0]

@@ -1,0 +1,112 @@
+﻿# captured 2026-12-15T00:44:02.7124006+05:30
+# Second unplanned power loss: read-only recovery inspection at NEW address 192.168.137.82 (no writes)
+# script:
+#   uname -a; pidin info | head -1; date; cc --version | head -1; ifconfig 2>/dev/null | grep -E 'inet ' 
+#   echo '=== irq owners'; sudo -n pidin irqs | grep -E '0x99|0x7d'; echo "0x99 owners: $(sudo -n pidin irqs | grep -c 0x99)"
+#   echo '=== processes irqf'; pidin -f an | grep -i irqf
+#   echo '=== dirs'; ls -l /data/IRQ-Fence/bin /data/IRQ-Fence/var /data/IRQ-Fence/var/pre_e10; ls -ld ~/irqf
+#   echo '=== deployed sha256'; sha256sum /data/IRQ-Fence/bin/* ~/irqf/out/native/* ~/irqf/out/test/*
+#   echo '=== records'; for f in /data/IRQ-Fence/var/*.rec; do echo "$f"; sudo -n od -An -tx1 $f; done
+#   echo '=== source sha256'; cd ~/irqf && find . -type f ! -path './out/*' | sort | xargs sha256sum
+#   echo '=== shm'; ls /dev/shmem | grep -i irqf; echo end
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7425MB/8128MB BootTime:Dec 14 19:11:18 UTC 2026
+Mon Dec 14 19:13:56 UTC 2026
+QNX clang version 22.1.8
+	inet 127.0.0.1 netmask 0xff000000
+	inet 192.168.137.82 netmask 0xffffff00 broadcast 192.168.137.255
+=== irq owners
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+0x99 owners: 0
+=== processes irqf
+=== dirs
+/data/IRQ-Fence/bin:
+total 852
+-rwxr-xr-x  1 qnxuser qnxuser  99624 2026-12-14 18:08 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser 100752 2026-12-14 18:08 devc-irqf-test
+-rwxr-xr-x  1 qnxuser qnxuser  38552 2026-12-14 18:08 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser  64864 2026-12-14 18:08 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser 132864 2026-12-14 18:08 irqf-test-core
+
+/data/IRQ-Fence/var:
+total 8
+-rw-------  1 root root   32 2026-12-14 18:09 irqf_f4.rec
+-rw-------  1 root root   32 2026-12-14 18:09 irqf_f6.rec
+-rw-r--r--  1 root root   32 2026-12-14 18:09 irqf_f7.rec
+-rw-------  1 root root   32 2026-12-14 17:05 irqf_s1.rec
+-rw-------  1 root root   32 2026-12-14 17:56 irqf_s3r.rec
+-rw-------  1 root root   32 2026-12-14 17:13 irqf_s4.rec
+drwxr-xr-x  2 root root 4096 2026-12-14 17:53 pre_e10
+
+/data/IRQ-Fence/var/pre_e10:
+total 0
+-rw-------  1 root root 32 2026-12-14 17:22 irqf_f4.rec
+-rw-------  1 root root 32 2026-12-14 17:22 irqf_f6.rec
+-rw-r--r--  1 root root 32 2026-12-14 17:22 irqf_f7.rec
+-rw-------  1 root root 32 2026-12-14 17:05 irqf_s1.rec
+-rw-------  1 root root 32 2026-12-14 17:13 irqf_s4.rec
+drwxr-xr-x  12 qnxuser qnxuser 4096 2026-12-14 16:50 /data/home/qnxuser/irqf
+=== deployed sha256
+711dd69a048cbc4e0f2eff4f6ca9ab2f9d18ccd41e54261e147fe8297af37efb  /data/IRQ-Fence/bin/devc-irqf
+bfdf2d055c8949a99eefa0c4fbcc0a28d769199bdda4feea74554c3ee07b881a  /data/IRQ-Fence/bin/devc-irqf-test
+652b8f52304e3c66e38b4635c16542346f5edf5776544dcf667ff9e5d19ba6c7  /data/IRQ-Fence/bin/irqf-guard
+92cf69aff9547fc4af452bcc96c1ffa2062abdc733abdb9b21545a723c0faed0  /data/IRQ-Fence/bin/irqf-ledgerd
+cefa1508073ef85273435522d493869a7a15ed5a6604925a142c62a160022130  /data/IRQ-Fence/bin/irqf-test-core
+711dd69a048cbc4e0f2eff4f6ca9ab2f9d18ccd41e54261e147fe8297af37efb  /data/home/qnxuser/irqf/out/native/devc-irqf
+652b8f52304e3c66e38b4635c16542346f5edf5776544dcf667ff9e5d19ba6c7  /data/home/qnxuser/irqf/out/native/irqf-guard
+92cf69aff9547fc4af452bcc96c1ffa2062abdc733abdb9b21545a723c0faed0  /data/home/qnxuser/irqf/out/native/irqf-ledgerd
+cefa1508073ef85273435522d493869a7a15ed5a6604925a142c62a160022130  /data/home/qnxuser/irqf/out/native/irqf-test-core
+a3cfe8cbf0106e28520001048ed28ae52a5183968420f30b53f5a8bdc8b015d3  /data/home/qnxuser/irqf/out/native/pl011-peek
+bfdf2d055c8949a99eefa0c4fbcc0a28d769199bdda4feea74554c3ee07b881a  /data/home/qnxuser/irqf/out/test/devc-irqf-test
+=== records
+/data/IRQ-Fence/var/irqf_f4.rec
+ 49 52 51 46 01 00 00 00 00 00 00 00 00 00 00 00
+ 9d 2c 93 79 6e 01 00 00 d8 7e 00 00 00 00 00 00
+/data/IRQ-Fence/var/irqf_f6.rec
+ 49 52 51 46 01 00 01 05 02 00 00 00 00 00 03 00
+ c9 8a bd 27 6f 01 00 00 83 95 00 00 00 00 00 00
+/data/IRQ-Fence/var/irqf_f7.rec
+ 49 52 51 46 6a 75 6e 6b 6a 75 6e 6b 6a 75 6e 6b
+ 6a 75 6e 6b 6a 75 6e 6b 6a 75 6e 6b 6a 75 6e 6b
+/data/IRQ-Fence/var/irqf_s1.rec
+ 49 52 51 46 01 00 00 00 00 00 00 00 00 00 00 00
+ 2e e5 c3 e4 f4 08 00 00 e8 17 00 00 00 00 00 00
+/data/IRQ-Fence/var/irqf_s3r.rec
+ 49 52 51 46 01 00 01 05 02 00 00 00 00 00 03 00
+ 20 44 ba 51 c4 00 00 00 35 23 00 00 00 00 00 00
+/data/IRQ-Fence/var/irqf_s4.rec
+ 49 52 51 46 01 00 01 01 04 00 00 00 05 00 00 00
+ 09 58 60 90 57 09 00 00 94 20 00 00 00 00 00 00
+=== source sha256
+bf60bc126478d5a06ea721754bc4349e98e2159657af39acc1b603dcc8b041da  ./build/Makefile.host
+ee3baf9e72233184753594bedba4588efb65c6ab06a185ff09d579aee2d16bca  ./build/Makefile.qnx
+d17f5af46d386cdbf810b4fdb866bea53972ecb2d422c5094c38ce0d8228e5e5  ./build/build_native.sh
+d4708b724cdb20d42f818d235281f65dce675e4f40e2f0a160f591621f653dcd  ./build/build_qnx.ps1
+ac39bfa47983b41ac17520739f6fc0e8b368e5f4ffef787aba29b25b7dbf4227  ./build/deploy.ps1
+e5509dd919e4e386576f525af24c6f7abe4e370c1c0024d528167415a44095d2  ./build/rebuild_deploy_native.sh
+209fbeaf61c422754a2d6c61bdca12af9b3efff2c918aca9f4e0b73997272e78  ./build/recon_pi.sh
+36841f9aea2145afdf255fb98fdff01dbbe8ca7f12eea2c010d843ce1b6d1f03  ./core/irqf_bucket.c
+f97ee3d50b5d4c64228abdf199c334dc281c71c73e0bd76f6fedd5e6232262dd  ./core/irqf_bucket.h
+19b120fb2f21872033ccf3a87e7d599745791addda13f2920beec9eb4a53b5ad  ./core/irqf_fsm.c
+8555deb2b756a5fbaaec20285ff15172c8d6d190063945f34bf58e073cecc396  ./core/irqf_fsm.h
+16cd4ecf561aab41230a39658dcca0aa346cb999b4ea595b98572bbf06038de0  ./guard/irqf_guard.c
+e1ebc61c3d50846a495d95a0a94876cba3d5e6e1c45049bc7742ec5ec9613622  ./ledger/irqf_ledger.c
+16e2d89062c5e72dae3dd44329e965885824800e38653ad3cba64efc1072ea36  ./ledger/irqf_ledger.h
+b9d603d40de6056c0349e6d159d8098e1ad1977f54fd7d23553f08056408355e  ./ledger/irqf_ledger_proto.c
+a63be627729b2019a08b4299429674ee7fcb9249030c6682d6205924f2a63657  ./ledger/irqf_ledger_proto.h
+37e0f7fc47f0847e81d4c38c38d7a13cf25e904675c3d2ee80f069171c913cb0  ./qnx/irqf_drv.c
+a335cad7c8a095b82062e18330909b83fc5ed92f7d3763899484655e2b5c629b  ./qnx/irqf_ledgerd.c
+c260870a8022e3f36787ff0af733bfaba261b331413cf81b21b6c995e7c8963c  ./telemetry/irqf_mirror.c
+6e8236c0b04a83564bda83c8e488a4cde6df314f4f1c712ed143db7201e381bb  ./telemetry/irqf_mirror.h
+ca6f34da0984b3beb41dbecb522c18c89d004a1dab3caea1330a45118b1c60bd  ./telemetry/irqf_record.c
+2adce2321ae46656f4e2ccf4676fdf67035e2577acaee1932c86355ee773b8a1  ./telemetry/irqf_record.h
+f73af74e73cf929c2549dd42168f30c3e20c5aaa4f61cdcf40545e78519bf496  ./telemetry/irqf_tele.c
+7ad14a1328fa0a5e76bfa233e71e647ea793961ed0f459581a4087809c0f778f  ./telemetry/irqf_tele.h
+a6583a74927a2352fb81ae7f3836168e56199d376c7aba749af8747b06da5c44  ./tests/model/irqf_model.py
+bfb3264d2648d97bb553b1af1ac49706fa32972e3425e78a526a0e8b302c31a8  ./tests/test_core.c
+f72d569bed637489fb9621205ee0b79d825a4055de91643b90ade52cea9608a4  ./tools/pl011_peek.c
+10ef9bcd81f054f07729496c747286b96322027f0d80673493f945f23e6f058e  ./uart/pl011.c
+bf593660324f29851194d2c884e872b9e1cd60d6249858acd6807d9d12a7b088  ./uart/pl011.h
+=== shm
+end
+[ssh exit 0]

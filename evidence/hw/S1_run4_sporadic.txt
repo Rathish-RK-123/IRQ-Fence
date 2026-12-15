@@ -1,0 +1,29 @@
+﻿# captured 2026-12-14T22:29:43.6538901+05:30
+# class: SYNTHETIC_FAULT_INJECTION (S1 run 4) default SCHED_SPORADIC 2ms/10ms, 2 s
+# script:
+#   date #   sudo -n rm -f /data/IRQ-Fence/var/irqf_s1.rec /dev/shmem/irqf.s1 /dev/shmem/irqf.s1.tele #   sudo -n /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 2 -n /irqf.s1 -m /data/IRQ-Fence/var/irqf_s1.rec  2>&1 #   echo exit=$? #   sudo -n pidin irqs | grep 0x7d
+Mon Dec 14 16:59:41 UTC 2026
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED [SYNTHETIC STUCK SOURCE]
+devc-irqf: trace: QUARANTINED 35.966 ms after first IRQ of this episode (irqs=33 passes=32 holds=8)
+devc-irqf: trace: QUARANTINED 29.963 ms after first IRQ of this episode (irqs=63 passes=61 holds=16)
+devc-irqf: trace: QUARANTINED 30.225 ms after first IRQ of this episode (irqs=93 passes=90 holds=24)
+devc-irqf: trace: QUARANTINED 30.007 ms after first IRQ of this episode (irqs=123 passes=119 holds=32)
+devc-irqf: trace: LATCHED 30.101 ms after first IRQ of this episode (irqs=153 passes=148 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=153 passes=148 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=148 mean=0.63 us max=6.93 us
+devc-irqf: transition t=+    1.021 ms -> ARMED       strikes=0
+devc-irqf: transition t=+   37.588 ms -> QUARANTINED strikes=1
+devc-irqf: transition t=+  109.774 ms -> PROBING     strikes=1
+devc-irqf: transition t=+  140.335 ms -> QUARANTINED strikes=2
+devc-irqf: transition t=+  317.763 ms -> PROBING     strikes=2
+devc-irqf: transition t=+  348.586 ms -> QUARANTINED strikes=3
+devc-irqf: transition t=+  725.760 ms -> PROBING     strikes=3
+devc-irqf: transition t=+  756.366 ms -> QUARANTINED strikes=4
+devc-irqf: transition t=+ 1533.760 ms -> PROBING     strikes=4
+devc-irqf: transition t=+ 1564.457 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 2000.764 ms -> STOPPING    strikes=5
+exit=0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+[ssh exit 0]

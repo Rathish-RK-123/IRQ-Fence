@@ -1,0 +1,158 @@
+﻿# captured 2026-12-14T23:54:45.1028638+05:30
+# RC1: installed-header verification for resmgr blocking read/unblock, pulses, procmgr abilities, uid drop, ClockPeriod; sanitizer availability
+# script:
+#   I=/usr/include
+#   echo '--- io_unblock / unblock'; grep -nE 'unblock' $I/sys/resmgr.h $I/sys/iofunc.h | head -20
+#   echo '--- NOREPLY / pulse_attach / message_attach'; grep -nE '_RESMGR_NOREPLY|pulse_attach|MSG_FLAG_ALLOC_PULSE|resmgr_msg_reply|_RESMGR_ERRNO|define _RESMGR_STATUS' $I/sys/resmgr.h $I/sys/dispatch.h | head -20
+#   echo '--- MsgReply/MsgError/MsgDeliverEvent/MsgSendPulse'; grep -nE '^extern.*(MsgReply|MsgError|MsgSendPulse|MsgDeliverEvent)\b' $I/sys/neutrino.h | head; grep -nE 'MsgReply\(|MsgError\(|MsgSendPulse\(' $I/sys/neutrino.h | head
+#   echo '--- ocb ioflag / O_NONBLOCK'; grep -nE 'ioflag|struct _iofunc_ocb' $I/sys/iofunc.h | head -8; grep -n 'O_NONBLOCK' $I/fcntl.h | head -3
+#   echo '--- io_read iofunc_read_default notify'; grep -nE 'iofunc_notify|IOFUNC_NOTIFY|_NOTIFY_COND_INPUT' $I/sys/iofunc.h | head -8
+#   echo '--- procmgr abilities'; grep -nE 'PROCMGR_ADN_NONROOT|PROCMGR_ADN_ROOT|PROCMGR_AOP_ALLOW|PROCMGR_AOP_DENY|PROCMGR_AOP_LOCK|PROCMGR_AOP_INHERIT|PROCMGR_AID_(IO|INTERRUPT|MEM_PHYS|HIGH_RESOLUTION_TIMER|SETUID|SETGID|PATHSPACE|PUBLIC_CHANNEL|CLOCKPERIOD|PRIORITY|RUNSTATE|SCHEDULE|TIMER|PROT_EXEC|SPAWN_SETUID|CONNECTION|KEYDATA|CHILD_NEWAPP|EOL)\b' $I/sys/procmgr.h | head -40
+#   echo '--- ClockPeriod'; grep -nE 'ClockPeriod' $I/sys/neutrino.h | head -3
+#   echo '--- TIMER_PRECISE / TIMER_TOLERANCE'; grep -nE 'TIMER_PRECISE|TIMER_TOLERANCE|timer_settime' $I/time.h | head
+#   echo '--- InterruptAttachEvent flags'; grep -nE '_NTO_INTR_FLAGS_[A-Z_]+' $I/sys/neutrino.h | head -12
+#   echo '--- getpwnam users'; cat /etc/passwd 2>/dev/null; cat /etc/group 2>/dev/null | head -20
+#   echo '--- sanitizers'; cd /tmp && printf 'int main(void){return 0;}\n' > s.c
+#   for s in thread address undefined; do echo "== -fsanitize=$s"; cc -fsanitize=$s -o s_$s s.c 2>&1 | head -3; echo "rc=$?"; [ -x s_$s ] && ./s_$s; echo "run rc=$?"; rm -f s_$s; done
+--- io_unblock / unblock
+/usr/include/sys/resmgr.h:162:	int			(*unblock)(resmgr_context_t *ctp, io_pulse_t *msg, RESMGR_HANDLE_T *handle, void *reserved);
+/usr/include/sys/resmgr.h:180:	int			(*unblock)(resmgr_context_t *ctp, io_pulse_t *msg, RESMGR_OCB_T *ocb);
+/usr/include/sys/iofunc.h:487:extern int iofunc_unblock_default(resmgr_context_t *__ctp, io_pulse_t *__msg, iofunc_ocb_t *__ocb);
+/usr/include/sys/iofunc.h:497:/* If iofunc_lock_default is used, iofunc_close_dup_default and iofunc_unblock_default must be used or called */
+/usr/include/sys/iofunc.h:564:extern int iofunc_unblock(resmgr_context_t *__ctp, iofunc_attr_t *__attr);
+--- NOREPLY / pulse_attach / message_attach
+/usr/include/sys/resmgr.h:211:#define _RESMGR_NOREPLY			(INT_MIN + 0)	/* Do not reply to sender (could use _RESMGR_AGAIN later) */
+/usr/include/sys/resmgr.h:215:#define _RESMGR_ERRNO(_err)		(_err)					/* Reply with a short status containing an errno (can be EOK) */
+/usr/include/sys/resmgr.h:217:#define _RESMGR_STATUS(_c,_s)	((_c)->status = (_s))
+/usr/include/sys/dispatch.h:148:#define MSG_FLAG_ALLOC_PULSE    0x00000002 /* message_attach(), pulse_attach() */
+/usr/include/sys/dispatch.h:166:int pulse_attach(dispatch_t *dpp, int flags, int code,
+--- MsgReply/MsgError/MsgDeliverEvent/MsgSendPulse
+773:extern int MsgReply(rcvid_t __rcvid, long __status, const void *__msg, _Sizet __bytes);
+785:extern int MsgSendPulse(int __coid, int __priority, int __code, long  __value);
+789:extern int MsgDeliverEvent(rcvid_t __rcvid, const struct sigevent *__event);
+799:extern int MsgError(rcvid_t __rcvid, int __err);
+773:extern int MsgReply(rcvid_t __rcvid, long __status, const void *__msg, _Sizet __bytes);
+785:extern int MsgSendPulse(int __coid, int __priority, int __code, long  __value);
+799:extern int MsgError(rcvid_t __rcvid, int __err);
+--- ocb ioflag / O_NONBLOCK
+44:struct _iofunc_ocb;
+56:  #define RESMGR_OCB_T			struct _iofunc_ocb
+240:typedef struct _iofunc_ocb {
+242:    int32_t                         ioflag;     /* open's oflag + 1 */
+513:extern int iofunc_client_info(const resmgr_context_t * const __ctp, const int __ioflag, struct _client_info *__info);
+514:extern int iofunc_client_info_ext(resmgr_context_t *__ctp, int __ioflag, struct _client_info **__info_pp, int __flags);
+516:extern int iofunc_client_info_able(resmgr_context_t const * const __ctp, const int __ioflag, struct _client_info **__info_pp, int __flags, struct _client_able * const __abilities, const int __nable);
+566:extern int iofunc_sync(resmgr_context_t *__ctp, iofunc_ocb_t *__ocb, int __ioflag);
+78:#define O_NONBLOCK  000200  /*  Non-blocking I/O                */
+82:#define O_NDELAY O_NONBLOCK
+119:#define O_SETFLAG   (O_NONBLOCK|O_APPEND|O_DSYNC|O_RSYNC|O_SYNC|O_LARGEFILE)
+--- io_read iofunc_read_default notify
+323:typedef struct _iofunc_notify_event {
+324:	struct _iofunc_notify_event	*next;
+331:} iofunc_notify_event_t;
+333:typedef struct _iofunc_notify {
+335:	struct _iofunc_notify_event	*list;
+336:} iofunc_notify_t;
+338:/* Indexes to the array of struct _iofunc_notify */
+339:#define IOFUNC_NOTIFY_INPUT		0
+--- procmgr abilities
+105:#define	PROCMGR_AID_SPAWN_SETUID		0u		/* SR: uid */
+107:#define	PROCMGR_AID_SETUID				2u		/* SR: uid */
+108:#define	PROCMGR_AID_SETGID				3u		/* SR: gid */
+110:#define PROCMGR_AID_PATHSPACE			5u		/* SR: none */
+113:#define PROCMGR_AID_RUNSTATE			8u		/* SR: cpu */
+121:#define PROCMGR_AID_MEM_PHYS			16u		/* SR: paddr */
+128:#define PROCMGR_AID_PROT_EXEC			23u		/* SR: vaddr */
+134:#define PROCMGR_AID_INTERRUPT			29u		/* SR: interrupt */
+135:#define PROCMGR_AID_INTERRUPTEVENT		PROCMGR_AID_INTERRUPT
+137:#define PROCMGR_AID_IO					31u		/* SR: level */
+139:#define PROCMGR_AID_PRIORITY			33u		/* SR: priority */
+140:#define PROCMGR_AID_CONNECTION			34u		/* SR: none */
+141:#define PROCMGR_AID_SCHEDULE			35u		/* SR: none */
+143:#define PROCMGR_AID_TIMER				37u		/* SR: timerid */
+149:#define PROCMGR_AID_CHILD_NEWAPP		43u		/* SR: none */
+150:#define PROCMGR_AID_PUBLIC_CHANNEL		44u		/* SR: none */
+172:#define PROCMGR_AID_HIGH_RESOLUTION_TIMER		66u		/* SR: none */
+185:#define PROCMGR_AID_EOL					PROCMGR_AID_MASK
+188:#define PROCMGR_AOP_DENY				0x00010000u
+189:#define PROCMGR_AOP_ALLOW				0x00020000u
+191:#define PROCMGR_AOP_LOCK				0x00080000u
+194:#define PROCMGR_AOP_INHERIT_YES			0x00400000u
+195:#define PROCMGR_AOP_INHERIT_NO			0x00800000u
+197:#define PROCMGR_ADN_ROOT				0x10000000u
+198:#define PROCMGR_ADN_NONROOT				0x20000000u
+207:	DEFINE_ABILITY( PROCMGR_AID_SPAWN_SETUID, "SPAWN_SETUID", "spawn_setuid", (ABLE_ALLOW_ROOT)) \
+209:	DEFINE_ABILITY( PROCMGR_AID_SETUID, "SETUID", "setuid", (ABLE_ALLOW_ROOT)) \
+210:	DEFINE_ABILITY( PROCMGR_AID_SETGID, "SETGID", "setgid", (ABLE_ALLOW_ROOT)) \
+212:	DEFINE_ABILITY( PROCMGR_AID_PATHSPACE, "PATHSPACE", "pathspace", (ABLE_ALLOW_ROOT|ABLE_NO_SUBRANGE)) \
+215:	DEFINE_ABILITY( PROCMGR_AID_RUNSTATE, "RUNSTATE", "runstate", (ABLE_ALLOW_ROOT)) \
+223:	DEFINE_ABILITY( PROCMGR_AID_MEM_PHYS, "MEM_PHYS", "mem_phys", (ABLE_ALLOW_ROOT)) \
+230:	DEFINE_ABILITY( PROCMGR_AID_PROT_EXEC, "PROT_EXEC", "prot_exec", (ABLE_ALLOW_ROOT|ABLE_ALLOW_NONROOT)) \
+235:	DEFINE_ABILITY( PROCMGR_AID_INTERRUPT, "INTERRUPT", "interrupt", (ABLE_ALLOW_ROOT)) \
+236:	DEFINE_ABILITY( PROCMGR_AID_IO, "IO", "io", (ABLE_ALLOW_ROOT)) \
+238:	DEFINE_ABILITY( PROCMGR_AID_PRIORITY, "PRIORITY", "priority", (ABLE_ALLOW_ROOT)) \
+239:	DEFINE_ABILITY( PROCMGR_AID_CONNECTION, "CONNECTION", "connection", (ABLE_ALLOW_ROOT|ABLE_NO_SUBRANGE)) \
+240:	DEFINE_ABILITY( PROCMGR_AID_SCHEDULE, "SCHEDULE", "schedule", (ABLE_ALLOW_ROOT|ABLE_NO_SUBRANGE)) \
+242:	DEFINE_ABILITY( PROCMGR_AID_TIMER, "TIMER", "timer", (ABLE_ALLOW_ROOT)) \
+248:	DEFINE_ABILITY( PROCMGR_AID_CHILD_NEWAPP, "CHILD_NEWAPP", "child_newapp", (ABLE_ALLOW_ROOT|ABLE_NO_SUBRANGE)) \
+249:	DEFINE_ABILITY( PROCMGR_AID_PUBLIC_CHANNEL, "PUBLIC_CHANNEL", "public_channel", (ABLE_ALLOW_ROOT|ABLE_ALLOW_NONROOT|ABLE_NO_SUBRANGE)) \
+--- ClockPeriod
+940:extern int ClockPeriod(clockid_t __id, const struct _clockperiod *_new, struct _clockperiod *__old, int __reserved);
+941:extern int ClockPeriod_r(clockid_t __id, const struct _clockperiod *_new, struct _clockperiod *__old, int __reserved);
+--- TIMER_PRECISE / TIMER_TOLERANCE
+107:#define TIMER_TOLERANCE		0x40000000u
+108:#define TIMER_PRECISE		0x20000000u
+171:extern int timer_settime(timer_t __timerid, int __flags, const struct itimerspec *__value, struct itimerspec *__ovalue);
+--- InterruptAttachEvent flags
+593:#define _NTO_INTR_FLAGS_END             0x00000001u
+594:#define _NTO_INTR_FLAGS_NO_UNMASK       0x00000002u
+595:#define _NTO_INTR_FLAGS_PROCESS         0x00000004u
+596:#define _NTO_INTR_FLAGS_TRK_MSK         0x00000008u
+597:#define _NTO_INTR_FLAGS_ARRAY           0x00000010u
+598:#define _NTO_INTR_FLAGS_EXCLUSIVE       0x00000020u
+599:#define _NTO_INTR_FLAGS_FPU             0x00000040u  //handler do FPU/SIMD, internal use for now.
+600:#define _NTO_INTR_FLAGS_CPU_LOCAL       0x00000080u
+601:#define _NTO_INTR_FLAGS_EVENT_PRIORITY  0x00000100u
+602:#define _NTO_INTR_FLAGS_INTERNAL_MASK   0xff000000u
+--- getpwnam users
+root:x:0:0:root:/data/home/root:/bin/bash
+sshd:x:15:15:sshd:/data/var/chroot/sshd:/bin/false
+qnxuser:x:1000:1000:qnxuser:/data/home/qnxuser:/bin/bash
+user1:x:1001:1001:user1:/data/home/user1:/bin/bash
+user2:x:1002:1002:user2:/data/home/user2:/bin/bash
+user3:x:1003:1003:user3:/data/home/user3:/bin/bash
+user4:x:1004:1004:user4:/data/home/user4:/bin/bash
+user5:x:1005:1005:user5:/data/home/user5:/bin/bash
+user6:x:1006:1006:user6:/data/home/user6:/bin/bash
+root::0:root
+sshd::15:sshd
+nobody::3000:
+qnxuser::1000:
+user1::1001:
+user2::1002:
+user3::1003:
+user4::1004:
+user5::1005:
+user6::1006:
+sudo::27:qnxuser
+abuild::2001:qnxuser
+screen::36:qnxuser,user1,user2,user3,user4,user5,user6
+sensor::521:qnxuser,user1,user2,user3,user4,user5,user6
+gpio::522:qnxuser,user1,user2,user3,user4,user5,user6
+mbox::523:qnxuser,user1,user2,user3,user4,user5,user6
+spi::524:qnxuser,user1,user2,user3,user4,user5,user6
+i2c::525:qnxuser,user1,user2,user3,user4,user5,user6
+--- sanitizers
+== -fsanitize=thread
+cc: error: unsupported option '-fsanitize=thread' for target 'aarch64-unknown-qnx'
+rc=0
+run rc=1
+== -fsanitize=address
+cc: error: unsupported option '-fsanitize=address' for target 'aarch64-unknown-qnx'
+rc=0
+run rc=1
+== -fsanitize=undefined
+cc: error: unsupported option '-fsanitize=undefined' for target 'aarch64-unknown-qnx'
+rc=0
+run rc=1
+[ssh exit 0]

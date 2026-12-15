@@ -1,0 +1,84 @@
+﻿# captured 2026-12-15T07:37:27.3447543+05:30
+# RC2 Phase 7 extended hardware/fault tests, build 28, run 1 (internal loopback only)
+# script:
+#   command -v awk seq; cd ~/irqf && sh tests/hw/rc2_hw_extended.sh
+/system/bin/awk
+/system/bin/seq
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Tue Dec 15 02:05:26 UTC 2026
+61999a9ea97af0020ff255142237842c1df1d05949ee7c1f5bf387fc1c85e53e  /data/IRQ-Fence/bin/devc-irqf
+dacfb99cf2cbd2bbf0afa834223a1eedbb8de91f6f9ed40536440f7fb7c2524d  /data/IRQ-Fence/bin/devc-irqf-test
+e401d925d79d4c1c228f7d3c128a0da3697a242635bd36f914ab05c3941b5f6d  /data/IRQ-Fence/bin/irqf-guard
+fc5738be0babb6562514c4b5d725143d0c9188e3907a1bb7c6abb9d2b2024fab  /data/IRQ-Fence/bin/irqf-supervisor
+0x99 owners: 0
+
+########## X1 long loopback through the tty: 100 KiB at 115200 (~9 s on the wire)
+  [102400 B] IDENTICAL in ~9 s
+
+########## X2 variable sizes: 1 7 31 32 33 255 1024 4096 bytes
+  [1 B] IDENTICAL in ~1 s
+  [7 B] IDENTICAL in ~1 s
+  [31 B] IDENTICAL in ~1 s
+  [32 B] IDENTICAL in ~1 s
+  [33 B] IDENTICAL in ~1 s
+  [255 B] IDENTICAL in ~1 s
+  [1024 B] IDENTICAL in ~1 s
+  [4096 B] IDENTICAL in ~1 s
+
+########## X3 bursts: 20 x 512 B written back to back, read as one 10240 B stream
+  BURSTS IDENTICAL 10240 bytes
+devc-irqf: final state=STOPPING strikes=0 irqs=9607 passes=10079 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=3 sentinel=472 u1_viol=0 rx_bytes=118119 tx_bytes=118119
+devc-irqf: data path: rx_drops=0 rx_errors=0 reads=0 writes=0 wakeups=0 unblocks=0 tx_pending=0 rx_pending=0
+devc-irqf: pty bridge: in=118119 out=118119 dropped_latched=0 cfg_requests=1 cfg_rejected=0 cfg_applied=1 cfg_failed=0
+
+########## X4 buffer pressure: 64 KiB written with NO reader -> losses must be COUNTED, never silent
+  writer finished: yes
+devc-irqf: final state=STOPPING strikes=0 irqs=5437 passes=5718 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=1 sentinel=281 u1_viol=0 rx_bytes=65536 tx_bytes=65536
+devc-irqf: data path: rx_drops=59392 rx_errors=0 reads=0 writes=0 wakeups=0 unblocks=0 tx_pending=0 rx_pending=4096
+devc-irqf: pty bridge: in=65536 out=2043 dropped_latched=0 cfg_requests=1 cfg_rejected=0 cfg_applied=1 cfg_failed=0
+  accounting: tx=rx+rx_drops?  (see final/data path lines above)
+
+########## X5 false positives: legitimate maximum traffic (32 B / 50 ms) for 60 s -> 0 quarantines
+devc-irqf: final state=STOPPING strikes=0 irqs=2400 passes=3601 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=1201 u1_viol=0 rx_bytes=38400 tx_bytes=38432
+devc-irqf: stat service pass (registers + FSM work)            n=3601 min=0.2 mean=2.0 p50=2.7 p95=2.8 p99=5.3 max=5.5 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=2400 min=1374.6 mean=1384.2 p50=1384.5 p95=1385.2 p99=1385.5 max=1386.6 us
+-- and 100 KiB through the tty (X1) above: see its final line (quarantines=0 expected)
+
+########## X6 repeated quarantine and operator recovery: storm latches, SIGHUP RESET x3, each re-latches
+  RESET 1
+  RESET 2
+  RESET 3
+  latch episodes: 4
+devc-irqf: final state=STOPPING strikes=5 irqs=606 passes=586 holds=160 quarantines=20 probes=19 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=480 tx_bytes=480
+devc-irqf: transition t=+ 1567.352 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 4647.626 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 7667.191 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+10724.962 ms -> LATCHED     strikes=5
+
+########## X7 corrupt latch mirror + blank shm -> fail-safe LATCHED (reason 6); truncated mirror too
+devc-irqf: latch record CORRUPT (/data/IRQ-Fence/var/irqf_x7.rec); starting LATCHED
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=6 crashes=0 precise_timer=1
+devc-irqf: latch record CORRUPT (/data/IRQ-Fence/var/irqf_x7.rec); starting LATCHED
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=6 crashes=0 precise_timer=1
+
+########## X8 guard killed DURING a storm under the supervisor: orphan stopped, record intact, new driver honours it
+  SIGKILL guard 25931827 mid-storm
+  record: 1579423526 32 /data/IRQ-Fence/var/irqf_x8.rec
+  supervisor rc=0
+irqf-supervisor: [RUNNING] guard started, pid 25931827 (start #1)
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED [SYNTHETIC STUCK SOURCE]
+irqf-supervisor: [RECOVERING] guard pid 25931827 ended: guard killed by a signal -> PROCESS evidence (latch record untouched)
+irqf-supervisor: [BACKOFF] guard failure 1 of 5 in this window; restart in 199 ms
+irqf-supervisor: [RUNNING] guard started, pid 25989171 (start #2)
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED [SYNTHETIC STUCK SOURCE]
+irqf-supervisor: [RUNNING] SIGTERM: stopping the guard (it stops the driver)
+irqf-supervisor: [STOPPED] stopped by operator
+
+########## END
+0x99 owners: 0  stray: 0
+UART2 FR: 0xfe201400+0x018 = 0x00000090
+[ssh exit 0]

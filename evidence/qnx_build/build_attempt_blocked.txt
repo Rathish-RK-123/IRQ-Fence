@@ -1,0 +1,5 @@
+﻿# command: build\build_qnx.ps1
+# captured: 2026-12-14T21:45:51.1206982+05:30
+# exit: 3
+BLOCKED: QNX SDP environment not found (qcc / QNX_HOST / QNX_TARGET).
+Install QNX SDP 8.0.5 with your myQNX licence, load qnxsdp-env, then re-run.

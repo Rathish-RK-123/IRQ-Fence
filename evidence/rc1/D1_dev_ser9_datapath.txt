@@ -1,0 +1,88 @@
+﻿# captured 2026-12-15T00:49:08.0016534+05:30
+# RC1 D1/D2: client data path /dev/ser9 on build 24 (REAL_UART_HARDWARE_TEST, PL011 internal loopback, real vector 153). D2: EIO when LATCHED (SYNTHETIC stuck source)
+# script:
+#   D=/data/IRQ-Fence/bin; V=/data/IRQ-Fence/var
+#   echo "0x99 owners before: $(sudo -n pidin irqs | grep -c 0x99)"; ls -l /dev/ser9 2>&1
+#   sudo -n rm -f /dev/shmem/irqf.d1 /dev/shmem/irqf.d1.tele $V/irqf_d1.rec
+#   sudo -n sh -c "echo \$\$ > /tmp/d1.pid; exec $D/devc-irqf -b fe201400 -i 153 -L -d 15 -s /dev/ser9 -n /irqf.d1 -m $V/irqf_d1.rec" > /tmp/d1.txt 2>&1 &
+#   DRV=$!; sleep 1
+#   echo '--- device node'; ls -l /dev/ser9; sudo -n pidin irqs | grep 0x99
+#   echo '--- T1 blocking read started BEFORE data exists, then a write wakes it'
+#   sudo -n sh -c 'head -c 15 /dev/ser9 > /tmp/d1r.txt' & RD=$!
+#   sleep 1; echo "reader still blocked after 1 s: $(kill -0 $RD 2>/dev/null && echo yes || echo no)"
+#   sudo -n sh -c 'printf "hello-irqfence\n" > /dev/ser9'; echo "write rc=$?"
+#   wait $RD; echo "reader rc=$?"; echo "read back: [$(cat /tmp/d1r.txt)]"
+#   echo '--- T2 bulk: 3000 bytes out and back through the loopback'
+#   i=0; : > /tmp/d1big.txt; while [ $i -lt 60 ]; do echo "line $i abcdefghijklmnopqrstuvwxyz0123456789ABCD" >> /tmp/d1big.txt; i=$((i+1)); done
+#   N=$(wc -c < /tmp/d1big.txt); echo "bytes=$N"
+#   sudo -n sh -c "head -c $N /dev/ser9 > /tmp/d1bigr.txt" & RD=$!
+#   sleep 1; sudo -n sh -c 'cat /tmp/d1big.txt > /dev/ser9'; echo "cat rc=$?"
+#   wait $RD; echo "reader rc=$?"; cksum /tmp/d1big.txt; cksum < /tmp/d1bigr.txt; cmp /tmp/d1big.txt /tmp/d1bigr.txt && echo BULK_IDENTICAL
+#   echo '--- T3 a blocked reader is unblocked by a signal (no hang)'
+#   sudo -n sh -c 'echo $$ > /tmp/d1h.pid; exec head -c 5 /dev/ser9' > /dev/null 2>&1 & RD=$!
+#   sleep 1; HP=$(cat /tmp/d1h.pid); echo "blocked reader pid $HP state: $(pidin -p $HP 2>/dev/null | tail -1)"
+#   sudo -n kill -INT $HP; sleep 1; echo "after SIGINT alive: $(kill -0 $RD 2>/dev/null && echo yes || echo no)"; wait $RD; echo "reader rc=$?"
+#   echo '--- T4 not io-char: stty on the node'
+#   sudo -n stty < /dev/ser9 2>&1 | head -2; echo "stty rc=$?"
+#   echo '--- stop driver'
+#   sudo -n kill -TERM $(cat /tmp/d1.pid); wait $DRV; echo "driver rc=$?"
+#   ls -l /dev/ser9 2>&1; echo "0x99 owners after: $(sudo -n pidin irqs | grep -c 0x99)"
+#   grep -E 'serving|final|data path|abilities|precise' /tmp/d1.txt
+#   echo '######## D2: LATCHED line -> EIO for clients (synthetic stuck source)'
+#   sudo -n rm -f /dev/shmem/irqf.d2 /dev/shmem/irqf.d2.tele $V/irqf_d2.rec
+#   sudo -n sh -c "exec $D/devc-irqf-test -b fe201400 -i 153 -L -x -d 5 -s /dev/ser9 -n /irqf.d2 -m $V/irqf_d2.rec" > /tmp/d2.txt 2>&1 &
+#   DRV=$!; sleep 3
+#   sudo -n sh -c 'printf x > /dev/ser9'; echo "write when LATCHED rc=$?"
+#   sudo -n sh -c 'head -c 1 /dev/ser9'; echo "read when LATCHED rc=$?"
+#   wait $DRV; grep -E 'LATCHED|final|data path|last_reason' /tmp/d2.txt | head -8
+#   sudo -n rm -f /dev/shmem/irqf.d1 /dev/shmem/irqf.d1.tele /dev/shmem/irqf.d2 /dev/shmem/irqf.d2.tele
+#   echo "0x99 owners end: $(sudo -n pidin irqs | grep -c 0x99)"; sudo -n pidin irqs | grep 0x7d
+0x99 owners before: 0
+ls: /dev/ser9: No such file or directory
+--- device node
+crw-------  1 root root 0,   1 2026-12-14 19:18 /dev/ser9
+		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+--- T1 blocking read started BEFORE data exists, then a write wakes it
+reader still blocked after 1 s: yes
+write rc=0
+reader rc=0
+read back: [hello-irqfence]
+--- T2 bulk: 3000 bytes out and back through the loopback
+bytes=2930
+cat rc=0
+reader rc=0
+3043998932 2930 /tmp/d1big.txt
+3043998932 2930
+BULK_IDENTICAL
+--- T3 a blocked reader is unblocked by a signal (no hang)
+blocked reader pid 3215411 state:      pid tid name                         prio STATE          Blocked                     
+after SIGINT alive: no
+reader rc=130
+--- T4 not io-char: stty on the node
+stty rc=0
+--- stop driver
+driver rc=0
+ls: /dev/ser9: No such file or directory
+0x99 owners after: 0
+devc-irqf: serving /dev/ser9 (raw byte device, not io-char)
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: final state=STOPPING strikes=0 irqs=185 passes=299 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=114 u1_viol=0 rx_bytes=2945 tx_bytes=2945
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: data path: rx_drops=0 rx_errors=0 reads=185 writes=2 wakeups=185 unblocks=1 tx_pending=0 rx_pending=0
+######## D2: LATCHED line -> EIO for clients (synthetic stuck source)
+write when LATCHED rc=1
+Uread when LATCHED rc=0
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.429 ms after first IRQ; persisted 30.562 ms after first IRQ (irqs=152 passes=147 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=152 passes=147 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: data path: rx_drops=0 rx_errors=0 reads=1 writes=0 wakeups=11 unblocks=0 tx_pending=0 rx_pending=0
+devc-irqf: transition t=+ 1565.620 ms -> LATCHED     strikes=5
+0x99 owners end: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+[stderr] sh: <stdin>[23]: cannot open /dev/ser9: Permission denied
+[stderr] sh: line 1: printf: write error: Input/output error
+[ssh exit 0]
+
+# NOTES (added after capture; output above unchanged):
+# T4 is INVALID as run: '< /dev/ser9' was opened by the unprivileged shell, not under sudo, and the node is 0600 root, so it failed with 'Permission denied' ('stty rc=0' is the status of head in the pipeline). Re-run in D7.
+# D2 read: 'U' (0x55) is a byte already in the RX ring from the synthetic stuck-source TX fill (24 x 0x55). By design, a read returns buffered bytes first and fails with EIO only when the ring is empty and the line is LATCHED. 'rc=0' is that successful 1-byte read. The write did fail with EIO ('Input/output error', rc=1).

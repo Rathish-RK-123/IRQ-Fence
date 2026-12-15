@@ -1,0 +1,127 @@
+﻿# captured 2026-12-15T07:17:31.3637144+05:30
+# RC2 build 26: full logs, failure stops deploy, previous binaries retained in bin_prev
+# script:
+#   cd ~/irqf || exit 1
+#   echo "# BUILD 26 (RC2)"
+#   pidin -f an | grep -E "devc-irqf|irqf-" ; echo "(running irqf processes listed above, if any)"
+#   sh build/rebuild_deploy_native.sh; echo "RC=$?"
+#   ls -l /data/IRQ-Fence/bin_prev/
+# BUILD 26 (RC2)
+(running irqf processes listed above, if any)
+# build start 20261215T014646Z
+# source manifest (sha256):
+356b864eb09409257ef0b02c4cf340809c83ea7f55ce5cfff05c13d42638c7bb  ./build/Makefile.host
+a25e03edaed921b18e34b838d29300dc39758b4bf8f3f8dd1c8eac27c2557bb1  ./build/Makefile.qnx
+02bb0e853b09530c3a8a3965371c7251bc5a48ea98b72e35cf99e7d1c3c5e196  ./build/build_native.sh
+d4708b724cdb20d42f818d235281f65dce675e4f40e2f0a160f591621f653dcd  ./build/build_qnx.ps1
+8851fa172437730c44962c718ee1fcd4bcaa7a67afab8cb3e875d00cf8264be6  ./build/deploy.ps1
+fa390d444e53903ea19ba3a77876745707fc883c25681621331e963908b74cbb  ./build/pi_target.conf
+f23e20c17971b2594232cc17d77359752907bdb104fe53a67ebd899fbb582235  ./build/rebuild_deploy_native.sh
+1ab6696adb577ea7a637b3ca557ddf44bd0cba45cc028ea15ac4b75c5b53ad55  ./build/recon_pi.sh
+02da870c51019860dd581325fe825669344040d04513ae98b09fa1c5e6f877e0  ./core/irqf_bucket.c
+f97ee3d50b5d4c64228abdf199c334dc281c71c73e0bd76f6fedd5e6232262dd  ./core/irqf_bucket.h
+77524c16aa42105839333d03fd978c3eb465434e05b85eff1572b510cadb06eb  ./core/irqf_fsm.c
+8555deb2b756a5fbaaec20285ff15172c8d6d190063945f34bf58e073cecc396  ./core/irqf_fsm.h
+dbc4e0d42f8ebb6e3dac8c130876fdc3147559bef34264d2b63963ec06bde6eb  ./core/irqf_stats.c
+5dd6feb7947a33907f359f447b6ea777a56dc5697e3ba996f3e06d5cef12b16c  ./core/irqf_stats.h
+011962f816062e0a2c1af55aea1f401bc57dbbd27be76905fb1515059ed449b7  ./guard/irqf_guard.c
+3bfb976a9a22d0ae2b0b4358c4f90a965dcbe285bc8040fc75c2eadf7f1e1789  ./ledger/irqf_ledger.c
+058bac289a1b42b404930bea5e48658f251db1dd45cfbc19ee03efedf86aa7da  ./ledger/irqf_ledger.h
+7c01b700aaa2a6fd45e798c4a398adff267b955e0ecbef74f85998652309b1b3  ./ledger/irqf_ledger_proto.c
+238faeb362e592ef80e9c7c57e23fb7e502a7f8379b365f98ee27cef58f88017  ./ledger/irqf_ledger_proto.h
+3f47f167f489b18c883cc76d14c3ec99cdea4ee46cd39d2f5c007a9b4510e351  ./ledger/irqf_ledger_store.c
+04d86ef49519848acbc05b6a1a19945c88ef7bd9824601f7a8c42660430ab252  ./ledger/irqf_ledger_store.h
+15e4d55e84e21c306f5fca4854226be84919ff1ea38cca3037b524f4712a06f6  ./qnx/irqf_dev.c
+b05f49690dc8e768386e21c579591cd8834fb138d0ec05944901e913e596f698  ./qnx/irqf_dev.h
+82e549faa3436e43843f371c9f861f323133a0811fd351334ae790099993c0fe  ./qnx/irqf_drv.c
+b3c99ba967a1e9d22311cd096849abae15e2089e849eb6824118a3dbe778727d  ./qnx/irqf_ledgerd.c
+b6274c79e01ad91beff10a6a9123466a7a20aff57c776c297115ffd4caabda86  ./qnx/irqf_pty.c
+b59e7e763e7be84c7171355f3b434899ee6f489e3d6ebb77e0fdf5187a693a22  ./supervisor/irqf_sup.h
+65b01996480d58e4306bca46a044cc3f04a30b3a5d1a1233cdcecc01de52aeb0  ./supervisor/irqf_sup_fsm.c
+2ae78e895bd067d6cbe8a3ba2bf52d9f07f84d8214991a61b3c8af00794477c0  ./supervisor/irqf_supervisor.c
+c260870a8022e3f36787ff0af733bfaba261b331413cf81b21b6c995e7c8963c  ./telemetry/irqf_mirror.c
+6e8236c0b04a83564bda83c8e488a4cde6df314f4f1c712ed143db7201e381bb  ./telemetry/irqf_mirror.h
+822666201e79085e6847c5ad40834bf9f24e7b662ed790eacd7aad73ac35e5d0  ./telemetry/irqf_record.c
+7b5870628951d223772fd297a54fe31b5da8d7feaecd3b8b4ba7f5ff498ae9ec  ./telemetry/irqf_record.h
+48790b46617ab493c435a0e8b592906d9c780ccdfe9286ed30c6bbf846d1253f  ./telemetry/irqf_tele.c
+7ad14a1328fa0a5e76bfa233e71e647ea793961ed0f459581a4087809c0f778f  ./telemetry/irqf_tele.h
+7cf7245b9c9dde81070652d250cb99671db7e88a7a12fea7015f0f5ee8b7a501  ./tests/hw/regression_rc1.sh
+a6583a74927a2352fb81ae7f3836168e56199d376c7aba749af8747b06da5c44  ./tests/model/irqf_model.py
+306279eb3f38d89e4ba0050aecc8ab9ae449652f0c0d8347920e39a17c883567  ./tests/test_core.c
+d839cd713ac9da4e71f6efe1ffd767145db3bd4888e21de9ad9602ca4d0d73ca  ./tools/irqf_timing.c
+f72d569bed637489fb9621205ee0b79d825a4055de91643b90ade52cea9608a4  ./tools/pl011_peek.c
+84d2160e3a086b957b3cba429eb2b8c91855c0324e4ef161c9daec1c14e92b79  ./uart/irqf_ring.c
+c07500557a0d01bdb94f78f077e337b5270fec80d258bb2207d3d95dc48dec85  ./uart/irqf_ring.h
+479826e1ba05d4563f6fee332fdc45a74bbc86c24a67494b6fcab2f4547a843c  ./uart/pl011.c
+c5abae42fd54264154460c76a1528f2ff05707f5b2f4e6024d6d9ba3a32d4419  ./uart/pl011.h
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS=-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-test-core core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c core/irqf_stats.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c supervisor/irqf_sup_fsm.c tests/test_core.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/devc-irqf core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c core/irqf_stats.c qnx/irqf_drv.c qnx/irqf_dev.c qnx/irqf_pty.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-guard guard/irqf_guard.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_record.c telemetry/irqf_mirror.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-ledgerd qnx/irqf_ledgerd.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-supervisor supervisor/irqf_supervisor.c supervisor/irqf_sup_fsm.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/pl011-peek tools/pl011_peek.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-timing tools/irqf_timing.c
++ set +x
+total 1238
+-rwxr-xr-x  1 qnxuser qnxuser 181664 2026-12-15 01:47 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser  62352 2026-12-15 01:47 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser  95456 2026-12-15 01:47 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser  38608 2026-12-15 01:47 irqf-supervisor
+-rwxr-xr-x  1 qnxuser qnxuser 219240 2026-12-15 01:46 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser  23528 2026-12-15 01:47 irqf-timing
+-rwxr-xr-x  1 qnxuser qnxuser  13640 2026-12-15 01:47 pl011-peek
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS=-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-test-core core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c core/irqf_stats.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c supervisor/irqf_sup_fsm.c tests/test_core.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/devc-irqf core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c core/irqf_stats.c qnx/irqf_drv.c qnx/irqf_dev.c qnx/irqf_pty.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-guard guard/irqf_guard.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_record.c telemetry/irqf_mirror.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-ledgerd qnx/irqf_ledgerd.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-supervisor supervisor/irqf_supervisor.c supervisor/irqf_sup_fsm.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/pl011-peek tools/pl011_peek.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-timing tools/irqf_timing.c
++ set +x
+total 1234
+-rwxr-xr-x  1 qnxuser qnxuser 179656 2026-12-15 01:47 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser  62352 2026-12-15 01:47 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser  95456 2026-12-15 01:47 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser  38608 2026-12-15 01:47 irqf-supervisor
+-rwxr-xr-x  1 qnxuser qnxuser 219240 2026-12-15 01:47 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser  23528 2026-12-15 01:47 irqf-timing
+-rwxr-xr-x  1 qnxuser qnxuser  13640 2026-12-15 01:47 pl011-peek
+IRQ-Fence host tests
+  bucket: 404 grants in 100 ms, worst 10 ms window 44 (bound 46)
+  stuck source quarantined at 1.810 ms after onset, passes=11 holds=8
+  stuck source, 1 ms timer tick: quarantined at 7.150 ms, passes=32 holds=8
+  mirror: absent/ok/bit-flip/truncated -> ABSENT/OK/CORRUPT/CORRUPT
+  seqlock stress: 1 writer + 3 readers, 518087 snapshots accepted, 0 torn/backwards
+  ring stress: 1 producer + 1 consumer, 8388608 bytes, 0 wrong
+395 passed, 0 failed
+# deployed at 20261215T014730Z; previous binaries kept in /data/IRQ-Fence/bin_prev/20261215T014646Z
+8e84f6210946641c48e546773186d908079026ccb1f5356a7324a9ee5878ba20  /data/IRQ-Fence/bin/devc-irqf
+8645bdcc10f3f3c83318d1b8b398ad8076c4b928aa494949c3bee3772ffef5c9  /data/IRQ-Fence/bin/devc-irqf-test
+e401d925d79d4c1c228f7d3c128a0da3697a242635bd36f914ab05c3941b5f6d  /data/IRQ-Fence/bin/irqf-guard
+4ca8fa83a3de7e589c8b48f3aab13b8b9be978d19a7fad1c67dca0e2cc41f373  /data/IRQ-Fence/bin/irqf-ledgerd
+fc5738be0babb6562514c4b5d725143d0c9188e3907a1bb7c6abb9d2b2024fab  /data/IRQ-Fence/bin/irqf-supervisor
+586a47ccaad5882661d8bf5da0883f80e9bb387641b99a7863cf39215e2c5534  /data/IRQ-Fence/bin/irqf-test-core
+79bab55ff2e67c5c6c7907766f3b8c811e5ee8c6aa82c0eed4f51f7573269ba3  /data/IRQ-Fence/bin/irqf-timing
+e319434f6c6de8cb2a329f24cb30336744ca715194b1a4ad3a9f815242741210  /data/IRQ-Fence/bin/pl011-peek
+398485327 179656 /data/IRQ-Fence/bin/devc-irqf
+487268890 181664 /data/IRQ-Fence/bin/devc-irqf-test
+1644720593 62352 /data/IRQ-Fence/bin/irqf-guard
+1413889212 95456 /data/IRQ-Fence/bin/irqf-ledgerd
+3573387985 38608 /data/IRQ-Fence/bin/irqf-supervisor
+2795348768 219240 /data/IRQ-Fence/bin/irqf-test-core
+1925567381 23528 /data/IRQ-Fence/bin/irqf-timing
+1238700924 13640 /data/IRQ-Fence/bin/pl011-peek
+DEPLOY_OK
+RC=0
+total 32
+drwxr-xr-x  2 qnxuser qnxuser 4096 2026-12-14 19:18 20261214T191730Z
+drwxr-xr-x  2 qnxuser qnxuser 4096 2026-12-14 19:27 20261214T192636Z
+drwxr-xr-x  2 qnxuser qnxuser 4096 2026-12-15 01:47 20261215T014646Z
+drwxr-xr-x  2 qnxuser qnxuser 4096 2026-12-15 01:24 RC1_build25_20261215T012431Z
+[ssh exit 0]

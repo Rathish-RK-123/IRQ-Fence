@@ -1,0 +1,39 @@
+﻿# captured 2026-12-15T06:57:09.8090648+05:30
+# RC2 phase 3: is devc-pty running, and which pty/termios/select APIs exist in the installed headers
+# script:
+#   pidin -f an | grep -E 'devc-pty|devc-ser'; ls /dev | grep -E '^(pty|tty)' | head -8; ls /dev | grep -cE '^ttyp'
+#   grep -n 'posix_openpt\|ptsname\|grantpt\|unlockpt' /usr/include/stdlib.h | head; ls /usr/include/util.h /usr/include/pty.h 2>&1; grep -rn 'openpty' /usr/include/*.h | head -3
+#   grep -n 'select_attach\|SELECT_FLAG_REARM\|SELECT_FLAG_READ' /usr/include/sys/dispatch.h | head
+#   grep -n 'cfsetospeed\|tcgetattr\|tcsetattr\|B115200\|CRTSCTS\|IHFLOW\|OHFLOW' /usr/include/termios.h | head -12
+#   grep -n 'SYSPAGE_ENTRY\|boot_time' /usr/include/sys/syspage.h | head -5
+#   cat > /tmp/pt.c <<'EOF'
+#   #include <stdio.h>
+#   #include <stdlib.h>
+#   #include <fcntl.h>
+#   #include <unistd.h>
+#   #include <termios.h>
+#   int main(void){ int m=posix_openpt(O_RDWR|O_NOCTTY); if(m<0){perror("posix_openpt");return 1;}
+#    if(grantpt(m)||unlockpt(m)){perror("grant/unlock");return 1;}
+#    printf("master fd ok, slave=%s\n", ptsname(m));
+#    int s=open(ptsname(m),O_RDWR|O_NOCTTY); struct termios t; printf("slave open=%d tcgetattr(slave)=%d ", s, tcgetattr(s,&t));
+#    cfsetospeed(&t,B9600); cfsetispeed(&t,B9600); printf("tcsetattr(slave)=%d ", tcsetattr(s,TCSANOW,&t));
+#    struct termios mt; int r=tcgetattr(m,&mt); printf("tcgetattr(master)=%d master_ospeed=%ld\n", r, (long)cfgetospeed(&mt));
+#    write(s,"ab",2); char b[8]; int n=read(m,b,sizeof b); printf("master read %d\n",n); return 0; }
+#   EOF
+#   cc -std=c11 -D_QNX_SOURCE -Wall -o /tmp/pt /tmp/pt.c && /tmp/pt
+ptyp0
+ptyp1
+ptyp2
+ptyp3
+ptyp4
+ptyp5
+ptyp6
+ptyp7
+8
+ls: /usr/include/util.h: No such file or directory
+ls: /usr/include/pty.h: No such file or directory
+/usr/include/unix.h:161:extern int openpty(int *__amaster, int *__aslave, char *__name, struct termios *__termp, struct winsize *__winp);
+master fd ok, slave=/dev/ttyp1
+slave open=4 tcgetattr(slave)=0 tcsetattr(slave)=0 tcgetattr(master)=0 master_ospeed=9600
+master read 2
+[ssh exit 0]

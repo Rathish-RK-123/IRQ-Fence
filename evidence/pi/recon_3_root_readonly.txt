@@ -1,0 +1,520 @@
+### sudo pidin irqs
+     pid tid name                                                                 
+       1   1 /proc/boot/procnto-smp-instr 
+       1   2 /proc/boot/procnto-smp-instr 
+       1   3 /proc/boot/procnto-smp-instr 
+       1   4 /proc/boot/procnto-smp-instr 
+       1   5 /proc/boot/procnto-smp-instr 
+       1   6 /proc/boot/procnto-smp-instr 
+       1   7 /proc/boot/procnto-smp-instr 
+       1   8 /proc/boot/procnto-smp-instr 
+       1   9 /proc/boot/procnto-smp-instr 
+		1           0x1b    0 --XC- =NONE 
+       1  10 /proc/boot/procnto-smp-instr 
+		3           0x1b    0 --XC- =NONE 
+       1  11 /proc/boot/procnto-smp-instr 
+		2           0x1b    0 --XC- =NONE 
+       1  12 /proc/boot/procnto-smp-instr 
+		4           0x1b    0 --XC- =NONE 
+       1  13 /proc/boot/procnto-smp-instr 
+       1  14 /proc/boot/procnto-smp-instr 
+       1  15 /proc/boot/procnto-smp-instr 
+       1  16 /proc/boot/procnto-smp-instr 
+       1  17 /proc/boot/procnto-smp-instr 
+       1  18 /proc/boot/procnto-smp-instr 
+       1  19 /proc/boot/procnto-smp-instr 
+       1  20 /proc/boot/procnto-smp-instr 
+       1  21 /proc/boot/procnto-smp-instr 
+       1  22 /proc/boot/procnto-smp-instr 
+       1  23 /proc/boot/procnto-smp-instr 
+       1  24 /proc/boot/procnto-smp-instr 
+       1  25 /proc/boot/procnto-smp-instr 
+       1  26 /proc/boot/procnto-smp-instr 
+       1  27 /proc/boot/procnto-smp-instr 
+       1  28 /proc/boot/procnto-smp-instr 
+       1  29 /proc/boot/procnto-smp-instr 
+       1  30 /proc/boot/procnto-smp-instr 
+   12290   1 proc/boot/slm                
+   12290   2 proc/boot/slm                
+   12290   3 proc/boot/slm                
+   16387   1 proc/boot/slogger2           
+   16388   1 proc/boot/pci-server         
+   16388   2 proc/boot/pci-server         
+   16388   3 proc/boot/pci-server         
+   16388   4 proc/boot/pci-server         
+   28677   1 proc/boot/devb-sdmmc-bcm2711 
+   28677   2 proc/boot/devb-sdmmc-bcm2711 
+   28677   3 proc/boot/devb-sdmmc-bcm2711 
+   28677   4 proc/boot/devb-sdmmc-bcm2711 
+		1           0x9e    0 ----- =PULSE 0x40000003:21 0x3:0
+   28677   5 proc/boot/devb-sdmmc-bcm2711 
+   28677   6 proc/boot/devb-sdmmc-bcm2711 
+   28677   7 proc/boot/devb-sdmmc-bcm2711 
+   28677   8 proc/boot/devb-sdmmc-bcm2711 
+   28677   9 proc/boot/devb-sdmmc-bcm2711 
+   28677  10 proc/boot/devb-sdmmc-bcm2711 
+   28677  11 proc/boot/devb-sdmmc-bcm2711 
+   28677  12 proc/boot/devb-sdmmc-bcm2711 
+   28677  13 proc/boot/devb-sdmmc-bcm2711 
+   28677  14 proc/boot/devb-sdmmc-bcm2711 
+   28677  15 proc/boot/devb-sdmmc-bcm2711 
+   28677  16 proc/boot/devb-sdmmc-bcm2711 
+  135174   1 system/bin/random            
+  135174   2 system/bin/random            
+  135174   3 system/bin/random            
+  135174   4 system/bin/random            
+  135175   1 proc/boot/devc-serminiuart   
+  135175   2 proc/boot/devc-serminiuart   
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+  135176   1 system/bin/pipe              
+  135176   2 system/bin/pipe              
+  135176   3 system/bin/pipe              
+  135176   5 system/bin/pipe              
+  135176   7 system/bin/pipe              
+  135177   1 system/bin/dumper            
+  135177   2 system/bin/dumper            
+  135178   1 system/bin/devc-pty          
+  135179   1 system/bin/io-sock           
+  135179   2 system/bin/io-sock           
+  135179   3 system/bin/io-sock           
+  135179   4 system/bin/io-sock           
+  135179   5 system/bin/io-sock           
+  135179   6 system/bin/io-sock           
+  135179   7 system/bin/io-sock           
+  135179   8 system/bin/io-sock           
+  135179   9 system/bin/io-sock           
+  135179  10 system/bin/io-sock           
+  135179  11 system/bin/io-sock           
+  135179  12 system/bin/io-sock           
+  135179  13 system/bin/io-sock           
+  135179  14 system/bin/io-sock           
+  135179  15 system/bin/io-sock           
+  135179  16 system/bin/io-sock           
+  135179  17 system/bin/io-sock           
+  135179  18 system/bin/io-sock           
+  135179  19 system/bin/io-sock           
+  135179  20 system/bin/io-sock           
+  135179  21 system/bin/io-sock           
+  135179  22 system/bin/io-sock           
+  135179  23 system/bin/io-sock           
+  135179  24 system/bin/io-sock           
+  135179  25 system/bin/io-sock           
+  135179  26 system/bin/io-sock           
+  135179  27 system/bin/io-sock           
+  135179  28 system/bin/io-sock           
+  135179  29 system/bin/io-sock           
+  135179  30 system/bin/io-sock           
+  135179  31 system/bin/io-sock           
+  135179  32 system/bin/io-sock           
+  135179  33 system/bin/io-sock           
+  135179  34 system/bin/io-sock           
+  135179  35 system/bin/io-sock           
+  135179  36 system/bin/io-sock           
+  135179  37 system/bin/io-sock           
+  135179  38 system/bin/io-sock           
+  135179  39 system/bin/io-sock           
+  135179  40 system/bin/io-sock           
+  135179  41 system/bin/io-sock           
+  135179  42 system/bin/io-sock           
+		1           0xbd    0 -N--- =NONE  0x40000001:25 0x2:0
+  135179  43 system/bin/io-sock           
+		2           0xbe    0 -N--- =NONE  0x40000001:25 0x2:0
+  135179  44 system/bin/io-sock           
+  135179  45 system/bin/io-sock           
+  135179  46 system/bin/io-sock           
+		3           0x9e    0 E---- =PULSE 0x4000001b:21 0x1:0
+  135179  47 system/bin/io-sock           
+  135179  48 system/bin/io-sock           
+  135179  49 system/bin/io-sock           
+  135179  50 system/bin/io-sock           
+  135179  51 system/bin/io-sock           
+  135179  52 system/bin/io-sock           
+  135179  53 system/bin/io-sock           
+  135179  54 system/bin/io-sock           
+  135180   1 system/bin/mqueue            
+  135182   1 proc/boot/fsevmgr            
+  135182   2 proc/boot/fsevmgr            
+  135182   3 proc/boot/fsevmgr            
+  172045   1 stem/bin/wpa_supplicant-2.11 
+  213010   1 system/bin/dhcpcd            
+  233492   1 system/bin/qconn             
+  233492   2 system/bin/qconn             
+  466966   1 proc/boot/io-usb-otg         
+  466966   2 proc/boot/io-usb-otg         
+  466966   3 proc/boot/io-usb-otg         
+  466966   4 proc/boot/io-usb-otg         
+  466966   5 proc/boot/io-usb-otg         
+  466966   6 proc/boot/io-usb-otg         
+  466966   7 proc/boot/io-usb-otg         
+  466966   8 proc/boot/io-usb-otg         
+  466966   9 proc/boot/io-usb-otg         
+  466966  10 proc/boot/io-usb-otg         
+  466966  11 proc/boot/io-usb-otg         
+  466966  12 proc/boot/io-usb-otg         
+		1          0x200    0 ----- =PULSE 0x40000009:24 0x1:0
+  466966  13 proc/boot/io-usb-otg         
+  466966  14 proc/boot/io-usb-otg         
+  466966  15 proc/boot/io-usb-otg         
+  466966  16 proc/boot/io-usb-otg         
+  466966  17 proc/boot/io-usb-otg         
+  466966  18 proc/boot/io-usb-otg         
+  466966  19 proc/boot/io-usb-otg         
+  466966  20 proc/boot/io-usb-otg         
+  466966  21 proc/boot/io-usb-otg         
+  466966  22 proc/boot/io-usb-otg         
+  466966  23 proc/boot/io-usb-otg         
+  577553   1 system/bin/usblauncher_otg   
+  577553   2 system/bin/usblauncher_otg   
+  577553   3 system/bin/usblauncher_otg   
+  577553   4 system/bin/usblauncher_otg   
+  577553   5 system/bin/usblauncher_otg   
+  577553   6 system/bin/usblauncher_otg   
+  577553   7 system/bin/usblauncher_otg   
+  577553   8 system/bin/usblauncher_otg   
+  577553   9 system/bin/usblauncher_otg   
+  577553  10 system/bin/usblauncher_otg   
+  577553  11 system/bin/usblauncher_otg   
+  577553  12 system/bin/usblauncher_otg   
+  577553  13 system/bin/usblauncher_otg   
+  602136   1 system/bin/io-hid            
+  602136   2 system/bin/io-hid            
+  602136   4 system/bin/io-hid            
+  602136   5 system/bin/io-hid            
+  602136   6 system/bin/io-hid            
+  602136   7 system/bin/io-hid            
+  630809   1 system/bin/i2c-bcm2711       
+  630809   2 system/bin/i2c-bcm2711       
+		1           0x95    0 -N--- =NONE  0x40000009:24 0x1:0
+  663578   1 system/bin/i2c-bcm2711       
+  663578   2 system/bin/i2c-bcm2711       
+		1           0x95    0 -N--- =NONE  0x40000009:24 0x1:0
+  696336   1 system/bin/spi-bcm2711       
+  696336   2 system/bin/spi-bcm2711       
+		1           0x70    0 ----- =9 
+  696336   3 system/bin/spi-bcm2711       
+		2           0x96    0 ----- =9 
+  696336   4 system/bin/spi-bcm2711       
+  696336   5 system/bin/spi-bcm2711       
+		3           0x72    0 ----- =9 
+  696336   6 system/bin/spi-bcm2711       
+		4           0x97    0 ----- =9 
+  696336   7 system/bin/spi-bcm2711       
+  774172   1 system/bin/drm-rpi5          
+  774172   2 system/bin/drm-rpi5          
+  774172   3 system/bin/drm-rpi5          
+  774172   4 system/bin/drm-rpi5          
+  774172   5 system/bin/drm-rpi5          
+  774172   6 system/bin/drm-rpi5          
+  774172   7 system/bin/drm-rpi5          
+  774172   8 system/bin/drm-rpi5          
+  774172   9 system/bin/drm-rpi5          
+  774172  10 system/bin/drm-rpi5          
+  774172  11 system/bin/drm-rpi5          
+  774172  12 system/bin/drm-rpi5          
+  774172  13 system/bin/drm-rpi5          
+  774172  14 system/bin/drm-rpi5          
+  774172  15 system/bin/drm-rpi5          
+  774172  16 system/bin/drm-rpi5          
+  774172  17 system/bin/drm-rpi5          
+  774172  18 system/bin/drm-rpi5          
+  774172  19 system/bin/drm-rpi5          
+  774172  20 system/bin/drm-rpi5          
+  774172  21 system/bin/drm-rpi5          
+  774172  22 system/bin/drm-rpi5          
+		1           0x80    0 ----- =PULSE 0x40000001:253 0x1:0x80
+  774172  23 system/bin/drm-rpi5          
+		2           0x41    0 ----- =PULSE 0x40000001:253 0x1:0x41
+  774172  24 system/bin/drm-rpi5          
+  774172  25 system/bin/drm-rpi5          
+  774172  26 system/bin/drm-rpi5          
+  774172  27 system/bin/drm-rpi5          
+  774172  28 system/bin/drm-rpi5          
+  774172  29 system/bin/drm-rpi5          
+  774172  30 system/bin/drm-rpi5          
+		3           0x6a    0 ----- =PULSE 0x40000001:253 0x1:0x6a
+  774172  31 system/bin/drm-rpi5          
+		4           0x81    0 ----- =PULSE 0x40000001:253 0x1:0x81
+  774172  32 system/bin/drm-rpi5          
+		5           0x79    0 ----- =PULSE 0x40000001:253 0x1:0x79
+  774172  33 system/bin/drm-rpi5          
+		6           0x7a    0 ----- =PULSE 0x40000001:253 0x1:0x7a
+  774172  34 system/bin/drm-rpi5          
+		7           0x6b    0 ----- =PULSE 0x40000001:253 0x1:0x6b
+  774172  35 system/bin/drm-rpi5          
+		8           0x8d    0 ----- =PULSE 0x40000001:253 0x1:0x8d
+  774172  36 system/bin/drm-rpi5          
+		9           0x8e    0 ----- =PULSE 0x40000001:253 0x1:0x8e
+  774172  37 system/bin/drm-rpi5          
+		10           0x85    0 ----- =PULSE 0x40000001:253 0x1:0x85
+  774172  38 system/bin/drm-rpi5          
+		11           0x8a    0 ----- =PULSE 0x40000001:253 0x1:0x8a
+  774172  39 system/bin/drm-rpi5          
+  774172  40 system/bin/drm-rpi5          
+  774172  41 system/bin/drm-rpi5          
+  774172  42 system/bin/drm-rpi5          
+  774172  43 system/bin/drm-rpi5          
+  774172  44 system/bin/drm-rpi5          
+  774172  45 system/bin/drm-rpi5          
+  774172  46 system/bin/drm-rpi5          
+  774172  47 system/bin/drm-rpi5          
+  774172  48 system/bin/drm-rpi5          
+  774172  49 system/bin/drm-rpi5          
+  774172  50 system/bin/drm-rpi5          
+  774172  51 system/bin/drm-rpi5          
+  774172  52 system/bin/drm-rpi5          
+  819215   1 system/bin/screen            
+  819215   2 system/bin/screen            
+  819215   3 system/bin/screen            
+  819215   4 system/bin/screen            
+  819215   5 system/bin/screen            
+  819215   6 system/bin/screen            
+  819215   7 system/bin/screen            
+  819215   8 system/bin/screen            
+  819215   9 system/bin/screen            
+  819215  10 system/bin/screen            
+  819215  11 system/bin/screen            
+  819215  12 system/bin/screen            
+  819215  13 system/bin/screen            
+  819215  14 system/bin/screen            
+  819215  15 system/bin/screen            
+  819215  16 system/bin/screen            
+  819215  17 system/bin/screen            
+  819215  18 system/bin/screen            
+  819215  19 system/bin/screen            
+  819215  20 system/bin/screen            
+  819215  21 system/bin/screen            
+  839707   1 system/bin/mtouch            
+  839707   2 system/bin/mtouch            
+  839707   3 system/bin/mtouch            
+  839707   4 system/bin/mtouch            
+  843805   1 system/bin/rpi_mbox          
+  856094   1 system/bin/rpi_gpio          
+  856094   2 system/bin/rpi_gpio          
+		1           0x91    0 ----- =NONE  0x40000001:253 0x1:0x8a
+  868383   1 system/bin/rpi_thermal       
+  880672   1 system/bin/io-snd            
+  880672   2 system/bin/io-snd            
+  880672   3 system/bin/io-snd            
+  880672   4 system/bin/io-snd            
+		1           0x75    0 ----- =PULSE 0x40000004:50 0x1:0x75
+  880672   5 system/bin/io-snd            
+  880672   6 system/bin/io-snd            
+  880672   7 system/bin/io-snd            
+  880672   8 system/bin/io-snd            
+  880672   9 system/bin/io-snd            
+  880672  10 system/bin/io-snd            
+  917537   1 system/bin/bcm-rpi4-vchiq    
+  917537   2 system/bin/bcm-rpi4-vchiq    
+		1           0x42    0 ----- =NONE  0x40000004:50 0x1:0x75
+  917537   3 system/bin/bcm-rpi4-vchiq    
+  917537   4 system/bin/bcm-rpi4-vchiq    
+  929826   1 system/bin/bcm-rpi4-vcsm     
+  929826   2 system/bin/bcm-rpi4-vcsm     
+  942115   1 system/bin/sensor            
+  942115   2 system/bin/sensor            
+  942115   3 system/bin/sensor            
+  942115   4 system/bin/sensor            
+  942115   5 system/bin/sensor            
+  942115   6 system/bin/sensor            
+  942115   7 system/bin/sensor            
+  942115   8 system/bin/sensor            
+  942115   9 system/bin/sensor            
+  942115  10 system/bin/sensor            
+  942115  11 system/bin/sensor            
+  974871   1 system/bin/fullscreen-winmgr 
+  974886   1 system/bin/demolauncher      
+  974886   2 system/bin/demolauncher      
+  987157   1 system/bin/login             
+ 1019941   1 bin/sh                       
+ 1019944   1 usr/bin/sshd                 
+ 1028132   1 system/bin/mm-renderer       
+ 1028132   2 system/bin/mm-renderer       
+ 1028132   3 system/bin/mm-renderer       
+ 1028132   4 system/bin/mm-renderer       
+ 1028132   5 system/bin/mm-renderer       
+ 1036330   1 system/bin/vncserv           
+ 1036330   2 system/bin/vncserv           
+ 1191979   1 system/bin/mdnsd             
+ 1433619   1 usr/lib/ssh/sshd-session     
+ 1445927   1 usr/lib/ssh/sshd-session     
+ 1445929   1 bin/bash                     
+ 2043948   1 usr/lib/ssh/sshd-session     
+ 2056237   1 usr/lib/ssh/sshd-session     
+ 2056238   1 proc/boot/sh                 
+ 2064431   1 system/bin/sudo              
+ 2068528   1 usr/bin/pidin                
+### sudo pidin -f an (with args)
+     pid Arguments
+       1 procnto-smp-instr -mr -d 022 -u 066 -F 2000 
+   12290 slm -Vvv /proc/boot/slm.cfg -n /dev/slm-init 
+   16387 slogger2 -U 21:21 
+   16388 pci-server --aspace-enable --config=/proc/boot/pci_server.cfg 
+   28677 devb-sdmmc-bcm2711 cam cam user=20:20 blk cache=64M,auto=partition,vnode=2000,ncache=2000,commit=low mem name=below1G sdio addr=0xfe340000,irq=158,timing=~hs:~ddr 
+  135174 random -U 22:22 -s /data/var/random/rnd-seed 
+  135175 devc-serminiuart -e -b115200 -c500000000 -e -F -u1 0xfe215000,125 
+  135176 pipe -U 24:24 
+  135177 dumper -U 30:30 -d /data/var/dumper -M 1000 -D cores 
+  135178 devc-pty 
+  135179 io-sock -m phy -m pci -m fdt -d genet -o config=/system/etc/io-sock/io-sock.conf -d qwdi_dhd_sdio-2_11-rpi4 
+  135180 mqueue 
+  135182 fsevmgr 
+  172045 wpa_supplicant-2.11 -Dqwdi -t -Z100 -i bcm0 -c /data/var/etc/settings/wpa_supplicant.conf 
+  213010 dhcpcd: [manager] [ip4] [ip6] -bq -f /system/etc/dhcpcd/dhcpcd.conf -c /system/etc/dhcpcd/dhcpcd-run-hooks 
+  233492 qconn 
+  466966 io-usb-otg -t memory=below1G -d bcm2711-xhci pindex=0,memory=below1G 
+  577553 usblauncher_otg -0 -l 
+  602136 io-hid -dusb 
+  630809 i2c-bcm2711 -p0xfe205000 
+  663578 i2c-bcm2711 -p0xfe804000 
+  696336 spi-bcm2711 -c /system/etc/config/spi/spi.conf 
+  774172 drm-rpi5 -u 36:36 
+  819215 screen -u 36:36 -c /usr/share/screen/graphics-rpi5-hdmi1.conf 
+  839707 mtouch -c /system/etc/system/config/mtouch.conf -r 
+  843805 rpi_mbox -U 523:523 
+  856094 rpi_gpio -u 522:522 
+  868383 rpi_thermal 
+  880672 io-snd -c /system/etc/system/config/sound/io_snd.conf 
+  917537 bcm-rpi4-vchiq 
+  929826 bcm-rpi4-vcsm 
+  942115 sensor -U 521:521 -b external -r /data/share/sensor -c /etc/config/sensor/sensor_rpi4.conf 
+  974871 fullscreen-winmgr -s demolauncher,st,gtk 
+  974886 demolauncher -a /system/etc/desktop_files 
+  987157 login 
+ 1019941 /bin/sh /usr/etc/startup/startup_ssh.sh 
+ 1019944 /usr/bin/sshd -f /etc/ssh/sshd_config -D 
+ 1028132 mm-renderer -C /etc/mm/mm-renderer.conf 
+ 1036330 vncserv -display=1 -auth 
+ 1191979 mdnsd -U 49:49 -z 
+ 1433619 /usr/lib/ssh/sshd-session -f /etc/ssh/sshd_config -D -R 
+ 1445927 /usr/lib/ssh/sshd-session -f /etc/ssh/sshd_config -D -R 
+ 1445929 -bash 
+ 2043948 /usr/lib/ssh/sshd-session -f /etc/ssh/sshd_config -D -R 
+ 2056237 /usr/lib/ssh/sshd-session -f /etc/ssh/sshd_config -D -R 
+ 2056238 sh sh 
+ 2080815 sudo -n pidin arg 
+ 2084912 pidin arg 
+### /boot listing
+total 43342
+-rw-rw-rw-  1 root root    56211 2026-09-02 17:24 bcm2711-rpi-4-b.dtb
+-rw-rw-rw-  1 root root      131 2026-09-02 17:24 config.txt
+-rw-rw-rw-  1 root root     5456 2026-09-02 17:24 fixup4.dat
+-rw-rw-rw-  1 root root       15 2026-09-02 17:24 network
+-rw-rw-rw-  1 root root 19795696 2026-09-02 17:24 qnx_sdp.ifs
+-rw-rw-rw-  1 root root  2263968 2026-09-02 17:24 start4.elf
+-rw-rw-rw-  1 root root      155 1980-01-01 00:00 wpa_supplicant.conf
+-rw-rw-rw-  1 root root      234 1980-01-01 00:00 wpa_supplicant.conf.bak
+-rw-rw-rw-  1 root root    70133 2026-09-02 17:24 wpa_supplicant.conf.verbose
+### /boot/config.txt
+arm_64bit=1
+cmdline=startup.txt
+device_tree=bcm2711-rpi-4-b.dtb
+enable_uart=1
+force_turbo=1
+kernel=qnx_sdp.ifs
+
+max_framebuffers=2
+### slm.cfg serial/uart/gpio lines
+9:  <SLM:component name="pci-server">
+11:    <SLM:command>pci-server</SLM:command>
+12:    <SLM:args>--aspace-enable --config=/proc/boot/pci_server.cfg</SLM:args>
+17:  <SLM:component name="pci-server-patchup">
+18:    <SLM:depend>pci-server</SLM:depend>
+26:    <SLM:depend>pci-server-patchup</SLM:depend>
+28:    <SLM:args>cam cam user=20:20 blk cache=64M,auto=partition,vnode=2000,ncache=2000,commit=low mem name=below1G sdio addr=0xfe340000,irq=158,timing=~hs:~ddr</SLM:args>
+55: <SLM:component name="devc">
+57:    <SLM:command>devc-serminiuart</SLM:command>
+59:    <SLM:waitfor wait="pathname">/dev/ser1</SLM:waitfor>
+78:  <SLM:component name="devc-pty">
+80:    <SLM:command>devc-pty</SLM:command>
+115:    <SLM:tty>/dev/ser1</SLM:tty>
+### devc drivers available
+abuild-adduser
+adduser
+deluser
+devc-pty
+devcrypto
+devcrypto.sym
+git-cvsserver
+gpio-bcm2711
+gpioctrl
+gtk3-icon-browser
+gtk4-icon-browser
+rpi_gpio
+vncserv
+devc-serminiuart
+pci-server
+pci_server-buscfg-generic.so
+pci_server-buscfg-generic.so.3.0
+pci_server.cfg
+serial_console
+### /system/etc listing
+abuild.conf
+apk
+bash.bashrc
+build.date
+ca-certificates
+clang22
+config
+dbus-1
+default
+desktop_files
+dhcpcd
+fonts
+group
+gtk-3.0
+hosts
+images
+inputrc
+io-sock
+ip6addrctl.conf
+kbd.tbl.de
+kbd.tbl.us
+machine-id
+man_db.conf
+mm
+motd
+nanorc
+networks
+nsswitch.conf
+pam
+pam.d
+passwd
+passwd.vncserv
+pkcs11
+profile
+profile.d
+protocols
+qcrypto.conf
+qnx800_welcome_msg.txt
+resolv.conf
+services
+shadow
+skel
+ssh
+ssl
+st_boot.sh
+startup
+sudo.conf
+sudo_logsrvd.conf
+sudoers
+sudoers.d
+system
+systemupdate.sh
+terminfo
+usblauncher
+version.txt
+wifi
+xdg
+zsh
+### who uses ser1
+crw-rw-rw-  1 root root 4,   1 2026-12-14 16:47 /dev/ser1
+sudo: fuser: command not found
+### secpol
+/proc/boot/ability
+total 20
+-r-xr-xr-x  1 root root 1144 2026-09-02 20:56 img.conf
+-rw-r--r--  1 root root 2955 2026-09-02 20:52 mtouch.conf
+-rw-r--r--  1 root root 2402 2026-09-02 20:52 scaling.conf
+drwxr-xr-x  2 root root 4096 2026-09-02 21:24 sound
+### uname -a
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le

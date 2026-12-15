@@ -1,0 +1,46 @@
+﻿# captured 2026-12-14T22:34:48.8947522+05:30
+# class: SYNTHETIC_FAULT_INJECTION (S1 run 10, acceptance run) containment vs persistence latency, full latch sequence, 3 s
+# script:
+#   date #   sudo -n rm -f /data/IRQ-Fence/var/irqf_s1.rec /dev/shmem/irqf.s1 /dev/shmem/irqf.s1.tele #   sudo -n /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 3 -n /irqf.s1 -m /data/IRQ-Fence/var/irqf_s1.rec > /tmp/s1c.txt 2>&1 #   echo exit=$? #   grep -v ' evt ' /tmp/s1c.txt #   echo "### event timeline lines captured: $(grep -c ' evt ' /tmp/s1c.txt) (first 3 and last 3)" #   grep ' evt ' /tmp/s1c.txt | head -3; grep ' evt ' /tmp/s1c.txt | tail -3 #   echo '### mirror record (root 0600)'; sudo -n od -A d -t x1 /data/IRQ-Fence/var/irqf_s1.rec #   echo '### shm record present'; sudo -n ls -l /dev/shmem/irqf.s1 /dev/shmem/irqf.s1.tele #   echo '### console + vector 153 after exit'; sudo -n pidin irqs | grep -E '0x7d|0x99'; echo "0x99 owners: $(sudo -n pidin irqs | grep -c 0x99)"
+Mon Dec 14 17:04:44 UTC 2026
+exit=0
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED [SYNTHETIC STUCK SOURCE]
+devc-irqf: final state=STOPPING strikes=5 irqs=152 passes=147 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=147 mean=0.71 us max=7.52 us
+devc-irqf: unmask->IRQ re-delivery: n=152 mean=24.4 us min=1.2 us max=604.7 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=129,18,5,0,0
+devc-irqf: timer lateness: n=39 mean=708.8 us max=940.6 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,39,0,0
+devc-irqf: latch record persistence (shm + mirror fsync): n=5 mean=25.55 ms max=34.98 ms
+devc-irqf: PL011 MIS bits seen (OR) = 0x070
+devc-irqf: transition t=+    2.111 ms -> ARMED       strikes=0
+devc-irqf: transition t=+   44.525 ms -> QUARANTINED strikes=1
+devc-irqf: transition t=+  110.480 ms -> PROBING     strikes=1
+devc-irqf: transition t=+  141.042 ms -> QUARANTINED strikes=2
+devc-irqf: transition t=+  318.476 ms -> PROBING     strikes=2
+devc-irqf: transition t=+  349.107 ms -> QUARANTINED strikes=3
+devc-irqf: transition t=+  726.475 ms -> PROBING     strikes=3
+devc-irqf: transition t=+  757.179 ms -> QUARANTINED strikes=4
+devc-irqf: transition t=+ 1534.457 ms -> PROBING     strikes=4
+devc-irqf: transition t=+ 1563.490 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 3000.455 ms -> STOPPING    strikes=5
+### event timeline lines captured: 70 (first 3 and last 3)
+devc-irqf: evt   0 t=+    2.717 ms I state=ARMED       holds=0 tokens=3 mis_after=0x000
+devc-irqf: evt   1 t=+    2.719 ms S state=ARMED       holds=0 tokens=3 mis_after=0x020
+devc-irqf: evt   2 t=+    2.736 ms I state=ARMED       holds=0 tokens=2 mis_after=0x000
+devc-irqf: evt  67 t=+    9.519 ms I state=ARMED       holds=7 tokens=0 mis_after=0x000
+devc-irqf: evt  68 t=+    9.520 ms S state=ARMED       holds=7 tokens=0 mis_after=0x020
+devc-irqf: evt  69 t=+    9.533 ms I state=QUARANTINED holds=0 tokens=0 mis_after=0x000
+### mirror record (root 0600)
+0000000 49 52 51 46 01 00 01 01 04 00 00 00 05 00 00 00
+0000016 e6 ad ea 31 e4 08 00 00 7a 50 00 00 00 00 00 00
+0000032
+### shm record present
+nrw-------  2 root root  72 2026-12-14 17:04 /dev/shmem/irqf.s1
+nrw-r-----  2 root root 104 2026-12-14 17:04 /dev/shmem/irqf.s1.tele
+### console + vector 153 after exit
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+0x99 owners: 0
+[ssh exit 0]
+
+# NOTE (added after capture; raw output above unchanged): no 'trace:' lines because the containment timestamp keyed on IRQF_A_MASK, which the FSM does not emit on quarantine from ARMED (the kernel masked the line on delivery). Instrumentation fixed for run 11.

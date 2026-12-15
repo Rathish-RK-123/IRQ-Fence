@@ -1,0 +1,174 @@
+﻿# captured 2026-12-15T07:19:58.7434797+05:30
+# RC2 Phase 1 ledger persistence on target, build 26, run 1
+# script:
+#   cd ~/irqf && sh tests/hw/rc2_ledger_persistence.sh
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Tue Dec 15 01:48:58 UTC 2026
+4ca8fa83a3de7e589c8b48f3aab13b8b9be978d19a7fad1c67dca0e2cc41f373  /data/IRQ-Fence/bin/irqf-ledgerd
+other ledgerd running: 0
+dd available
+
+########## L1 clean start: no state -> both slots ABSENT, initial record written
+--- ledgerd start #1 (pid 6262834) 
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A absent seq 0, slot B absent seq 0 -> none valid
+irqf-ledgerd: serving /dev/irqf/ledger ncpu=4 cap_ppm=200000 mode=600 abilities dropped
+irqf-ledgerd: now uid 1000 gid 1000
+total 4
+-rw-------  1 root root 1620 2026-12-15 01:48 ledger.B
+
+########## L2 admit + save (client c1, cpu1 class A, 160000 ppm of 200000)
+client c1 pid 6324276: admit rc=0
+cpu1 util_ppm=160000 cap_ppm=200000
+id=1 cpu=1 class=A cost_ns=40000 tau_ns=250000 tau_min_ns=250000 tau_max_ns=250000 owner=6324276
+total 8
+-rw-------  1 qnxuser qnxuser 1620 2026-12-15 01:48 ledger.A
+-rw-------  1 root    root    1620 2026-12-15 01:48 ledger.B
+
+########## L3 ledgerd restart -> c1 restored as ORPHAN with its pid
+--- ledgerd #1 stopped; alive: no
+--- ledgerd start #2 (pid 6471733) 
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A ok seq 2, slot B ok seq 1 -> using A
+irqf-ledgerd: restored id=1 cpu=1 owner pid 6324276 (orphan until re-claimed or owner exits)
+irqf-ledgerd: restored 1 admission(s), dropped 0 stale
+irqf-ledgerd: serving /dev/irqf/ledger ncpu=4 cap_ppm=200000 mode=600 abilities dropped
+irqf-ledgerd: now uid 1000 gid 1000
+cpu1 util_ppm=160000 cap_ppm=200000
+id=1 cpu=1 class=A cost_ns=40000 tau_ns=250000 tau_min_ns=250000 tau_max_ns=250000 owner=6324276 ORPHAN(restored)
+
+########## L4 no double admission: another process asks for the same load -> refused (cap)
+other process admit rc=1
+last: error 16 refused: no capacity, nothing changed
+
+########## L5 owner re-claims (same pid, new descriptor) -> adopted, not counted twice
+admit rc=0
+re-admit rc=0
+reply: last: ok adopt id=1 util_ppm=160000
+cpu1 util_ppm=160000 cap_ppm=200000
+id=1 cpu=1 class=A cost_ns=40000 tau_ns=250000 tau_min_ns=250000 tau_max_ns=250000 owner=6324276
+
+########## L6 release (owner closes the descriptor) -> released, persisted, NOT restored
+admit rc=0
+re-admit rc=0
+fd4 closed
+cpu1 util_ppm=0 cap_ppm=200000
+--- ledgerd #2 stopped; alive: no
+--- ledgerd start #3 (pid 6774835) 
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A ok seq 4, slot B ok seq 5 -> using B
+irqf-ledgerd: restored 0 admission(s), dropped 0 stale
+irqf-ledgerd: serving /dev/irqf/ledger ncpu=4 cap_ppm=200000 mode=600 abilities dropped
+irqf-ledgerd: now uid 1000 gid 1000
+cpu1 util_ppm=0 cap_ppm=200000
+
+########## L7 stale owner: c2 admitted, ledgerd stopped, c2 exits, ledgerd started -> dropped
+client c2 pid 6885428: admit rc=0
+--- ledgerd #3 stopped; alive: no
+c2 alive: no
+--- ledgerd start #4 (pid 7041074) 
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A ok seq 6, slot B ok seq 7 -> using B
+irqf-ledgerd: restored 0 admission(s), dropped 1 stale
+irqf-ledgerd: serving /dev/irqf/ledger ncpu=4 cap_ppm=200000 mode=600 abilities dropped
+irqf-ledgerd: now uid 1000 gid 1000
+cpu1 util_ppm=0 cap_ppm=200000
+
+########## L7b orphan sweep: c3 restored as orphan, then c3 exits -> released within ~1 s
+client c3 pid 7110708: admit rc=0
+--- ledgerd #4 stopped; alive: no
+--- ledgerd start #5 (pid 7209013) 
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A ok seq 8, slot B ok seq 9 -> using B
+irqf-ledgerd: restored id=3 cpu=1 owner pid 7110708 (orphan until re-claimed or owner exits)
+irqf-ledgerd: restored 1 admission(s), dropped 0 stale
+irqf-ledgerd: serving /dev/irqf/ledger ncpu=4 cap_ppm=200000 mode=600 abilities dropped
+irqf-ledgerd: now uid 1000 gid 1000
+cpu1 util_ppm=100000 cap_ppm=200000
+id=3 cpu=1 class=C cost_ns=10000 tau_ns=100000 tau_min_ns=100000 tau_max_ns=400000 owner=7110708 ORPHAN(restored)
+irqf-ledgerd: released orphan id=3 (owner pid 7110708 no longer exists)
+cpu1 util_ppm=0 cap_ppm=200000
+
+########## L8 repeated restart x5 with a live owner (c4): restored every time, load constant
+client c4 pid 7381043: admit rc=0
+--- ledgerd #5 stopped; alive: no
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A ok seq 12, slot B ok seq 11 -> using A
+irqf-ledgerd: restored id=4 cpu=1 owner pid 7381043 (orphan until re-claimed or owner exits)
+irqf-ledgerd: restored 1 admission(s), dropped 0 stale
+[restart 1] cpu1 util_ppm=80000 cap_ppm=200000
+--- ledgerd #5 stopped; alive: no
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A ok seq 12, slot B ok seq 13 -> using B
+irqf-ledgerd: restored id=4 cpu=1 owner pid 7381043 (orphan until re-claimed or owner exits)
+irqf-ledgerd: restored 1 admission(s), dropped 0 stale
+[restart 2] cpu1 util_ppm=80000 cap_ppm=200000
+--- ledgerd #5 stopped; alive: no
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A ok seq 14, slot B ok seq 13 -> using A
+irqf-ledgerd: restored id=4 cpu=1 owner pid 7381043 (orphan until re-claimed or owner exits)
+irqf-ledgerd: restored 1 admission(s), dropped 0 stale
+[restart 3] cpu1 util_ppm=80000 cap_ppm=200000
+--- ledgerd #5 stopped; alive: no
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A ok seq 14, slot B ok seq 15 -> using B
+irqf-ledgerd: restored id=4 cpu=1 owner pid 7381043 (orphan until re-claimed or owner exits)
+irqf-ledgerd: restored 1 admission(s), dropped 0 stale
+[restart 4] cpu1 util_ppm=80000 cap_ppm=200000
+--- ledgerd #5 stopped; alive: no
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A ok seq 16, slot B ok seq 15 -> using A
+irqf-ledgerd: restored id=4 cpu=1 owner pid 7381043 (orphan until re-claimed or owner exits)
+irqf-ledgerd: restored 1 admission(s), dropped 0 stale
+[restart 5] cpu1 util_ppm=80000 cap_ppm=200000
+total 8
+-rw-------  1 root root 1620 2026-12-15 01:49 ledger.A
+-rw-------  1 root root 1620 2026-12-15 01:49 ledger.B
+
+########## L9 corrupt newest slot (1 byte flipped) -> rejected (CRC), older slot used
+--- ledgerd #5 stopped; alive: no
+newest slot: ledger.B
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A ok seq 16, slot B bad-crc seq 0 -> using A
+irqf-ledgerd: restored id=4 cpu=1 owner pid 7381043 (orphan until re-claimed or owner exits)
+irqf-ledgerd: restored 1 admission(s), dropped 0 stale
+cpu1 util_ppm=80000 cap_ppm=200000
+id=4 cpu=1 class=A cost_ns=20000 tau_ns=250000 tau_min_ns=250000 tau_max_ns=250000 owner=7381043 ORPHAN(restored)
+
+########## L12 sequence recovery: the next save overwrites the corrupt slot with a higher seq
+--- ledgerd #5 stopped; alive: no
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A ok seq 16, slot B ok seq 17 -> using B
+
+########## L10 both slots truncated -> SHORT/SHORT, starts EMPTY (fail-safe), then recovers
+--- ledgerd #5 stopped; alive: no
+total 4
+-rw-------  1 root root 700 2026-12-15 01:49 ledger.A
+-rw-------  1 root root 700 2026-12-15 01:49 ledger.B
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A truncated seq 0, slot B truncated seq 0 -> none valid
+irqf-ledgerd: no valid state record (truncated): starting EMPTY; running drivers keep their own budget until they re-admit
+cpu1 util_ppm=0 cap_ppm=200000
+--- ledgerd #5 stopped; alive: no
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A truncated seq 0, slot B ok seq 1 -> using B
+irqf-ledgerd: restored 0 admission(s), dropped 0 stale
+
+########## L11 different boot identity (-X, reboot simulation only) -> nothing restored
+--- ledgerd #5 stopped; alive: no
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A ok seq 2, slot B ok seq 1 -> using A
+irqf-ledgerd: record is from another boot (1797297275, now 12345): no admission is restored
+cpu1 util_ppm=0 cap_ppm=200000
+
+########## L13 real client: devc-irqf admits through -l, ledgerd restarted under it, driver exits -> swept
+--- ledgerd #5 stopped; alive: no
+--- ledgerd start #6 (pid 9134130) 
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger_rc2test: slot A ok seq 2, slot B ok seq 3 -> using B
+irqf-ledgerd: record is from another boot (12345, now 1797297275): no admission is restored
+irqf-ledgerd: serving /dev/irqf/ledger ncpu=4 cap_ppm=200000 mode=600 abilities dropped
+irqf-ledgerd: now uid 1000 gid 1000
+driver pid 9187380
+cpu1 util_ppm=160000 cap_ppm=200000
+id=1 cpu=1 class=A cost_ns=40000 tau_ns=250000 tau_min_ns=250000 tau_max_ns=250000 owner=9187380
+--- ledgerd #6 stopped; alive: no
+irqf-ledgerd: restored id=1 cpu=1 owner pid 9187380 (orphan until re-claimed or owner exits)
+irqf-ledgerd: restored 1 admission(s), dropped 0 stale
+cpu1 util_ppm=160000 cap_ppm=200000
+id=1 cpu=1 class=A cost_ns=40000 tau_ns=250000 tau_min_ns=250000 tau_max_ns=250000 owner=9187380 ORPHAN(restored)
+driver rc=0
+devc-irqf: ledger: last: ok admit id=1 util_ppm=160000 (cpu 1, 40000 ns per 250000 ns)
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=120 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=120 u1_viol=0 rx_bytes=0 tx_bytes=32
+cpu1 util_ppm=0 cap_ppm=200000
+
+########## END
+--- ledgerd #6 stopped; alive: no
+stray: 0
+0x99 owners: 0
+[stderr] sh: line 1: echo: write error: Resource busy
+[ssh exit 0]

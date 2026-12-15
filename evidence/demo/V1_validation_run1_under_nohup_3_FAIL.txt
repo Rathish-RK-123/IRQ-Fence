@@ -1,0 +1,2216 @@
+﻿# captured 2026-12-15T09:58:33.2903714+05:30
+# Validation run 1 (started with nohup, SIGHUP ignored): 22 PASS, 3 FAIL (O6/6a, O9/S2, O8 which includes option 6). Root cause in T07; fix = irqf-sigdfl launcher (B2). Kept unchanged as evidence.
+# script:
+#   cat /data/IRQ-Fence/demo/validation_full.txt
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7447MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+# build-29 binaries before:
+81a5faa72a133d89b7fdce2650844c1ae745caafd46eef2c1fe356652ae3571b  /data/IRQ-Fence/bin/devc-irqf
+894379911c9d7c8e56950a70754e63400760240c3d3222e35c2e2a4a95a9b93b  /data/IRQ-Fence/bin/devc-irqf-test
+e401d925d79d4c1c228f7d3c128a0da3697a242635bd36f914ab05c3941b5f6d  /data/IRQ-Fence/bin/irqf-guard
+4ca8fa83a3de7e589c8b48f3aab13b8b9be978d19a7fad1c67dca0e2cc41f373  /data/IRQ-Fence/bin/irqf-ledgerd
+fc5738be0babb6562514c4b5d725143d0c9188e3907a1bb7c6abb9d2b2024fab  /data/IRQ-Fence/bin/irqf-supervisor
+05202a3989b5eea0b8b5d727e73f8aa663d1b5595fb474b5ffee07802a4c85de  /data/IRQ-Fence/bin/irqf-test-core
+79bab55ff2e67c5c6c7907766f3b8c811e5ee8c6aa82c0eed4f51f7573269ba3  /data/IRQ-Fence/bin/irqf-timing
+1326139ae4eca7460348ec101424008336f908cb0c62be90c627226c35b8afe6  /data/IRQ-Fence/bin/pl011-clkprobe
+e319434f6c6de8cb2a329f24cb30336744ca715194b1a4ad3a9f815242741210  /data/IRQ-Fence/bin/pl011-peek
+# demo script: bc477dd773476d1346a40a003cf8e38927197a3e6523a3021e98a9901d3d169a  tools/irqf-demo.sh
+# viewer:      35fa3638af33559112722fa537d2d3c1557c3516c16b3668137cf39d58e89333  /data/IRQ-Fence/demo/bin/irqf-tele
+0x99 owners at start: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+
+####################################################################
+## OPTION 1
+####################################################################
+IRQ-Fence terminal demo, session 13
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7444MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 0
+
+----------------------------------------------------------------------
+== 1. Start IRQ-Fence service and guard (supervisor -> guard -> devc-irqf, UART2 internal loopback)
+----------------------------------------------------------------------
+   legitimate traffic: the driver's generator injects 8 bytes every 50 ms into the loopback (real RX interrupts)
+$ sudo /data/IRQ-Fence/bin/irqf-supervisor -n /irqf.demo_sup -w 1000 -- /data/IRQ-Fence/bin/irqf-guard -w 1000 -r 5 -n /irqf.demo -m /data/IRQ-Fence/var/demo/service.rec -- /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -g 8 -d 3600 -n /irqf.demo -m /data/IRQ-Fence/var/demo/service.rec
+   startup output so far:
+   | irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+   | irqf-supervisor: [RUNNING] guard started, pid 9523249 (start #1)
+   | irqf-guard: spawned pid 9523250
+   | devc-irqf: SCHED_FIFO prio 20
+   | devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+   | devc-irqf: PL011 loopback self-test ok: 1 byte in 84.6 us
+   | devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+   supervisor status region:
+state=RUNNING guard_pid=9523249 driver_pid=9523250 guard_hb=140 guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 last_end=normal stop (exit 0)
+   interrupt ownership:
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+
+>> option 1 result: PASS (rc 0) service RUNNING (supervisor pid 9515056); stays up until option 0, a line-using option, or 3600 s
+>>> O1: PASS (expected rc 0, got 0)
+
+####################################################################
+## OPTION 1 again (already running)
+####################################################################
+IRQ-Fence terminal demo, session 14
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7443MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 1  (the demo service)
+
+----------------------------------------------------------------------
+== 1. Start IRQ-Fence service and guard (supervisor -> guard -> devc-irqf, UART2 internal loopback)
+----------------------------------------------------------------------
+   already running (supervisor pid 9515056):
+state=RUNNING guard_pid=9523249 driver_pid=9523250 guard_hb=173 guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 last_end=normal stop (exit 0)
+
+>> option 1 result: PASS (rc 0) service already running; nothing started
+>>> N1(already running): PASS (expected rc 0, got 0)
+
+####################################################################
+## OPTION 4
+####################################################################
+IRQ-Fence terminal demo, session 15
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7442MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 1  (the demo service)
+
+----------------------------------------------------------------------
+== 4. Live telemetry and token-bucket status
+----------------------------------------------------------------------
+   source: the driver's seqlock telemetry block /irqf.demo*.tele in shared memory, read with irqf_tele_read();
+   rates are computed from consecutive real snapshots. Bucket parameters: driver defaults tau=250 us, burst=4.
+   build 29 publishes passes and holds (a hold = an interrupt arrived with NO token and was deferred);
+   the instantaneous token count is printed by the driver itself in its event timeline (tokens=N, below).
+-- the demo service is running: sampling it 5 x 1 s (legitimate traffic: holds should stay 0)
+[1323.446 s] state=ARMED strikes=0 reason=none irqs=83 passes=166 holds=0 quarantines=0 probes=0 sentinel=83 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=166
+[1324.446 s] state=ARMED strikes=0 reason=none irqs=103 passes=206 holds=0 quarantines=0 probes=0 sentinel=103 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=206
+          rates over 1.000 s: irqs/s=20.0 passes/s=40.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4004 passes in this interval (tau=250 us, B=4); observed 40
+[1325.446 s] state=ARMED strikes=0 reason=none irqs=123 passes=246 holds=0 quarantines=0 probes=0 sentinel=123 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=246
+          rates over 1.000 s: irqs/s=20.0 passes/s=40.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4004 passes in this interval (tau=250 us, B=4); observed 40
+[1326.446 s] state=ARMED strikes=0 reason=none irqs=143 passes=286 holds=0 quarantines=0 probes=0 sentinel=143 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=286
+          rates over 1.000 s: irqs/s=20.0 passes/s=40.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4004 passes in this interval (tau=250 us, B=4); observed 40
+[1327.446 s] state=ARMED strikes=0 reason=none irqs=163 passes=326 holds=0 quarantines=0 probes=0 sentinel=163 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=326
+          rates over 1.000 s: irqs/s=20.0 passes/s=40.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4004 passes in this interval (tau=250 us, B=4); observed 40
+shm latch record: none written yet
+
+>> option 4 result: PASS (rc 0) 5 consistent live snapshots of the running service
+>>> O4a(service): PASS (expected rc 0, got 0)
+
+####################################################################
+## OPTION 5
+####################################################################
+IRQ-Fence terminal demo, session 16
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7443MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 1  (the demo service)
+
+----------------------------------------------------------------------
+== 5. Fault detection and quarantine status (read-only)
+----------------------------------------------------------------------
+-- running service: live governor state, strikes, quarantines, reason
+[1327.746 s] state=ARMED strikes=0 reason=none irqs=169 passes=338 holds=0 quarantines=0 probes=0 sentinel=169 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=338
+shm latch record: none written yet
+-- supervisor status
+state=RUNNING guard_pid=9523249 driver_pid=9523250 guard_hb=406 guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 last_end=normal stop (exit 0)
+-- PL011 UART2 registers, read-only (CR, IMSC = enabled sources, RIS = raw causes, MIS = masked causes, FR)
+0xfe201400+0x030 = 0x00000381
+0xfe201400+0x038 = 0x00000450
+0xfe201400+0x03c = 0x00000002
+0xfe201400+0x040 = 0x00000000
+0xfe201400+0x018 = 0x00000090
+-- interrupt ownership
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+-- most recent fault-injection runs of this demo (complete trace lines from their logs)
+   [storm] /data/IRQ-Fence/demo/run/storm.log
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 7.089 ms after first IRQ; persisted 48.289 ms after first IRQ (irqs=33 passes=32 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.360 ms after first IRQ; persisted 33.397 ms after first IRQ (irqs=63 passes=61 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.345 ms after first IRQ; persisted 33.138 ms after first IRQ (irqs=93 passes=90 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.353 ms after first IRQ; persisted 33.152 ms after first IRQ (irqs=123 passes=119 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.351 ms after first IRQ; persisted 33.261 ms after first IRQ (irqs=153 passes=148 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=153 passes=148 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   | devc-irqf: last_reason=1 crashes=0 precise_timer=1
+   [live] /data/IRQ-Fence/demo/run/live.log
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.591 ms after first IRQ; persisted 50.377 ms after first IRQ (irqs=31 passes=30 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.338 ms after first IRQ; persisted 33.062 ms after first IRQ (irqs=61 passes=59 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.353 ms after first IRQ; persisted 32.967 ms after first IRQ (irqs=91 passes=88 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.355 ms after first IRQ; persisted 33.108 ms after first IRQ (irqs=121 passes=117 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.348 ms after first IRQ; persisted 33.146 ms after first IRQ (irqs=151 passes=146 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=151 passes=146 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   | devc-irqf: last_reason=1 crashes=0 precise_timer=1
+   [recovery_a] /data/IRQ-Fence/demo/run/recovery_a.log
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.796 ms after first IRQ; persisted 48.961 ms after first IRQ (irqs=32 passes=31 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.356 ms after first IRQ; persisted 33.359 ms after first IRQ (irqs=62 passes=60 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.356 ms after first IRQ; persisted 33.253 ms after first IRQ (irqs=92 passes=89 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.361 ms after first IRQ; persisted 33.405 ms after first IRQ (irqs=122 passes=118 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.324 ms after first IRQ; persisted 31.600 ms after first IRQ (irqs=152 passes=147 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=152 passes=147 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   | devc-irqf: last_reason=1 crashes=0 precise_timer=1
+-- persisted fault records of this demo (on disk; a LATCHED record keeps the line latched across restarts)
+mirror /data/IRQ-Fence/var/demo/crash.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1215.401 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/live.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1250.166 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/recovery.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=1211.281 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/storm.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1171.413 s (boot-relative)
+
+>> option 5 result: PASS (rc 0) status read
+>>> O5a(service): PASS (expected rc 0, got 0)
+
+####################################################################
+## OPTION 2
+####################################################################
+IRQ-Fence terminal demo, session 17
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7443MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 1  (the demo service)
+
+----------------------------------------------------------------------
+== 2. Normal UART internal-loopback test (no fault; real PL011 RX/TX interrupts)
+----------------------------------------------------------------------
+   the demo service holds vector 153 (attached EXCLUSIVE); stopping it first
+   stopping irqf-supervisor pid 9515056 (SIGTERM; started by this demo)
+   service log (complete):
+   | irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+   | irqf-supervisor: [RUNNING] guard started, pid 9523249 (start #1)
+   | irqf-guard: spawned pid 9523250
+   | devc-irqf: SCHED_FIFO prio 20
+   | devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+   | devc-irqf: PL011 loopback self-test ok: 1 byte in 84.6 us
+   | devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+   | irqf-supervisor: [RUNNING] SIGTERM: stopping the guard (it stops the driver)
+   | devc-irqf: final state=STOPPING strikes=0 irqs=181 passes=362 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=181 u1_viol=0 rx_bytes=1448 tx_bytes=1448
+   | devc-irqf: last_reason=0 crashes=0 precise_timer=1
+   | devc-irqf: service pass cost (E3, measured): n=362 mean=1.81 us max=18.20 us
+   | devc-irqf: unmask->IRQ re-delivery: n=181 mean=975.4 us min=963.3 us max=990.6 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,181,0,0
+   | devc-irqf: stat service pass (registers + FSM work)            n=362 min=0.2 mean=1.8 p50=1.6 p95=3.6 p99=7.4 max=18.2 us
+   | devc-irqf: stat pulse receipt -> service start                 n=181 min=0.2 mean=1.8 p50=1.4 p95=5.2 p99=6.9 max=15.2 us
+   | devc-irqf: stat pulse receipt -> InterruptUnmask done          n=181 min=2.8 mean=7.4 p50=7.5 p95=13.9 p99=22.4 max=23.6 us
+   | devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=181 min=963.3 mean=975.4 p50=972.4 p95=988.0 p99=989.6 max=990.6 us
+   | devc-irqf: PL011 MIS bits seen (OR) = 0x040
+   | devc-irqf: transition t=+    1.956 ms -> ARMED       strikes=0
+   | devc-irqf: transition t=+ 9070.108 ms -> STOPPING    strikes=0
+   | irqf-guard: driver exited (status 0), not restarting
+   | irqf-supervisor: [STOPPED] stopped by operator
+   | irqf-supervisor: final state=STOPPED guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 rc=0
+-- 2a: driver traffic generator, 32 bytes every 50 ms for 5 s
+$ sudo /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -g 32 -d 5 -n /irqf.demo_loop -m /data/IRQ-Fence/var/demo/loop.rec
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.5 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: final state=STOPPING strikes=0 irqs=200 passes=301 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=101 u1_viol=0 rx_bytes=3200 tx_bytes=3232
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=301 mean=1.98 us max=3.00 us
+devc-irqf: unmask->IRQ re-delivery: n=200 mean=1384.1 us min=1377.5 us max=1385.6 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,0,200,0
+devc-irqf: stat service pass (registers + FSM work)            n=301 min=0.2 mean=2.0 p50=2.7 p95=2.9 p99=3.0 max=3.0 us
+devc-irqf: stat pulse receipt -> service start                 n=200 min=0.2 mean=0.4 p50=0.3 p95=0.9 p99=1.8 max=2.6 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=200 min=3.9 mean=4.4 p50=4.3 p95=5.1 p99=6.2 max=7.7 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=200 min=1377.5 mean=1384.1 p50=1384.3 p95=1385.3 p99=1385.5 max=1385.6 us
+devc-irqf: PL011 MIS bits seen (OR) = 0x010
+devc-irqf: transition t=+    0.792 ms -> ARMED       strikes=0
+devc-irqf: transition t=+ 5049.453 ms -> STOPPING    strikes=0
+[exit 0]  (complete output kept in /data/IRQ-Fence/demo/run/loop_gen.log)
+   check: exit 0, quarantines=0, u1_viol=0, rx_bytes>0 -> rc=0 quarantines=0 u1_viol=0 rx_bytes=3200
+   (tx_bytes can exceed rx_bytes by the last 32-byte burst still in flight when the run stops)
+
+-- 2b: 4096-byte round trip through the tty (/dev/ttypN of devc-pty) -> UART2 loopback -> back, compared with cmp
+$ sudo /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -d 30 -P /data/IRQ-Fence/demo/run/pty.name -n /irqf.demo_pty -m /data/IRQ-Fence/var/demo/pty.rec
+   tty: /dev/ttyp0
+   4096 bytes IDENTICAL after the round trip
+   stopping devc-irqf pid 11583536 (SIGTERM; started by this demo)
+   driver output (complete):
+   | devc-irqf: SCHED_FIFO prio 20
+   | devc-irqf: pty bridge: /dev/ttyp0 (io-char tty of devc-pty; termios -> PL011)
+   | devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+   | devc-irqf: PL011 loopback self-test ok: 1 byte in 84.7 us
+   | devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+   | devc-irqf: termios -> PL011 (request 1): IBRD=26 FBRD=3 LCRH=0x70 CR flow=0x0000 readback IBRD=26 FBRD=3 LCRH=0x70 CR=0x0381 APPLIED
+   | devc-irqf: final state=STOPPING strikes=0 irqs=256 passes=318 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=62 u1_viol=0 rx_bytes=4096 tx_bytes=4096
+   | devc-irqf: last_reason=0 crashes=0 precise_timer=1
+   | devc-irqf: data path: rx_drops=0 rx_errors=0 reads=0 writes=0 wakeups=0 unblocks=0 tx_pending=0 rx_pending=0
+   | devc-irqf: pty bridge: in=4096 out=4096 held=0 dropped_latched=0 cfg_requests=1 cfg_rejected=0 cfg_applied=1 cfg_failed=0
+   | devc-irqf: service pass cost (E3, measured): n=318 mean=14.68 us max=30.55 us
+   | devc-irqf: unmask->IRQ re-delivery: n=256 mean=1487.6 us min=1228.9 us max=33159.0 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,0,255,1
+   | devc-irqf: stat service pass (registers + FSM work)            n=318 min=0.8 mean=14.7 p50=17.6 p95=18.8 p99=25.5 max=30.6 us
+   | devc-irqf: stat pulse receipt -> service start                 n=256 min=1.0 mean=1.5 p50=1.4 p95=2.0 p99=4.4 max=15.6 us
+   | devc-irqf: stat pulse receipt -> InterruptUnmask done          n=256 min=16.0 mean=22.6 p50=22.0 p95=26.7 p99=36.6 max=48.8 us
+   | devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=256 min=1228.9 mean=1487.6 p50=1367.0 p95=1369.1 p99=1375.6 max=33159.0 us
+   | devc-irqf: PL011 MIS bits seen (OR) = 0x030
+   | devc-irqf: transition t=+    1.986 ms -> ARMED       strikes=0
+   | devc-irqf: transition t=+ 3120.919 ms -> STOPPING    strikes=0
+   [driver exit 0]
+
+>> option 2 result: PASS (rc 0) generator traffic clean and 4096-byte tty round trip identical
+>>> O2: PASS (expected rc 0, got 0)
+
+####################################################################
+## OPTION 3
+####################################################################
+IRQ-Fence terminal demo, session 18
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7446MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 0
+
+----------------------------------------------------------------------
+== 3. Controlled SYNTHETIC event storm
+----------------------------------------------------------------------
+   WHAT THIS IS: the IRQF_TEST build (devc-irqf-test -x) enables the PL011 TX interrupt and never clears
+   the interrupt causes. The PL011 then really asserts its level interrupt on vector 153 again and again,
+   so the kernel delivers REAL interrupts, but the fault itself is INJECTED in software.
+   It is NOT a physical/external interrupt storm (no wiring, no electrical fault, internal loopback only).
+   previous record kept as /data/IRQ-Fence/var/demo/history/storm.2.rec
+$ sudo /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 3 -n /irqf.demo_storm -m /data/IRQ-Fence/var/demo/storm.rec
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.9 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED [SYNTHETIC STUCK SOURCE]
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 7.056 ms after first IRQ; persisted 56.314 ms after first IRQ (irqs=33 passes=32 holds=8)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.341 ms after first IRQ; persisted 36.050 ms after first IRQ (irqs=63 passes=61 holds=16)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.351 ms after first IRQ; persisted 36.203 ms after first IRQ (irqs=93 passes=90 holds=24)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.354 ms after first IRQ; persisted 36.253 ms after first IRQ (irqs=123 passes=119 holds=32)
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.343 ms after first IRQ; persisted 36.522 ms after first IRQ (irqs=153 passes=148 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=153 passes=148 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=148 mean=0.88 us max=7.00 us
+devc-irqf: unmask->IRQ re-delivery: n=153 mean=25.6 us min=2.7 us max=615.5 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=128,20,5,0,0
+devc-irqf: timer lateness: n=39 mean=700.1 us max=949.9 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+devc-irqf: latch record persistence (shm + mirror fsync): n=5 mean=33.77 ms max=49.25 ms
+devc-irqf: stat service pass (registers + FSM work)            n=148 min=0.5 mean=0.9 p50=0.6 p95=1.4 p99=6.8 max=7.0 us
+devc-irqf: stat pulse receipt -> service start                 n=148 min=0.4 mean=0.9 p50=0.7 p95=1.9 p99=3.1 max=4.1 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=152 min=3.8 mean=11.5 p50=10.6 p95=15.3 p99=101.2 max=102.0 us
+devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=36.2 mean=700.1 p50=747.8 p95=949.1 p99=949.9 max=949.9 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=153 min=2.7 mean=25.6 p50=3.9 p95=11.3 p99=604.2 max=615.5 us
+devc-irqf: stat pulse receipt -> source off (containment pass) n=5 min=1.1 mean=1.1 p50=1.1 p95=1.4 p99=1.4 max=1.4 us
+devc-irqf: stat latch record persistence (shm + mirror fsync)  n=5 min=29701.0 mean=33771.6 p50=29890.4 p95=49251.1 p99=49251.1 max=49251.1 us
+devc-irqf: stat episode: first IRQ -> mask+source off          n=5 min=6340.7 mean=6488.8 p50=6350.6 p95=7055.5 p99=7055.5 max=7055.5 us
+devc-irqf: stat episode: first IRQ -> record persisted         n=5 min=36050.0 mean=40267.9 p50=36252.4 p95=56313.2 p99=56313.2 max=56313.2 us
+devc-irqf: PL011 MIS bits seen (OR) = 0x070
+devc-irqf: evt   0 t=+    2.633 ms I state=ARMED       holds=0 tokens=3 mis_after=0x000
+devc-irqf: evt   1 t=+    2.635 ms S state=ARMED       holds=0 tokens=3 mis_after=0x020
+devc-irqf: evt   2 t=+    2.657 ms I state=ARMED       holds=0 tokens=2 mis_after=0x000
+devc-irqf: evt   3 t=+    2.658 ms S state=ARMED       holds=0 tokens=2 mis_after=0x020
+devc-irqf: evt   4 t=+    2.673 ms I state=ARMED       holds=0 tokens=1 mis_after=0x000
+devc-irqf: evt   5 t=+    2.673 ms S state=ARMED       holds=0 tokens=1 mis_after=0x020
+devc-irqf: evt   6 t=+    2.689 ms I state=ARMED       holds=0 tokens=0 mis_after=0x000
+devc-irqf: evt   7 t=+    2.690 ms S state=ARMED       holds=0 tokens=0 mis_after=0x020
+devc-irqf: evt   8 t=+    2.705 ms I state=DEFERRED    holds=1 tokens=0 mis_after=0x000
+devc-irqf: evt   9 t=+    3.635 ms T state=ARMED       holds=1 tokens=3 mis_after=0x000
+devc-irqf: evt  10 t=+    3.641 ms S state=ARMED       holds=1 tokens=3 mis_after=0x020
+devc-irqf: evt  11 t=+    3.658 ms I state=ARMED       holds=1 tokens=2 mis_after=0x000
+devc-irqf: evt  12 t=+    3.659 ms S state=ARMED       holds=1 tokens=2 mis_after=0x020
+devc-irqf: evt  13 t=+    3.674 ms I state=ARMED       holds=1 tokens=1 mis_after=0x000
+devc-irqf: evt  14 t=+    3.675 ms S state=ARMED       holds=1 tokens=1 mis_after=0x020
+devc-irqf: evt  15 t=+    3.689 ms I state=ARMED       holds=1 tokens=0 mis_after=0x000
+devc-irqf: evt  16 t=+    3.690 ms S state=ARMED       holds=1 tokens=0 mis_after=0x020
+devc-irqf: evt  17 t=+    3.703 ms I state=DEFERRED    holds=2 tokens=0 mis_after=0x000
+devc-irqf: evt  18 t=+    4.623 ms T state=ARMED       holds=2 tokens=2 mis_after=0x000
+devc-irqf: evt  19 t=+    4.626 ms S state=ARMED       holds=2 tokens=2 mis_after=0x020
+devc-irqf: evt  20 t=+    4.650 ms I state=ARMED       holds=2 tokens=2 mis_after=0x000
+devc-irqf: evt  21 t=+    4.651 ms S state=ARMED       holds=2 tokens=2 mis_after=0x020
+devc-irqf: evt  22 t=+    4.666 ms I state=ARMED       holds=2 tokens=1 mis_after=0x000
+devc-irqf: evt  23 t=+    4.667 ms S state=ARMED       holds=2 tokens=1 mis_after=0x020
+devc-irqf: evt  24 t=+    4.681 ms I state=ARMED       holds=2 tokens=0 mis_after=0x000
+devc-irqf: evt  25 t=+    4.682 ms S state=ARMED       holds=2 tokens=0 mis_after=0x020
+devc-irqf: evt  26 t=+    4.695 ms I state=DEFERRED    holds=3 tokens=0 mis_after=0x000
+devc-irqf: evt  27 t=+    5.622 ms T state=ARMED       holds=3 tokens=2 mis_after=0x000
+devc-irqf: evt  28 t=+    5.623 ms S state=ARMED       holds=3 tokens=2 mis_after=0x020
+devc-irqf: evt  29 t=+    5.640 ms I state=ARMED       holds=3 tokens=2 mis_after=0x000
+devc-irqf: evt  30 t=+    5.642 ms S state=ARMED       holds=3 tokens=2 mis_after=0x020
+devc-irqf: evt  31 t=+    5.656 ms I state=ARMED       holds=3 tokens=1 mis_after=0x000
+devc-irqf: evt  32 t=+    5.657 ms S state=ARMED       holds=3 tokens=1 mis_after=0x020
+devc-irqf: evt  33 t=+    5.671 ms I state=ARMED       holds=3 tokens=0 mis_after=0x000
+devc-irqf: evt  34 t=+    5.672 ms S state=ARMED       holds=3 tokens=0 mis_after=0x020
+devc-irqf: evt  35 t=+    5.685 ms I state=DEFERRED    holds=4 tokens=0 mis_after=0x000
+devc-irqf: evt  36 t=+    6.618 ms T state=ARMED       holds=4 tokens=2 mis_after=0x000
+devc-irqf: evt  37 t=+    6.619 ms S state=ARMED       holds=4 tokens=2 mis_after=0x020
+devc-irqf: evt  38 t=+    6.633 ms I state=ARMED       holds=4 tokens=1 mis_after=0x000
+devc-irqf: evt  39 t=+    6.634 ms S state=ARMED       holds=4 tokens=1 mis_after=0x020
+devc-irqf: evt  40 t=+    6.648 ms I state=ARMED       holds=4 tokens=1 mis_after=0x000
+devc-irqf: evt  41 t=+    6.648 ms S state=ARMED       holds=4 tokens=1 mis_after=0x020
+devc-irqf: evt  42 t=+    6.661 ms I state=ARMED       holds=4 tokens=0 mis_after=0x000
+devc-irqf: evt  43 t=+    6.662 ms S state=ARMED       holds=4 tokens=0 mis_after=0x020
+devc-irqf: evt  44 t=+    6.675 ms I state=DEFERRED    holds=5 tokens=0 mis_after=0x000
+devc-irqf: evt  45 t=+    7.626 ms T state=ARMED       holds=5 tokens=2 mis_after=0x000
+devc-irqf: evt  46 t=+    7.627 ms S state=ARMED       holds=5 tokens=2 mis_after=0x020
+devc-irqf: evt  47 t=+    7.641 ms I state=ARMED       holds=5 tokens=2 mis_after=0x000
+devc-irqf: evt  48 t=+    7.642 ms S state=ARMED       holds=5 tokens=2 mis_after=0x020
+devc-irqf: evt  49 t=+    7.656 ms I state=ARMED       holds=5 tokens=1 mis_after=0x000
+devc-irqf: evt  50 t=+    7.657 ms S state=ARMED       holds=5 tokens=1 mis_after=0x020
+devc-irqf: evt  51 t=+    7.670 ms I state=ARMED       holds=5 tokens=0 mis_after=0x000
+devc-irqf: evt  52 t=+    7.671 ms S state=ARMED       holds=5 tokens=0 mis_after=0x020
+devc-irqf: evt  53 t=+    7.684 ms I state=DEFERRED    holds=6 tokens=0 mis_after=0x000
+devc-irqf: evt  54 t=+    8.629 ms T state=ARMED       holds=6 tokens=2 mis_after=0x000
+devc-irqf: evt  55 t=+    8.629 ms S state=ARMED       holds=6 tokens=2 mis_after=0x020
+devc-irqf: evt  56 t=+    8.643 ms I state=ARMED       holds=6 tokens=2 mis_after=0x000
+devc-irqf: evt  57 t=+    8.644 ms S state=ARMED       holds=6 tokens=2 mis_after=0x020
+devc-irqf: evt  58 t=+    8.657 ms I state=ARMED       holds=6 tokens=1 mis_after=0x000
+devc-irqf: evt  59 t=+    8.658 ms S state=ARMED       holds=6 tokens=1 mis_after=0x020
+devc-irqf: evt  60 t=+    8.671 ms I state=ARMED       holds=6 tokens=0 mis_after=0x000
+devc-irqf: evt  61 t=+    8.672 ms S state=ARMED       holds=6 tokens=0 mis_after=0x020
+devc-irqf: evt  62 t=+    8.685 ms I state=DEFERRED    holds=7 tokens=0 mis_after=0x000
+devc-irqf: evt  63 t=+    9.623 ms T state=ARMED       holds=7 tokens=2 mis_after=0x000
+devc-irqf: evt  64 t=+    9.624 ms S state=ARMED       holds=7 tokens=2 mis_after=0x020
+devc-irqf: evt  65 t=+    9.638 ms I state=ARMED       holds=7 tokens=2 mis_after=0x000
+devc-irqf: evt  66 t=+    9.639 ms S state=ARMED       holds=7 tokens=2 mis_after=0x020
+devc-irqf: evt  67 t=+    9.654 ms I state=ARMED       holds=7 tokens=1 mis_after=0x000
+devc-irqf: evt  68 t=+    9.655 ms S state=ARMED       holds=7 tokens=1 mis_after=0x020
+devc-irqf: evt  69 t=+    9.670 ms I state=ARMED       holds=7 tokens=0 mis_after=0x000
+devc-irqf: evt  70 t=+    9.670 ms S state=ARMED       holds=7 tokens=0 mis_after=0x020
+devc-irqf: evt  71 t=+    9.685 ms I state=QUARANTINED holds=0 tokens=0 mis_after=0x000
+devc-irqf: transition t=+    2.017 ms -> ARMED       strikes=0
+devc-irqf: transition t=+   58.943 ms -> QUARANTINED strikes=1
+devc-irqf: transition t=+  110.738 ms -> PROBING     strikes=1
+devc-irqf: transition t=+  147.385 ms -> QUARANTINED strikes=2
+devc-irqf: transition t=+  318.732 ms -> PROBING     strikes=2
+devc-irqf: transition t=+  355.529 ms -> QUARANTINED strikes=3
+devc-irqf: transition t=+  726.729 ms -> PROBING     strikes=3
+devc-irqf: transition t=+  763.574 ms -> QUARANTINED strikes=4
+devc-irqf: transition t=+ 1534.733 ms -> PROBING     strikes=4
+devc-irqf: transition t=+ 1571.849 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 3047.627 ms -> STOPPING    strikes=5
+[exit 0]  (complete output kept in /data/IRQ-Fence/demo/run/storm.log)
+   persisted fault record:
+mirror /data/IRQ-Fence/var/demo/storm.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1341.242 s (boot-relative)
+   UART2 interrupt mask after the run: 0xfe201400+0x038 = 0x00000000
+   vector 153 owners after the run: 0
+
+>> option 3 result: PASS (rc 0) storm contained and LATCHED (see 'trace: LATCHED' line), u1_viol=0
+>>> O3: PASS (expected rc 0, got 0)
+
+####################################################################
+## OPTION 4
+####################################################################
+IRQ-Fence terminal demo, session 19
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7446MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 0
+
+----------------------------------------------------------------------
+== 4. Live telemetry and token-bucket status
+----------------------------------------------------------------------
+   source: the driver's seqlock telemetry block /irqf.demo*.tele in shared memory, read with irqf_tele_read();
+   rates are computed from consecutive real snapshots. Bucket parameters: driver defaults tau=250 us, burst=4.
+   build 29 publishes passes and holds (a hold = an interrupt arrived with NO token and was deferred);
+   the instantaneous token count is printed by the driver itself in its event timeline (tokens=N, below).
+-- the service is not running: starting a temporary SYNTHETIC storm run (see option 3 for what that is)
+   and sampling its telemetry live every 0.2 s while the token bucket and quarantine act
+   previous record kept as /data/IRQ-Fence/var/demo/history/live.3.rec
+$ sudo /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 4 -n /irqf.demo_live -m /data/IRQ-Fence/var/demo/live.rec
+[1344.270 s] state=QUARANTINED strikes=1 reason=defer-limit irqs=30 passes=29 holds=8 quarantines=1 probes=0 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=38
+[1344.454 s] state=QUARANTINED strikes=2 reason=defer-limit irqs=60 passes=58 holds=16 quarantines=2 probes=1 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=80
+          rates over 0.184 s: irqs/s=162.9 passes/s=157.5 holds/s=43.4  | bucket bound: <= 4 + dt/tau = 741 passes in this interval (tau=250 us, B=4); observed 29
+[1344.654 s] state=QUARANTINED strikes=3 reason=defer-limit irqs=90 passes=87 holds=24 quarantines=3 probes=2 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=122
+          rates over 0.200 s: irqs/s=150.0 passes/s=145.0 holds/s=40.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 29
+[1344.854 s] state=QUARANTINED strikes=3 reason=defer-limit irqs=90 passes=87 holds=24 quarantines=3 probes=2 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=126
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1345.054 s] state=QUARANTINED strikes=4 reason=defer-limit irqs=120 passes=116 holds=32 quarantines=4 probes=3 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=168
+          rates over 0.200 s: irqs/s=150.0 passes/s=145.0 holds/s=40.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 29
+[1345.254 s] state=QUARANTINED strikes=4 reason=defer-limit irqs=120 passes=116 holds=32 quarantines=4 probes=3 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=172
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1345.454 s] state=QUARANTINED strikes=4 reason=defer-limit irqs=120 passes=116 holds=32 quarantines=4 probes=3 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=176
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1345.654 s] state=QUARANTINED strikes=4 reason=defer-limit irqs=120 passes=116 holds=32 quarantines=4 probes=3 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=180
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1345.854 s] state=LATCHED strikes=5 reason=defer-limit irqs=150 passes=145 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=222
+          rates over 0.200 s: irqs/s=150.0 passes/s=145.0 holds/s=40.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 29
+[1346.054 s] state=LATCHED strikes=5 reason=defer-limit irqs=150 passes=145 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=226
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1346.254 s] state=LATCHED strikes=5 reason=defer-limit irqs=150 passes=145 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=230
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1346.454 s] state=LATCHED strikes=5 reason=defer-limit irqs=150 passes=145 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=234
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1346.654 s] state=LATCHED strikes=5 reason=defer-limit irqs=150 passes=145 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=238
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1346.854 s] state=LATCHED strikes=5 reason=defer-limit irqs=150 passes=145 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=242
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+shm latch record: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1345.744 s (boot-relative)
+-- token bucket as recorded by the driver in its first-episode event timeline
+   (I = interrupt pulse, S = service pass, T = token timer; DEFERRED = no token, interrupt held):
+   | devc-irqf: evt   0 t=+    1.400 ms I state=ARMED       holds=0 tokens=3 mis_after=0x000
+   | devc-irqf: evt   1 t=+    1.401 ms S state=ARMED       holds=0 tokens=3 mis_after=0x020
+   | devc-irqf: evt   2 t=+    1.411 ms I state=ARMED       holds=0 tokens=2 mis_after=0x000
+   | devc-irqf: evt   3 t=+    1.411 ms S state=ARMED       holds=0 tokens=2 mis_after=0x020
+   | devc-irqf: evt   4 t=+    1.417 ms I state=ARMED       holds=0 tokens=1 mis_after=0x000
+   | devc-irqf: evt   5 t=+    1.418 ms S state=ARMED       holds=0 tokens=1 mis_after=0x020
+   | devc-irqf: evt   6 t=+    1.424 ms I state=ARMED       holds=0 tokens=0 mis_after=0x000
+   | devc-irqf: evt   7 t=+    1.424 ms S state=ARMED       holds=0 tokens=0 mis_after=0x020
+   | devc-irqf: evt   8 t=+    1.430 ms I state=DEFERRED    holds=1 tokens=0 mis_after=0x000
+   | devc-irqf: evt   9 t=+    1.756 ms T state=ARMED       holds=1 tokens=0 mis_after=0x000
+   | devc-irqf: evt  10 t=+    1.756 ms S state=ARMED       holds=1 tokens=0 mis_after=0x020
+   | devc-irqf: evt  11 t=+    1.762 ms I state=DEFERRED    holds=2 tokens=0 mis_after=0x000
+   | devc-irqf: evt  12 t=+    2.752 ms T state=ARMED       holds=2 tokens=3 mis_after=0x000
+   | devc-irqf: evt  13 t=+    2.756 ms S state=ARMED       holds=2 tokens=3 mis_after=0x020
+   | devc-irqf: evt  14 t=+    2.763 ms I state=ARMED       holds=2 tokens=2 mis_after=0x000
+   | devc-irqf: evt  15 t=+    2.763 ms S state=ARMED       holds=2 tokens=2 mis_after=0x020
+   | devc-irqf: evt  16 t=+    2.769 ms I state=ARMED       holds=2 tokens=1 mis_after=0x000
+   | devc-irqf: evt  17 t=+    2.769 ms S state=ARMED       holds=2 tokens=1 mis_after=0x020
+   | devc-irqf: evt  18 t=+    2.774 ms I state=ARMED       holds=2 tokens=0 mis_after=0x000
+   | devc-irqf: evt  19 t=+    2.775 ms S state=ARMED       holds=2 tokens=0 mis_after=0x020
+   | devc-irqf: evt  20 t=+    2.780 ms I state=DEFERRED    holds=3 tokens=0 mis_after=0x000
+   | devc-irqf: evt  21 t=+    3.755 ms T state=ARMED       holds=3 tokens=3 mis_after=0x000
+   | devc-irqf: evt  22 t=+    3.756 ms S state=ARMED       holds=3 tokens=3 mis_after=0x020
+   | devc-irqf: evt  23 t=+    3.763 ms I state=ARMED       holds=3 tokens=2 mis_after=0x000
+   | devc-irqf: evt  24 t=+    3.764 ms S state=ARMED       holds=3 tokens=2 mis_after=0x020
+   | devc-irqf: evt  25 t=+    3.769 ms I state=ARMED       holds=3 tokens=1 mis_after=0x000
+   | devc-irqf: evt  26 t=+    3.770 ms S state=ARMED       holds=3 tokens=1 mis_after=0x020
+   | devc-irqf: evt  27 t=+    3.775 ms I state=ARMED       holds=3 tokens=0 mis_after=0x000
+   | devc-irqf: evt  28 t=+    3.775 ms S state=ARMED       holds=3 tokens=0 mis_after=0x020
+   | devc-irqf: evt  29 t=+    3.780 ms I state=DEFERRED    holds=4 tokens=0 mis_after=0x000
+   | devc-irqf: evt  30 t=+    4.753 ms T state=ARMED       holds=4 tokens=2 mis_after=0x000
+   | devc-irqf: evt  31 t=+    4.753 ms S state=ARMED       holds=4 tokens=2 mis_after=0x020
+   | devc-irqf: evt  32 t=+    4.759 ms I state=ARMED       holds=4 tokens=2 mis_after=0x000
+   | devc-irqf: evt  33 t=+    4.759 ms S state=ARMED       holds=4 tokens=2 mis_after=0x020
+   | devc-irqf: evt  34 t=+    4.764 ms I state=ARMED       holds=4 tokens=1 mis_after=0x000
+   | devc-irqf: evt  35 t=+    4.764 ms S state=ARMED       holds=4 tokens=1 mis_after=0x020
+   | devc-irqf: evt  36 t=+    4.770 ms I state=ARMED       holds=4 tokens=0 mis_after=0x000
+   | devc-irqf: evt  37 t=+    4.770 ms S state=ARMED       holds=4 tokens=0 mis_after=0x020
+   | devc-irqf: evt  38 t=+    4.775 ms I state=DEFERRED    holds=5 tokens=0 mis_after=0x000
+   | devc-irqf: evt  39 t=+    5.755 ms T state=ARMED       holds=5 tokens=2 mis_after=0x000
+   (66 timeline entries in total; complete driver output: /data/IRQ-Fence/demo/run/live.log)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.377 ms after first IRQ; persisted 64.130 ms after first IRQ (irqs=30 passes=29 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.328 ms after first IRQ; persisted 28.435 ms after first IRQ (irqs=60 passes=58 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.331 ms after first IRQ; persisted 29.654 ms after first IRQ (irqs=90 passes=87 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.332 ms after first IRQ; persisted 40.739 ms after first IRQ (irqs=120 passes=116 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.331 ms after first IRQ; persisted 34.581 ms after first IRQ (irqs=150 passes=145 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=150 passes=145 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   [driver exit 0]
+
+>> option 4 result: PASS (rc 0) live snapshots read during the run; token timeline printed by the driver
+>>> O4b(no service): PASS (expected rc 0, got 0)
+
+####################################################################
+## OPTION 5
+####################################################################
+IRQ-Fence terminal demo, session 20
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7446MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 0
+
+----------------------------------------------------------------------
+== 5. Fault detection and quarantine status (read-only)
+----------------------------------------------------------------------
+-- the demo service is not running (option 1 starts it)
+-- PL011 UART2 registers, read-only (CR, IMSC = enabled sources, RIS = raw causes, MIS = masked causes, FR)
+0xfe201400+0x030 = 0x00000381
+0xfe201400+0x038 = 0x00000000
+0xfe201400+0x03c = 0x00000002
+0xfe201400+0x040 = 0x00000000
+0xfe201400+0x018 = 0x00000090
+-- interrupt ownership
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+-- most recent fault-injection runs of this demo (complete trace lines from their logs)
+   [storm] /data/IRQ-Fence/demo/run/storm.log
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 7.056 ms after first IRQ; persisted 56.314 ms after first IRQ (irqs=33 passes=32 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.341 ms after first IRQ; persisted 36.050 ms after first IRQ (irqs=63 passes=61 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.351 ms after first IRQ; persisted 36.203 ms after first IRQ (irqs=93 passes=90 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.354 ms after first IRQ; persisted 36.253 ms after first IRQ (irqs=123 passes=119 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.343 ms after first IRQ; persisted 36.522 ms after first IRQ (irqs=153 passes=148 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=153 passes=148 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   | devc-irqf: last_reason=1 crashes=0 precise_timer=1
+   [live] /data/IRQ-Fence/demo/run/live.log
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.377 ms after first IRQ; persisted 64.130 ms after first IRQ (irqs=30 passes=29 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.328 ms after first IRQ; persisted 28.435 ms after first IRQ (irqs=60 passes=58 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.331 ms after first IRQ; persisted 29.654 ms after first IRQ (irqs=90 passes=87 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.332 ms after first IRQ; persisted 40.739 ms after first IRQ (irqs=120 passes=116 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.331 ms after first IRQ; persisted 34.581 ms after first IRQ (irqs=150 passes=145 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=150 passes=145 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   | devc-irqf: last_reason=1 crashes=0 precise_timer=1
+   [recovery_a] /data/IRQ-Fence/demo/run/recovery_a.log
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.796 ms after first IRQ; persisted 48.961 ms after first IRQ (irqs=32 passes=31 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.356 ms after first IRQ; persisted 33.359 ms after first IRQ (irqs=62 passes=60 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.356 ms after first IRQ; persisted 33.253 ms after first IRQ (irqs=92 passes=89 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.361 ms after first IRQ; persisted 33.405 ms after first IRQ (irqs=122 passes=118 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.324 ms after first IRQ; persisted 31.600 ms after first IRQ (irqs=152 passes=147 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=152 passes=147 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   | devc-irqf: last_reason=1 crashes=0 precise_timer=1
+-- persisted fault records of this demo (on disk; a LATCHED record keeps the line latched across restarts)
+mirror /data/IRQ-Fence/var/demo/crash.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1215.401 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/live.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1345.744 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/recovery.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=1211.281 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/storm.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1341.242 s (boot-relative)
+
+>> option 5 result: PASS (rc 0) status read
+>>> O5b(no service): PASS (expected rc 0, got 0)
+
+####################################################################
+## OPTION 6
+####################################################################
+IRQ-Fence terminal demo, session 21
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7446MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 0
+
+----------------------------------------------------------------------
+== 6. Recovery and fault-latching tests (synthetic faults, real driver/guard/supervisor behaviour)
+----------------------------------------------------------------------
+
+-- 6a: storm latches the line; the latch survives loss of all RAM state; operator RESET (SIGHUP) recovers
+   previous record kept as /data/IRQ-Fence/var/demo/history/recovery.4.rec
+$ sudo /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 3 -n /irqf.demo_rec -m /data/IRQ-Fence/var/demo/recovery.rec
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.7 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED [SYNTHETIC STUCK SOURCE]
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.874 ms after first IRQ; persisted 43.182 ms after first IRQ (irqs=32 passes=31 holds=8)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.354 ms after first IRQ; persisted 33.340 ms after first IRQ (irqs=62 passes=60 holds=16)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.356 ms after first IRQ; persisted 33.341 ms after first IRQ (irqs=92 passes=89 holds=24)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.366 ms after first IRQ; persisted 33.422 ms after first IRQ (irqs=122 passes=118 holds=32)
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.346 ms after first IRQ; persisted 33.523 ms after first IRQ (irqs=152 passes=147 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=152 passes=147 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=147 mean=0.87 us max=7.39 us
+devc-irqf: unmask->IRQ re-delivery: n=152 mean=25.4 us min=2.7 us max=604.6 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=126,21,5,0,0
+devc-irqf: timer lateness: n=39 mean=697.7 us max=947.9 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+devc-irqf: latch record persistence (shm + mirror fsync): n=5 mean=28.89 ms max=36.30 ms
+devc-irqf: stat service pass (registers + FSM work)            n=147 min=0.5 mean=0.9 p50=0.6 p95=1.4 p99=6.9 max=7.4 us
+devc-irqf: stat pulse receipt -> service start                 n=147 min=0.4 mean=0.9 p50=0.7 p95=2.0 p99=3.2 max=3.4 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=151 min=3.8 mean=11.7 p50=10.5 p95=16.3 p99=100.2 max=102.1 us
+devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=43.0 mean=697.7 p50=748.8 p95=942.4 p99=947.9 max=947.9 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=152 min=2.7 mean=25.4 p50=3.4 p95=13.6 p99=602.5 max=604.6 us
+devc-irqf: stat pulse receipt -> source off (containment pass) n=5 min=0.9 mean=1.1 p50=1.0 p95=1.2 p99=1.2 max=1.2 us
+devc-irqf: stat latch record persistence (shm + mirror fsync)  n=5 min=26977.1 mean=28894.3 p50=27046.2 p95=36300.8 p99=36300.8 max=36300.8 us
+devc-irqf: stat episode: first IRQ -> mask+source off          n=5 min=6346.3 mean=6459.4 p50=6356.3 p95=6873.8 p99=6873.8 max=6873.8 us
+devc-irqf: stat episode: first IRQ -> record persisted         n=5 min=33339.7 mean=35361.1 p50=33421.5 p95=43181.0 p99=43181.0 max=43181.0 us
+devc-irqf: PL011 MIS bits seen (OR) = 0x070
+devc-irqf: evt   0 t=+    2.633 ms I state=ARMED       holds=0 tokens=3 mis_after=0x000
+devc-irqf: evt   1 t=+    2.634 ms S state=ARMED       holds=0 tokens=3 mis_after=0x020
+devc-irqf: evt   2 t=+    2.651 ms I state=ARMED       holds=0 tokens=2 mis_after=0x000
+devc-irqf: evt   3 t=+    2.652 ms S state=ARMED       holds=0 tokens=2 mis_after=0x020
+devc-irqf: evt   4 t=+    2.666 ms I state=ARMED       holds=0 tokens=1 mis_after=0x000
+devc-irqf: evt   5 t=+    2.667 ms S state=ARMED       holds=0 tokens=1 mis_after=0x020
+devc-irqf: evt   6 t=+    2.679 ms I state=ARMED       holds=0 tokens=0 mis_after=0x000
+devc-irqf: evt   7 t=+    2.680 ms S state=ARMED       holds=0 tokens=0 mis_after=0x020
+devc-irqf: evt   8 t=+    2.693 ms I state=DEFERRED    holds=1 tokens=0 mis_after=0x000
+devc-irqf: evt   9 t=+    3.449 ms T state=ARMED       holds=1 tokens=2 mis_after=0x000
+devc-irqf: evt  10 t=+    3.455 ms S state=ARMED       holds=1 tokens=2 mis_after=0x020
+devc-irqf: evt  11 t=+    3.470 ms I state=ARMED       holds=1 tokens=1 mis_after=0x000
+devc-irqf: evt  12 t=+    3.471 ms S state=ARMED       holds=1 tokens=1 mis_after=0x020
+devc-irqf: evt  13 t=+    3.485 ms I state=ARMED       holds=1 tokens=0 mis_after=0x000
+devc-irqf: evt  14 t=+    3.486 ms S state=ARMED       holds=1 tokens=0 mis_after=0x020
+devc-irqf: evt  15 t=+    3.499 ms I state=DEFERRED    holds=2 tokens=0 mis_after=0x000
+devc-irqf: evt  16 t=+    4.445 ms T state=ARMED       holds=2 tokens=3 mis_after=0x000
+devc-irqf: evt  17 t=+    4.449 ms S state=ARMED       holds=2 tokens=3 mis_after=0x020
+devc-irqf: evt  18 t=+    4.464 ms I state=ARMED       holds=2 tokens=2 mis_after=0x000
+devc-irqf: evt  19 t=+    4.466 ms S state=ARMED       holds=2 tokens=2 mis_after=0x020
+devc-irqf: evt  20 t=+    4.480 ms I state=ARMED       holds=2 tokens=1 mis_after=0x000
+devc-irqf: evt  21 t=+    4.481 ms S state=ARMED       holds=2 tokens=1 mis_after=0x020
+devc-irqf: evt  22 t=+    4.495 ms I state=ARMED       holds=2 tokens=0 mis_after=0x000
+devc-irqf: evt  23 t=+    4.495 ms S state=ARMED       holds=2 tokens=0 mis_after=0x020
+devc-irqf: evt  24 t=+    4.508 ms I state=DEFERRED    holds=3 tokens=0 mis_after=0x000
+devc-irqf: evt  25 t=+    5.448 ms T state=ARMED       holds=3 tokens=3 mis_after=0x000
+devc-irqf: evt  26 t=+    5.450 ms S state=ARMED       holds=3 tokens=3 mis_after=0x020
+devc-irqf: evt  27 t=+    5.473 ms I state=ARMED       holds=3 tokens=2 mis_after=0x000
+devc-irqf: evt  28 t=+    5.474 ms S state=ARMED       holds=3 tokens=2 mis_after=0x020
+devc-irqf: evt  29 t=+    5.489 ms I state=ARMED       holds=3 tokens=1 mis_after=0x000
+devc-irqf: evt  30 t=+    5.489 ms S state=ARMED       holds=3 tokens=1 mis_after=0x020
+devc-irqf: evt  31 t=+    5.502 ms I state=ARMED       holds=3 tokens=0 mis_after=0x000
+devc-irqf: evt  32 t=+    5.503 ms S state=ARMED       holds=3 tokens=0 mis_after=0x020
+devc-irqf: evt  33 t=+    5.516 ms I state=DEFERRED    holds=4 tokens=0 mis_after=0x000
+devc-irqf: evt  34 t=+    6.440 ms T state=ARMED       holds=4 tokens=2 mis_after=0x000
+devc-irqf: evt  35 t=+    6.441 ms S state=ARMED       holds=4 tokens=2 mis_after=0x020
+devc-irqf: evt  36 t=+    6.454 ms I state=ARMED       holds=4 tokens=2 mis_after=0x000
+devc-irqf: evt  37 t=+    6.455 ms S state=ARMED       holds=4 tokens=2 mis_after=0x020
+devc-irqf: evt  38 t=+    6.467 ms I state=ARMED       holds=4 tokens=1 mis_after=0x000
+devc-irqf: evt  39 t=+    6.468 ms S state=ARMED       holds=4 tokens=1 mis_after=0x020
+devc-irqf: evt  40 t=+    6.481 ms I state=ARMED       holds=4 tokens=0 mis_after=0x000
+devc-irqf: evt  41 t=+    6.482 ms S state=ARMED       holds=4 tokens=0 mis_after=0x020
+devc-irqf: evt  42 t=+    6.494 ms I state=DEFERRED    holds=5 tokens=0 mis_after=0x000
+devc-irqf: evt  43 t=+    7.442 ms T state=ARMED       holds=5 tokens=2 mis_after=0x000
+devc-irqf: evt  44 t=+    7.443 ms S state=ARMED       holds=5 tokens=2 mis_after=0x020
+devc-irqf: evt  45 t=+    7.455 ms I state=ARMED       holds=5 tokens=2 mis_after=0x000
+devc-irqf: evt  46 t=+    7.456 ms S state=ARMED       holds=5 tokens=2 mis_after=0x020
+devc-irqf: evt  47 t=+    7.469 ms I state=ARMED       holds=5 tokens=1 mis_after=0x000
+devc-irqf: evt  48 t=+    7.470 ms S state=ARMED       holds=5 tokens=1 mis_after=0x020
+devc-irqf: evt  49 t=+    7.483 ms I state=ARMED       holds=5 tokens=0 mis_after=0x000
+devc-irqf: evt  50 t=+    7.484 ms S state=ARMED       holds=5 tokens=0 mis_after=0x020
+devc-irqf: evt  51 t=+    7.496 ms I state=DEFERRED    holds=6 tokens=0 mis_after=0x000
+devc-irqf: evt  52 t=+    8.446 ms T state=ARMED       holds=6 tokens=2 mis_after=0x000
+devc-irqf: evt  53 t=+    8.447 ms S state=ARMED       holds=6 tokens=2 mis_after=0x020
+devc-irqf: evt  54 t=+    8.465 ms I state=ARMED       holds=6 tokens=2 mis_after=0x000
+devc-irqf: evt  55 t=+    8.466 ms S state=ARMED       holds=6 tokens=2 mis_after=0x020
+devc-irqf: evt  56 t=+    8.481 ms I state=ARMED       holds=6 tokens=1 mis_after=0x000
+devc-irqf: evt  57 t=+    8.482 ms S state=ARMED       holds=6 tokens=1 mis_after=0x020
+devc-irqf: evt  58 t=+    8.496 ms I state=ARMED       holds=6 tokens=0 mis_after=0x000
+devc-irqf: evt  59 t=+    8.497 ms S state=ARMED       holds=6 tokens=0 mis_after=0x020
+devc-irqf: evt  60 t=+    8.509 ms I state=DEFERRED    holds=7 tokens=0 mis_after=0x000
+devc-irqf: evt  61 t=+    9.444 ms T state=ARMED       holds=7 tokens=2 mis_after=0x000
+devc-irqf: evt  62 t=+    9.445 ms S state=ARMED       holds=7 tokens=2 mis_after=0x020
+devc-irqf: evt  63 t=+    9.460 ms I state=ARMED       holds=7 tokens=2 mis_after=0x000
+devc-irqf: evt  64 t=+    9.460 ms S state=ARMED       holds=7 tokens=2 mis_after=0x020
+devc-irqf: evt  65 t=+    9.474 ms I state=ARMED       holds=7 tokens=1 mis_after=0x000
+devc-irqf: evt  66 t=+    9.475 ms S state=ARMED       holds=7 tokens=1 mis_after=0x020
+devc-irqf: evt  67 t=+    9.489 ms I state=ARMED       holds=7 tokens=0 mis_after=0x000
+devc-irqf: evt  68 t=+    9.489 ms S state=ARMED       holds=7 tokens=0 mis_after=0x020
+devc-irqf: evt  69 t=+    9.503 ms I state=QUARANTINED holds=0 tokens=0 mis_after=0x000
+devc-irqf: transition t=+    2.031 ms -> ARMED       strikes=0
+devc-irqf: transition t=+   45.811 ms -> QUARANTINED strikes=1
+devc-irqf: transition t=+  110.549 ms -> PROBING     strikes=1
+devc-irqf: transition t=+  144.484 ms -> QUARANTINED strikes=2
+devc-irqf: transition t=+  318.551 ms -> PROBING     strikes=2
+devc-irqf: transition t=+  352.486 ms -> QUARANTINED strikes=3
+devc-irqf: transition t=+  726.547 ms -> PROBING     strikes=3
+devc-irqf: transition t=+  760.565 ms -> QUARANTINED strikes=4
+devc-irqf: transition t=+ 1534.556 ms -> PROBING     strikes=4
+devc-irqf: transition t=+ 1568.673 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 3047.446 ms -> STOPPING    strikes=5
+[exit 0]  (complete output kept in /data/IRQ-Fence/demo/run/recovery_a.log)
+   deleting the shared-memory state (only the on-disk mirror record remains):
+mirror /data/IRQ-Fence/var/demo/recovery.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1351.547 s (boot-relative)
+$ sudo /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -d 4 -n /irqf.demo_rec -m /data/IRQ-Fence/var/demo/recovery.rec   (release driver), SIGHUP after 1 s
+   operator RESET: SIGHUP to pid 13860912
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.8 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=5 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: PL011 MIS bits seen (OR) = 0x000
+devc-irqf: transition t=+    0.785 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 4049.056 ms -> STOPPING    strikes=5
+[exit 0]
+   6a FAIL
+   record after the RESET:
+mirror /data/IRQ-Fence/var/demo/recovery.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1351.547 s (boot-relative)
+
+-- 6b: guard counts driver crashes in phase SERVICE as DEVICE evidence; 3 -> LATCHED (synthetic SIGSEGV, -K 3)
+   previous record kept as /data/IRQ-Fence/var/demo/history/crash.5.rec
+$ sudo /data/IRQ-Fence/bin/irqf-guard -r 6 -n /irqf.demo_crash -m /data/IRQ-Fence/var/demo/crash.rec -- /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -K 3 -d 1 -n /irqf.demo_crash -m /data/IRQ-Fence/var/demo/crash.rec
+irqf-guard: spawned pid 14082097
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.4 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: [TEST] raising SIGSEGV in phase SERVICE
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 1
+irqf-guard: spawned pid 14086193
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.4 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: [TEST] raising SIGSEGV in phase SERVICE
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 2
+irqf-guard: spawned pid 14090289
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.4 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: [TEST] raising SIGSEGV in phase SERVICE
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 3 -> LATCHED
+irqf-guard: spawned pid 14102577
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.7 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=5 crashes=3 precise_timer=1
+devc-irqf: PL011 MIS bits seen (OR) = 0x000
+devc-irqf: transition t=+    0.775 ms -> LATCHED     strikes=0
+devc-irqf: transition t=+ 1049.909 ms -> STOPPING    strikes=0
+irqf-guard: driver exited (status 0), not restarting
+[exit 0]  (complete output kept in /data/IRQ-Fence/demo/run/recovery_c.log)
+   UART2 IMSC after the crashes: 0xfe201400+0x038 = 0x00000000
+   6b PASS: 3 device-evidence crashes -> LATCHED, UART sources left off
+mirror /data/IRQ-Fence/var/demo/crash.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1359.221 s (boot-relative)
+
+-- 6c: supervisor recovers from a killed guard (process evidence; device record untouched)
+$ sudo /data/IRQ-Fence/bin/irqf-supervisor -n /irqf.demo_sv -w 1000 -- /data/IRQ-Fence/bin/irqf-guard -w 1000 -r 5 -n /irqf.demo_svd -m /data/IRQ-Fence/var/demo/sv.rec -- /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -g 8 -d 60 -n /irqf.demo_svd -m /data/IRQ-Fence/var/demo/sv.rec
+   SIGKILL to the guard pid 14262321 (started by this demo)
+   status after recovery:
+state=RUNNING guard_pid=14344241 driver_pid=14344242 guard_hb=278 guard_starts=2 guard_failures=1 guard_hangs=0 orphan_stops=1 orphan_kills=0 last_end=guard killed by a signal
+   stopping irqf-supervisor pid 14254128 (SIGTERM; started by this demo)
+irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+irqf-supervisor: [RUNNING] guard started, pid 14262321 (start #1)
+irqf-guard: spawned pid 14262322
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.3 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+irqf-supervisor: [RECOVERING] guard pid 14262321 ended: guard killed by a signal -> PROCESS evidence (latch record untouched)
+irqf-supervisor: stopping orphaned driver pid 14262322 (SIGTERM, orderly)
+devc-irqf: final state=STOPPING strikes=0 irqs=40 passes=80 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=40 u1_viol=0 rx_bytes=320 tx_bytes=320
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=80 mean=1.10 us max=2.02 us
+devc-irqf: unmask->IRQ re-delivery: n=40 mean=969.9 us min=965.6 us max=970.9 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,40,0,0
+devc-irqf: stat service pass (registers + FSM work)            n=80 min=0.4 mean=1.1 p50=1.4 p95=1.8 p99=2.0 max=2.0 us
+devc-irqf: stat pulse receipt -> service start                 n=40 min=0.3 mean=0.6 p50=0.4 p95=1.3 p99=3.3 max=3.3 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=40 min=3.0 mean=3.4 p50=3.2 p95=4.3 p99=8.0 max=8.0 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=40 min=965.6 mean=969.9 p50=970.1 p95=970.7 p99=970.9 max=970.9 us
+devc-irqf: PL011 MIS bits seen (OR) = 0x040
+devc-irqf: transition t=+    0.794 ms -> ARMED       strikes=0
+devc-irqf: transition t=+ 2010.661 ms -> STOPPING    strikes=0
+irqf-supervisor: orphaned driver 14262322 gone
+irqf-supervisor: [BACKOFF] guard failure 1 of 5 in this window; restart in 199 ms
+irqf-supervisor: [RUNNING] guard started, pid 14344241 (start #2)
+irqf-guard: spawned pid 14344242
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.4 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+irqf-supervisor: [RUNNING] SIGTERM: stopping the guard (it stops the driver)
+devc-irqf: final state=STOPPING strikes=0 irqs=76 passes=152 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=76 u1_viol=0 rx_bytes=608 tx_bytes=608
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=152 mean=1.10 us max=12.59 us
+devc-irqf: unmask->IRQ re-delivery: n=76 mean=970.4 us min=966.3 us max=971.8 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,76,0,0
+devc-irqf: stat service pass (registers + FSM work)            n=152 min=0.2 mean=1.1 p50=1.2 p95=1.8 p99=1.9 max=12.6 us
+devc-irqf: stat pulse receipt -> service start                 n=76 min=0.2 mean=0.5 p50=0.6 p95=0.9 p99=1.4 max=1.4 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=76 min=2.8 mean=3.6 p50=3.4 p95=4.1 p99=18.9 max=18.9 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=76 min=966.3 mean=970.4 p50=970.4 p95=971.5 p99=971.8 max=971.8 us
+devc-irqf: PL011 MIS bits seen (OR) = 0x040
+devc-irqf: transition t=+    0.765 ms -> ARMED       strikes=0
+devc-irqf: transition t=+ 3826.275 ms -> STOPPING    strikes=0
+irqf-guard: driver exited (status 0), not restarting
+irqf-supervisor: [STOPPED] stopped by operator
+irqf-supervisor: final state=STOPPED guard_starts=2 guard_failures=1 guard_hangs=0 orphan_stops=1 orphan_kills=0 rc=0
+[supervisor exit 0]
+   6c PASS: guard killed -> orphaned driver stopped -> guard restarted (start #2) -> orderly stop
+   vector 153 owners after option 6: 0
+
+>> option 6 result: FAIL (rc 1) see the FAIL lines above
+>>> O6: FAIL (expected rc 0, got 1)
+
+####################################################################
+## OPTION 7
+####################################################################
+IRQ-Fence terminal demo, session 22
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7446MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 0
+
+----------------------------------------------------------------------
+== 7. Persistent fault-history records
+----------------------------------------------------------------------
+   Each record (32 bytes, CRC-16, written with tmp+fsync+rename) holds the CURRENT latch state of one line:
+   latched flag, reason, strikes, crashes and a save sequence number. It is not an event log; the demo keeps
+   every earlier record in /data/IRQ-Fence/var/demo/history instead of overwriting it, and appends the real transition lines of each run
+   to /data/IRQ-Fence/var/demo/history.log.
+-- current records (/data/IRQ-Fence/var/demo)
+mirror /data/IRQ-Fence/var/demo/crash.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1359.221 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/live.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1345.744 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/recovery.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1351.547 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/storm.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1341.242 s (boot-relative)
+-- earlier records (/data/IRQ-Fence/var/demo/history)
+mirror /data/IRQ-Fence/var/demo/history/crash.5.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1215.401 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.1.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1176.397 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.3.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1250.166 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.4.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=1211.281 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/storm.2.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1171.413 s (boot-relative)
+-- transition log (/data/IRQ-Fence/var/demo/history.log, last 40 lines of 146)
+   | [session 19 live] devc-irqf: transition t=+    0.798 ms -> ARMED       strikes=0
+   | [session 19 live] devc-irqf: transition t=+   65.527 ms -> QUARANTINED strikes=1
+   | [session 19 live] devc-irqf: transition t=+  108.852 ms -> PROBING     strikes=1
+   | [session 19 live] devc-irqf: transition t=+  137.884 ms -> QUARANTINED strikes=2
+   | [session 19 live] devc-irqf: transition t=+  316.849 ms -> PROBING     strikes=2
+   | [session 19 live] devc-irqf: transition t=+  347.101 ms -> QUARANTINED strikes=3
+   | [session 19 live] devc-irqf: transition t=+  724.851 ms -> PROBING     strikes=3
+   | [session 19 live] devc-irqf: transition t=+  766.187 ms -> QUARANTINED strikes=4
+   | [session 19 live] devc-irqf: transition t=+ 1532.851 ms -> PROBING     strikes=4
+   | [session 19 live] devc-irqf: transition t=+ 1568.027 ms -> LATCHED     strikes=5
+   | [session 19 live] devc-irqf: transition t=+ 4049.766 ms -> STOPPING    strikes=5
+   | [session 21 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.874 ms after first IRQ; persisted 43.182 ms after first IRQ (irqs=32 passes=31 holds=8)
+   | [session 21 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.354 ms after first IRQ; persisted 33.340 ms after first IRQ (irqs=62 passes=60 holds=16)
+   | [session 21 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.356 ms after first IRQ; persisted 33.341 ms after first IRQ (irqs=92 passes=89 holds=24)
+   | [session 21 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.366 ms after first IRQ; persisted 33.422 ms after first IRQ (irqs=122 passes=118 holds=32)
+   | [session 21 recovery_a] devc-irqf: trace: LATCHED: contained (mask+source off) 6.346 ms after first IRQ; persisted 33.523 ms after first IRQ (irqs=152 passes=147 holds=40)
+   | [session 21 recovery_a] devc-irqf: transition t=+    2.031 ms -> ARMED       strikes=0
+   | [session 21 recovery_a] devc-irqf: transition t=+   45.811 ms -> QUARANTINED strikes=1
+   | [session 21 recovery_a] devc-irqf: transition t=+  110.549 ms -> PROBING     strikes=1
+   | [session 21 recovery_a] devc-irqf: transition t=+  144.484 ms -> QUARANTINED strikes=2
+   | [session 21 recovery_a] devc-irqf: transition t=+  318.551 ms -> PROBING     strikes=2
+   | [session 21 recovery_a] devc-irqf: transition t=+  352.486 ms -> QUARANTINED strikes=3
+   | [session 21 recovery_a] devc-irqf: transition t=+  726.547 ms -> PROBING     strikes=3
+   | [session 21 recovery_a] devc-irqf: transition t=+  760.565 ms -> QUARANTINED strikes=4
+   | [session 21 recovery_a] devc-irqf: transition t=+ 1534.556 ms -> PROBING     strikes=4
+   | [session 21 recovery_a] devc-irqf: transition t=+ 1568.673 ms -> LATCHED     strikes=5
+   | [session 21 recovery_a] devc-irqf: transition t=+ 3047.446 ms -> STOPPING    strikes=5
+   | [session 21 recovery_b] devc-irqf: transition t=+    0.785 ms -> LATCHED     strikes=5
+   | [session 21 recovery_b] devc-irqf: transition t=+ 4049.056 ms -> STOPPING    strikes=5
+   | [session 21 recovery_c] irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+   | [session 21 recovery_c] irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+   | [session 21 recovery_c] irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+   | [session 21 recovery_c] irqf-guard: device-evidence crashes = 3 -> LATCHED
+   | [session 21 recovery_c] devc-irqf: transition t=+    0.775 ms -> LATCHED     strikes=0
+   | [session 21 recovery_c] devc-irqf: transition t=+ 1049.909 ms -> STOPPING    strikes=0
+   | [session 21 recovery_d] irqf-supervisor: [RECOVERING] guard pid 14262321 ended: guard killed by a signal -> PROCESS evidence (latch record untouched)
+   | [session 21 recovery_d] devc-irqf: transition t=+    0.794 ms -> ARMED       strikes=0
+   | [session 21 recovery_d] devc-irqf: transition t=+ 2010.661 ms -> STOPPING    strikes=0
+   | [session 21 recovery_d] devc-irqf: transition t=+    0.765 ms -> ARMED       strikes=0
+   | [session 21 recovery_d] devc-irqf: transition t=+ 3826.275 ms -> STOPPING    strikes=0
+
+>> option 7 result: PASS (rc 0) 9 records decoded
+>>> O7: PASS (expected rc 0, got 0)
+
+####################################################################
+## OPTION 9
+####################################################################
+IRQ-Fence terminal demo, session 23
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7446MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 0
+
+----------------------------------------------------------------------
+== 9. Regression test suite (unit tests on the target + RC1 hardware regression on UART2)
+----------------------------------------------------------------------
+-- 9a: /data/IRQ-Fence/bin/irqf-test-core (portable core, ledger store, supervisor policy; complete output)
+IRQ-Fence host tests
+  bucket: 404 grants in 100 ms, worst 10 ms window 44 (bound 46)
+  stuck source quarantined at 1.810 ms after onset, passes=11 holds=8
+  stuck source, 1 ms timer tick: quarantined at 7.150 ms, passes=32 holds=8
+  mirror: absent/ok/bit-flip/truncated -> ABSENT/OK/CORRUPT/CORRUPT
+  seqlock stress: 1 writer + 3 readers, 686498 snapshots accepted, 0 torn/backwards
+  ring stress: 1 producer + 1 consumer, 8388608 bytes, 0 wrong
+395 passed, 0 failed
+[exit 0]
+
+-- 9b: tests/hw/regression_rc1.sh (about 3 minutes; complete output)
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7446MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+Thu Jan  1 00:22:51 UTC 1970
+# deployed binaries (sha256):
+81a5faa72a133d89b7fdce2650844c1ae745caafd46eef2c1fe356652ae3571b  /data/IRQ-Fence/bin/devc-irqf
+894379911c9d7c8e56950a70754e63400760240c3d3222e35c2e2a4a95a9b93b  /data/IRQ-Fence/bin/devc-irqf-test
+e401d925d79d4c1c228f7d3c128a0da3697a242635bd36f914ab05c3941b5f6d  /data/IRQ-Fence/bin/irqf-guard
+4ca8fa83a3de7e589c8b48f3aab13b8b9be978d19a7fad1c67dca0e2cc41f373  /data/IRQ-Fence/bin/irqf-ledgerd
+fc5738be0babb6562514c4b5d725143d0c9188e3907a1bb7c6abb9d2b2024fab  /data/IRQ-Fence/bin/irqf-supervisor
+05202a3989b5eea0b8b5d727e73f8aa663d1b5595fb474b5ffee07802a4c85de  /data/IRQ-Fence/bin/irqf-test-core
+79bab55ff2e67c5c6c7907766f3b8c811e5ee8c6aa82c0eed4f51f7573269ba3  /data/IRQ-Fence/bin/irqf-timing
+1326139ae4eca7460348ec101424008336f908cb0c62be90c627226c35b8afe6  /data/IRQ-Fence/bin/pl011-clkprobe
+e319434f6c6de8cb2a329f24cb30336744ca715194b1a4ad3a9f815242741210  /data/IRQ-Fence/bin/pl011-peek
+0x99 owners at start: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+
+########## T1 [QTS] portable core suite on the target
+  seqlock stress: 1 writer + 3 readers, 576167 snapshots accepted, 0 torn/backwards
+  ring stress: 1 producer + 1 consumer, 8388608 bytes, 0 wrong
+395 passed, 0 failed
+
+########## R1 [RHI] start/attach/stop, no traffic, 3 s
+attached: 		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+rc=0
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=61 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=61 u1_viol=0 rx_bytes=0 tx_bytes=0
+after stop 0x99 owners: 0
+
+########## R2 [RHI][RUA] legitimate traffic 8 B / 50 ms, 10 s
+devc-irqf: final state=STOPPING strikes=0 irqs=200 passes=401 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=201 u1_viol=0 rx_bytes=1600 tx_bytes=1608
+devc-irqf: service pass cost (E3, measured): n=401 mean=1.68 us max=18.50 us
+devc-irqf: unmask->IRQ re-delivery: n=200 mean=973.1 us min=969.7 us max=988.7 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,200,0,0
+devc-irqf: stat service pass (registers + FSM work)            n=401 min=0.2 mean=1.7 p50=1.3 p95=3.5 p99=17.6 max=18.5 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=200 min=969.7 mean=973.1 p50=971.5 p95=985.8 p99=987.9 max=988.7 us
+
+########## R3 [RHI][RUA] legitimate traffic 32 B / 50 ms, 10 s
+devc-irqf: final state=STOPPING strikes=0 irqs=400 passes=601 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=201 u1_viol=0 rx_bytes=6400 tx_bytes=6432
+devc-irqf: service pass cost (E3, measured): n=601 mean=1.94 us max=3.17 us
+devc-irqf: unmask->IRQ re-delivery: n=400 mean=1384.2 us min=1379.8 us max=1385.8 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,0,400,0
+devc-irqf: stat service pass (registers + FSM work)            n=601 min=0.2 mean=1.9 p50=2.7 p95=2.9 p99=2.9 max=3.2 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=400 min=1379.8 mean=1384.2 p50=1384.1 p95=1385.2 p99=1385.4 max=1385.8 us
+
+########## S1 [SFI on RHI] synthetic stuck source: quarantine, backoff, probe, latch (3 trials)
+[trial 1] devc-irqf: trace: LATCHED: contained (mask+source off) 6.348 ms after first IRQ; persisted 36.666 ms after first IRQ (irqs=150 passes=145 holds=40)
+[trial 1] devc-irqf: final state=STOPPING strikes=5 irqs=150 passes=145 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+[trial 1] devc-irqf: timer lateness: n=39 mean=689.7 us max=988.0 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+[trial 1] devc-irqf: latch record persistence (shm + mirror fsync): n=5 mean=30.80 ms max=33.12 ms
+[trial 1] devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=39.0 mean=689.7 p50=748.8 p95=940.3 p99=988.0 max=988.0 us
+[trial 1] devc-irqf: stat latch record persistence (shm + mirror fsync)  n=5 min=30074.4 mean=30804.6 p50=30311.5 p95=33123.4 p99=33123.4 max=33123.4 us
+[trial 2] devc-irqf: trace: LATCHED: contained (mask+source off) 6.330 ms after first IRQ; persisted 34.632 ms after first IRQ (irqs=153 passes=148 holds=40)
+[trial 2] devc-irqf: final state=STOPPING strikes=5 irqs=153 passes=148 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+[trial 2] devc-irqf: timer lateness: n=39 mean=707.8 us max=977.7 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+[trial 2] devc-irqf: latch record persistence (shm + mirror fsync): n=5 mean=30.29 ms max=36.41 ms
+[trial 2] devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=38.1 mean=707.8 p50=749.0 p95=977.6 p99=977.7 max=977.7 us
+[trial 2] devc-irqf: stat latch record persistence (shm + mirror fsync)  n=5 min=28296.5 mean=30293.0 p50=28337.1 p95=36409.8 p99=36409.8 max=36409.8 us
+[trial 3] devc-irqf: trace: LATCHED: contained (mask+source off) 6.332 ms after first IRQ; persisted 34.670 ms after first IRQ (irqs=151 passes=146 holds=40)
+[trial 3] devc-irqf: final state=STOPPING strikes=5 irqs=151 passes=146 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+[trial 3] devc-irqf: timer lateness: n=39 mean=704.5 us max=980.9 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+[trial 3] devc-irqf: latch record persistence (shm + mirror fsync): n=5 mean=29.94 ms max=33.00 ms
+[trial 3] devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=52.2 mean=704.5 p50=749.0 p95=980.2 p99=980.9 max=980.9 us
+[trial 3] devc-irqf: stat latch record persistence (shm + mirror fsync)  n=5 min=28326.6 mean=29945.0 p50=28361.5 p95=32997.5 p99=32997.5 max=32997.5 us
+devc-irqf: transition t=+    0.528 ms -> ARMED       strikes=0
+devc-irqf: transition t=+   42.274 ms -> QUARANTINED strikes=1
+devc-irqf: transition t=+  108.874 ms -> PROBING     strikes=1
+devc-irqf: transition t=+  146.009 ms -> QUARANTINED strikes=2
+devc-irqf: transition t=+  316.858 ms -> PROBING     strikes=2
+devc-irqf: transition t=+  354.007 ms -> QUARANTINED strikes=3
+devc-irqf: transition t=+  724.861 ms -> PROBING     strikes=3
+devc-irqf: transition t=+  762.023 ms -> QUARANTINED strikes=4
+devc-irqf: transition t=+ 1532.859 ms -> PROBING     strikes=4
+devc-irqf: transition t=+ 1569.951 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 3049.775 ms -> STOPPING    strikes=5
+
+########## S1L [SFI] stuck source under 4-core CPU load (defect D13 regression), FIFO default, 3 trials
+[load 1] devc-irqf: SCHED_FIFO prio 20
+[load 1] devc-irqf: trace: LATCHED: contained (mask+source off) 6.345 ms after first IRQ; persisted 43.684 ms after first IRQ (irqs=151 passes=146 holds=40)
+[load 1] devc-irqf: final state=STOPPING strikes=5 irqs=151 passes=146 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+[load 1] devc-irqf: timer lateness: n=39 mean=688.4 us max=947.3 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+[load 1] devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=31.7 mean=688.4 p50=738.7 p95=946.3 p99=947.3 max=947.3 us
+[load 2] devc-irqf: SCHED_FIFO prio 20
+[load 2] devc-irqf: trace: LATCHED: contained (mask+source off) 6.357 ms after first IRQ; persisted 37.683 ms after first IRQ (irqs=151 passes=146 holds=40)
+[load 2] devc-irqf: final state=STOPPING strikes=5 irqs=151 passes=146 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+[load 2] devc-irqf: timer lateness: n=39 mean=696.2 us max=950.7 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+[load 2] devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=42.0 mean=696.2 p50=747.3 p95=942.6 p99=950.7 max=950.7 us
+[load 3] devc-irqf: SCHED_FIFO prio 20
+[load 3] devc-irqf: trace: LATCHED: contained (mask+source off) 6.359 ms after first IRQ; persisted 37.686 ms after first IRQ (irqs=152 passes=147 holds=40)
+[load 3] devc-irqf: final state=STOPPING strikes=5 irqs=152 passes=147 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+[load 3] devc-irqf: timer lateness: n=39 mean=693.6 us max=955.8 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+[load 3] devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=40.5 mean=693.6 p50=749.2 p95=947.8 p99=955.8 max=955.8 us
+-- for comparison: opt-in sporadic (-S 11, low priority above the hogs)
+devc-irqf: SCHED_SPORADIC prio 20/11, 2 ms per 10 ms (-S)
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.349 ms after first IRQ; persisted 37.136 ms after first IRQ (irqs=151 passes=146 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=151 passes=146 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: timer lateness: n=39 mean=693.4 us max=957.1 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=21.4 mean=693.4 p50=748.8 p95=955.3 p99=957.1 max=957.1 us
+
+########## S2 [SFI] latch survives restart: mirror only (shm deleted), then operator RESET (SIGHUP)
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=5 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: transition t=+    0.722 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 3048.932 ms -> STOPPING    strikes=5
+
+########## S3 [SFI] guard: 3 crashes in SERVICE -> LATCHED; L3 crash quiesce
+irqf-guard: spawned pid 16449587
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 1
+irqf-guard: spawned pid 16453683
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 2
+irqf-guard: spawned pid 16457779
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 3 -> LATCHED
+irqf-guard: spawned pid 16461875
+devc-irqf: last_reason=5 crashes=3 precise_timer=1
+irqf-guard: driver exited (status 0), not restarting
+IMSC after crashes: 0xfe201400+0x038 = 0x00000000
+
+########## S4 [SFI] corrupt mirror + blank shm -> fail safe LATCHED (reason 6)
+devc-irqf: latch record CORRUPT (/data/IRQ-Fence/var/irqf_r8.rec); starting LATCHED
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=6 crashes=0 precise_timer=1
+
+########## H1 [SFI] guard heartbeat: hang inside SERVICE (-H 5) -> SIGABRT, evidence, LATCHED after 3
+irqf-guard: spawned pid 16580659
+irqf-guard: HANG: no heartbeat for 1007 ms in phase 3; sending SIGABRT
+irqf-guard: driver died (signal 6) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 1
+irqf-guard: spawned pid 16584755
+irqf-guard: HANG: no heartbeat for 1007 ms in phase 3; sending SIGABRT
+irqf-guard: driver died (signal 6) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 2
+irqf-guard: spawned pid 16588851
+irqf-guard: HANG: no heartbeat for 1007 ms in phase 3; sending SIGABRT
+irqf-guard: driver died (signal 6) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 3 -> LATCHED
+irqf-guard: spawned pid 16592947
+devc-irqf: last_reason=5 crashes=3 precise_timer=1
+irqf-guard: driver exited (status 0), not restarting
+IMSC after hang kills: 0xfe201400+0x038 = 0x00000000
+
+########## H2 [SFI] false-latch prevention: driver SIGSTOPped while IDLE -> killed, restarted, NOT evidence
+guard rc=0
+irqf-guard: spawned pid 16654387
+irqf-guard: HANG: no heartbeat for 1007 ms in phase 2; sending SIGABRT
+irqf-guard: HANG: driver ignored SIGABRT; sending SIGKILL (UART source may stay enabled, KNOWN_LIMITATIONS L-25)
+irqf-guard: driver died (signal 9) in phase 2 -> driver fault
+irqf-guard: spawned pid 16695345
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+irqf-guard: driver exited (status 0), not restarting
+record written for /irqf.ra (expect none): ls: /data/IRQ-Fence/var/irqf_ra.rec: No such file or directory
+
+########## I2 [RHI][QTS] ledger admission (ledgerd as uid 1000) before attach; second driver refused
+cpu1 util_ppm=160000 cap_ppm=200000
+id=2 cpu=1 class=A cost_ns=40000 tau_ns=250000 tau_min_ns=250000 tau_max_ns=250000 owner=16769076
+devc-irqf: ledger /dev/irqf/ledger refused or unavailable (Resource busy): not starting
+devc-irqf: ledger: last: ok admit id=2 util_ppm=160000 (cpu 1, 40000 ns per 250000 ns)
+devc-irqf: final state=STOPPING strikes=0 irqs=60 passes=121 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=61 u1_viol=0 rx_bytes=480 tx_bytes=488
+after exit:
+cpu1 util_ppm=0 cap_ppm=200000
+ledgerd identity:       1000       1000
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger: slot A ok seq 2, slot B ok seq 3 -> using B
+irqf-ledgerd: record is from another boot (1797297275, now 0): no admission is restored
+irqf-ledgerd: serving /dev/irqf/ledger ncpu=4 cap_ppm=200000 mode=600 abilities dropped
+irqf-ledgerd: now uid 1000 gid 1000
+irqf-ledgerd: descriptor closed, released 1 admission(s)
+
+########## U1 [RHI][RUA] least privilege: driver as uid 1000 with traffic; then storm containment as uid 1000
+identity:       1000       1000
+devc-irqf: now uid 1000 gid 1000; kept IO, INTERRUPT, HIGH_RESOLUTION_TIMER
+devc-irqf: final state=STOPPING strikes=0 irqs=80 passes=161 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=81 u1_viol=0 rx_bytes=640 tx_bytes=648
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: now uid 1000 gid 1000; kept IO, INTERRUPT, HIGH_RESOLUTION_TIMER
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.335 ms after first IRQ; persisted 34.900 ms after first IRQ (irqs=151 passes=146 holds=40)
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+-rw-------  1 qnxuser qnxuser 32 1970-01-01 00:24 /data/IRQ-Fence/var/irqf_re.rec
+
+########## C1 [RUA] client data path /dev/ser9: blocking read woken by write; 2930-byte round trip; signal unblock
+crw-------  1 root root 0,   1 1970-01-01 00:24 /dev/ser9
+blocked before data: yes
+read back: [hello-irqfence]
+BULK_IDENTICAL 2930 bytes
+unblocked reader rc=1 (130 = SIGINT)
+sh: line 1: /dev/ser9: No such file or directory
+kill: No such process (17068082)
+devc-irqf: serving /dev/ser9 (raw byte device, not io-char)
+devc-irqf: final state=STOPPING strikes=0 irqs=211 passes=452 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=241 u1_viol=0 rx_bytes=2945 tx_bytes=2945
+devc-irqf: data path: rx_drops=0 rx_errors=0 reads=185 writes=2 wakeups=185 unblocks=0 tx_pending=0 rx_pending=0
+node after stop: ls: /dev/ser9: No such file or directory
+
+########## V1 [QTS] option validation (each refused, rc 2)
+[-C 40] rc=2: devc-irqf: -C 40: expected an integer in [0, 3]
+[-t 0] rc=2: devc-irqf: -t 0: expected an integer in [1, 1000000]
+[-B 0] rc=2: devc-irqf: -B 0: expected an integer in [1, 64]
+[-c 0] rc=2: devc-irqf: -c 0: expected an integer in [1, 10000000000]
+[-S 5] rc=2: devc-irqf: -S 5: expected an integer in [11, 253]
+[-S 25] rc=2: devc-irqf: -S low priority must be below -p (20)
+[-l /dev/irqf/ledger] rc=2: devc-irqf: -l needs -C cpu (the admission is per CPU)
+[-u 0:0] rc=2: devc-irqf: -u needs uid:gid, both > 0 (never root)
+
+########## TM [QTS] timer characterisation (ClockPeriod read only)
+ClockPeriod (read only): 1000000 ns, fract 0
+clock_getres(CLOCK_MONOTONIC): 1000000 ns
+one-shot timer, TIMER_PRECISE:     n=2000 min=173.1 mean=749.5 p50=750.0 p99=761.2 max=769.1 us
+one-shot timer, tick (no flag):    n=2000 min=130.3 mean=749.6 p50=750.1 p99=755.7 max=764.4 us
+clock_nanosleep oversleep:         n=2000 min=139.6 mean=749.6 p50=750.2 p99=753.4 max=756.0 us
+
+########## END
+0x99 owners at end: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+stray test processes: 0
+CPU:AARCH64 Release:8.0.0  FreeMem:7444MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+[exit 0]
+
+-- automatic checks on the output above:
+   ok    unit tests: 0 failed
+   ok    T1 on target: 0 failed
+   ok    S1 storms latched (3 trials)
+grep: Unknown option '> ARMED' (see "grep --help")
+   FAIL  S2 latch survives restart, RESET  (pattern: -> ARMED)
+   ok    S3 guard: 3 crashes -> LATCHED
+   ok    S4 corrupt record -> LATCHED
+   ok    C1 client data path bulk identical
+   ok    line released at the end
+   ok    no stray test processes
+
+>> option 9 result: FAIL (rc 1) see FAIL lines
+>>> O9: FAIL (expected rc 0, got 1)
+
+####################################################################
+## OPTION 8 (complete demonstration)
+####################################################################
+IRQ-Fence terminal demo, session 24
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7446MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 0
+
+----------------------------------------------------------------------
+== 8. Complete demonstration (1 -> 4 -> 5 -> 2 -> 3 -> 4 -> 6 -> 7)
+----------------------------------------------------------------------
+
+----------------------------------------------------------------------
+== 1. Start IRQ-Fence service and guard (supervisor -> guard -> devc-irqf, UART2 internal loopback)
+----------------------------------------------------------------------
+   legitimate traffic: the driver's generator injects 8 bytes every 50 ms into the loopback (real RX interrupts)
+$ sudo /data/IRQ-Fence/bin/irqf-supervisor -n /irqf.demo_sup -w 1000 -- /data/IRQ-Fence/bin/irqf-guard -w 1000 -r 5 -n /irqf.demo -m /data/IRQ-Fence/var/demo/service.rec -- /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -g 8 -d 3600 -n /irqf.demo -m /data/IRQ-Fence/var/demo/service.rec
+   startup output so far:
+   | irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+   | irqf-supervisor: [RUNNING] guard started, pid 18214961 (start #1)
+   | irqf-guard: spawned pid 18214962
+   | devc-irqf: SCHED_FIFO prio 20
+   | devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+   | devc-irqf: PL011 loopback self-test ok: 1 byte in 84.7 us
+   | devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+   supervisor status region:
+state=RUNNING guard_pid=18214961 driver_pid=18214962 guard_hb=140 guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 last_end=normal stop (exit 0)
+   interrupt ownership:
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+
+>> option 1 result: PASS (rc 0) service RUNNING (supervisor pid 18206768); stays up until option 0, a line-using option, or 3600 s
+
+----------------------------------------------------------------------
+== 4. Live telemetry and token-bucket status
+----------------------------------------------------------------------
+   source: the driver's seqlock telemetry block /irqf.demo*.tele in shared memory, read with irqf_tele_read();
+   rates are computed from consecutive real snapshots. Bucket parameters: driver defaults tau=250 us, burst=4.
+   build 29 publishes passes and holds (a hold = an interrupt arrived with NO token and was deferred);
+   the instantaneous token count is printed by the driver itself in its event timeline (tokens=N, below).
+-- the demo service is running: sampling it 5 x 1 s (legitimate traffic: holds should stay 0)
+[1499.622 s] state=ARMED strikes=0 reason=none irqs=62 passes=124 holds=0 quarantines=0 probes=0 sentinel=62 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=124
+[1500.622 s] state=ARMED strikes=0 reason=none irqs=82 passes=164 holds=0 quarantines=0 probes=0 sentinel=82 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=164
+          rates over 1.000 s: irqs/s=20.0 passes/s=40.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4004 passes in this interval (tau=250 us, B=4); observed 40
+[1501.622 s] state=ARMED strikes=0 reason=none irqs=102 passes=204 holds=0 quarantines=0 probes=0 sentinel=102 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=204
+          rates over 1.000 s: irqs/s=20.0 passes/s=40.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4004 passes in this interval (tau=250 us, B=4); observed 40
+[1502.622 s] state=ARMED strikes=0 reason=none irqs=122 passes=244 holds=0 quarantines=0 probes=0 sentinel=122 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=244
+          rates over 1.000 s: irqs/s=20.0 passes/s=40.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4004 passes in this interval (tau=250 us, B=4); observed 40
+[1503.622 s] state=ARMED strikes=0 reason=none irqs=142 passes=284 holds=0 quarantines=0 probes=0 sentinel=142 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=284
+          rates over 1.000 s: irqs/s=20.0 passes/s=40.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4004 passes in this interval (tau=250 us, B=4); observed 40
+shm latch record: none written yet
+
+>> option 4 result: PASS (rc 0) 5 consistent live snapshots of the running service
+
+----------------------------------------------------------------------
+== 5. Fault detection and quarantine status (read-only)
+----------------------------------------------------------------------
+-- running service: live governor state, strikes, quarantines, reason
+[1503.672 s] state=ARMED strikes=0 reason=none irqs=143 passes=286 holds=0 quarantines=0 probes=0 sentinel=143 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=286
+shm latch record: none written yet
+-- supervisor status
+state=RUNNING guard_pid=18214961 driver_pid=18214962 guard_hb=344 guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 last_end=normal stop (exit 0)
+-- PL011 UART2 registers, read-only (CR, IMSC = enabled sources, RIS = raw causes, MIS = masked causes, FR)
+0xfe201400+0x030 = 0x00000381
+0xfe201400+0x038 = 0x00000450
+0xfe201400+0x03c = 0x00000002
+0xfe201400+0x040 = 0x00000000
+0xfe201400+0x018 = 0x00000088
+-- interrupt ownership
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+-- most recent fault-injection runs of this demo (complete trace lines from their logs)
+   [storm] /data/IRQ-Fence/demo/run/storm.log
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 7.056 ms after first IRQ; persisted 56.314 ms after first IRQ (irqs=33 passes=32 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.341 ms after first IRQ; persisted 36.050 ms after first IRQ (irqs=63 passes=61 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.351 ms after first IRQ; persisted 36.203 ms after first IRQ (irqs=93 passes=90 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.354 ms after first IRQ; persisted 36.253 ms after first IRQ (irqs=123 passes=119 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.343 ms after first IRQ; persisted 36.522 ms after first IRQ (irqs=153 passes=148 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=153 passes=148 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   | devc-irqf: last_reason=1 crashes=0 precise_timer=1
+   [live] /data/IRQ-Fence/demo/run/live.log
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.377 ms after first IRQ; persisted 64.130 ms after first IRQ (irqs=30 passes=29 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.328 ms after first IRQ; persisted 28.435 ms after first IRQ (irqs=60 passes=58 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.331 ms after first IRQ; persisted 29.654 ms after first IRQ (irqs=90 passes=87 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.332 ms after first IRQ; persisted 40.739 ms after first IRQ (irqs=120 passes=116 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.331 ms after first IRQ; persisted 34.581 ms after first IRQ (irqs=150 passes=145 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=150 passes=145 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   | devc-irqf: last_reason=1 crashes=0 precise_timer=1
+   [recovery_a] /data/IRQ-Fence/demo/run/recovery_a.log
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.874 ms after first IRQ; persisted 43.182 ms after first IRQ (irqs=32 passes=31 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.354 ms after first IRQ; persisted 33.340 ms after first IRQ (irqs=62 passes=60 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.356 ms after first IRQ; persisted 33.341 ms after first IRQ (irqs=92 passes=89 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.366 ms after first IRQ; persisted 33.422 ms after first IRQ (irqs=122 passes=118 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.346 ms after first IRQ; persisted 33.523 ms after first IRQ (irqs=152 passes=147 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=152 passes=147 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   | devc-irqf: last_reason=1 crashes=0 precise_timer=1
+-- persisted fault records of this demo (on disk; a LATCHED record keeps the line latched across restarts)
+mirror /data/IRQ-Fence/var/demo/crash.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1359.221 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/live.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1345.744 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/recovery.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1351.547 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/storm.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1341.242 s (boot-relative)
+
+>> option 5 result: PASS (rc 0) status read
+
+----------------------------------------------------------------------
+== 2. Normal UART internal-loopback test (no fault; real PL011 RX/TX interrupts)
+----------------------------------------------------------------------
+   the demo service holds vector 153 (attached EXCLUSIVE); stopping it first
+   stopping irqf-supervisor pid 18206768 (SIGTERM; started by this demo)
+   service log (complete):
+   | irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+   | irqf-supervisor: [RUNNING] guard started, pid 18214961 (start #1)
+   | irqf-guard: spawned pid 18214962
+   | devc-irqf: SCHED_FIFO prio 20
+   | devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+   | devc-irqf: PL011 loopback self-test ok: 1 byte in 84.7 us
+   | devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+   | irqf-supervisor: [RUNNING] SIGTERM: stopping the guard (it stops the driver)
+   | devc-irqf: final state=STOPPING strikes=0 irqs=153 passes=306 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=153 u1_viol=0 rx_bytes=1224 tx_bytes=1224
+   | devc-irqf: last_reason=0 crashes=0 precise_timer=1
+   | devc-irqf: service pass cost (E3, measured): n=306 mean=1.89 us max=18.50 us
+   | devc-irqf: unmask->IRQ re-delivery: n=153 mean=972.0 us min=964.0 us max=984.7 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,153,0,0
+   | devc-irqf: stat service pass (registers + FSM work)            n=306 min=0.2 mean=1.9 p50=1.5 p95=3.4 p99=3.7 max=18.5 us
+   | devc-irqf: stat pulse receipt -> service start                 n=153 min=0.3 mean=1.5 p50=1.4 p95=2.6 p99=7.4 max=9.3 us
+   | devc-irqf: stat pulse receipt -> InterruptUnmask done          n=153 min=3.0 mean=7.4 p50=7.5 p95=10.4 p99=18.0 max=25.1 us
+   | devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=153 min=964.0 mean=972.0 p50=971.3 p95=977.0 p99=982.3 max=984.7 us
+   | devc-irqf: PL011 MIS bits seen (OR) = 0x040
+   | devc-irqf: transition t=+    2.003 ms -> ARMED       strikes=0
+   | devc-irqf: transition t=+ 7657.968 ms -> STOPPING    strikes=0
+   | irqf-guard: driver exited (status 0), not restarting
+   | irqf-supervisor: [STOPPED] stopped by operator
+   | irqf-supervisor: final state=STOPPED guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 rc=0
+-- 2a: driver traffic generator, 32 bytes every 50 ms for 5 s
+$ sudo /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -g 32 -d 5 -n /irqf.demo_loop -m /data/IRQ-Fence/var/demo/loop.rec
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.7 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: final state=STOPPING strikes=0 irqs=200 passes=301 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=101 u1_viol=0 rx_bytes=3200 tx_bytes=3232
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=301 mean=2.90 us max=6.91 us
+devc-irqf: unmask->IRQ re-delivery: n=200 mean=1382.1 us min=1365.6 us max=1389.9 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,0,200,0
+devc-irqf: stat service pass (registers + FSM work)            n=301 min=0.3 mean=2.9 p50=2.7 p95=5.4 p99=5.6 max=6.9 us
+devc-irqf: stat pulse receipt -> service start                 n=200 min=0.2 mean=0.8 p50=0.6 p95=1.7 p99=2.9 max=4.8 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=200 min=3.9 mean=6.8 p50=8.1 p95=10.3 p99=11.9 max=16.6 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=200 min=1365.6 mean=1382.1 p50=1383.5 p95=1385.0 p99=1385.3 max=1389.9 us
+devc-irqf: PL011 MIS bits seen (OR) = 0x010
+devc-irqf: transition t=+    1.919 ms -> ARMED       strikes=0
+devc-irqf: transition t=+ 5047.662 ms -> STOPPING    strikes=0
+[exit 0]  (complete output kept in /data/IRQ-Fence/demo/run/loop_gen.log)
+   check: exit 0, quarantines=0, u1_viol=0, rx_bytes>0 -> rc=0 quarantines=0 u1_viol=0 rx_bytes=3200
+   (tx_bytes can exceed rx_bytes by the last 32-byte burst still in flight when the run stops)
+
+-- 2b: 4096-byte round trip through the tty (/dev/ttypN of devc-pty) -> UART2 loopback -> back, compared with cmp
+$ sudo /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -d 30 -P /data/IRQ-Fence/demo/run/pty.name -n /irqf.demo_pty -m /data/IRQ-Fence/var/demo/pty.rec
+   tty: /dev/ttyp0
+   4096 bytes IDENTICAL after the round trip
+   stopping devc-irqf pid 19079216 (SIGTERM; started by this demo)
+   driver output (complete):
+   | devc-irqf: SCHED_FIFO prio 20
+   | devc-irqf: pty bridge: /dev/ttyp0 (io-char tty of devc-pty; termios -> PL011)
+   | devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+   | devc-irqf: PL011 loopback self-test ok: 1 byte in 84.4 us
+   | devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+   | devc-irqf: termios -> PL011 (request 1): IBRD=26 FBRD=3 LCRH=0x70 CR flow=0x0000 readback IBRD=26 FBRD=3 LCRH=0x70 CR=0x0381 APPLIED
+   | devc-irqf: final state=STOPPING strikes=0 irqs=492 passes=552 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=60 u1_viol=0 rx_bytes=4096 tx_bytes=4096
+   | devc-irqf: last_reason=0 crashes=0 precise_timer=1
+   | devc-irqf: data path: rx_drops=0 rx_errors=0 reads=0 writes=0 wakeups=0 unblocks=0 tx_pending=0 rx_pending=0
+   | devc-irqf: pty bridge: in=4096 out=4096 held=0 dropped_latched=0 cfg_requests=1 cfg_rejected=0 cfg_applied=1 cfg_failed=0
+   | devc-irqf: service pass cost (E3, measured): n=552 mean=4.22 us max=16.72 us
+   | devc-irqf: unmask->IRQ re-delivery: n=492 mean=709.2 us min=1.4 us max=5812.8 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=236,0,7,248,1
+   | devc-irqf: stat service pass (registers + FSM work)            n=552 min=0.4 mean=4.2 p50=3.5 p95=5.8 p99=9.3 max=16.7 us
+   | devc-irqf: stat pulse receipt -> service start                 n=492 min=0.2 mean=0.4 p50=0.5 p95=0.6 p99=2.8 max=5.0 us
+   | devc-irqf: stat pulse receipt -> InterruptUnmask done          n=492 min=5.1 mean=7.6 p50=7.8 p95=8.2 p99=15.0 max=26.0 us
+   | devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=492 min=1.4 mean=709.2 p50=1365.2 p95=1373.6 p99=1377.2 max=5812.8 us
+   | devc-irqf: PL011 MIS bits seen (OR) = 0x030
+   | devc-irqf: transition t=+    0.769 ms -> ARMED       strikes=0
+   | devc-irqf: transition t=+ 3019.796 ms -> STOPPING    strikes=0
+   [driver exit 0]
+
+>> option 2 result: PASS (rc 0) generator traffic clean and 4096-byte tty round trip identical
+
+----------------------------------------------------------------------
+== 3. Controlled SYNTHETIC event storm
+----------------------------------------------------------------------
+   WHAT THIS IS: the IRQF_TEST build (devc-irqf-test -x) enables the PL011 TX interrupt and never clears
+   the interrupt causes. The PL011 then really asserts its level interrupt on vector 153 again and again,
+   so the kernel delivers REAL interrupts, but the fault itself is INJECTED in software.
+   It is NOT a physical/external interrupt storm (no wiring, no electrical fault, internal loopback only).
+   previous record kept as /data/IRQ-Fence/var/demo/history/storm.6.rec
+$ sudo /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 3 -n /irqf.demo_storm -m /data/IRQ-Fence/var/demo/storm.rec
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.6 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED [SYNTHETIC STUCK SOURCE]
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 5.770 ms after first IRQ; persisted 53.858 ms after first IRQ (irqs=28 passes=27 holds=8)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.341 ms after first IRQ; persisted 35.513 ms after first IRQ (irqs=58 passes=56 holds=16)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.362 ms after first IRQ; persisted 35.669 ms after first IRQ (irqs=88 passes=85 holds=24)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.355 ms after first IRQ; persisted 35.607 ms after first IRQ (irqs=118 passes=114 holds=32)
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.352 ms after first IRQ; persisted 35.747 ms after first IRQ (irqs=148 passes=143 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=148 passes=143 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=143 mean=0.90 us max=7.55 us
+devc-irqf: unmask->IRQ re-delivery: n=148 mean=26.0 us min=2.8 us max=605.3 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=118,25,5,0,0
+devc-irqf: timer lateness: n=39 mean=668.9 us max=954.1 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=1,4,34,0,0
+devc-irqf: latch record persistence (shm + mirror fsync): n=5 mean=33.03 ms max=48.08 ms
+devc-irqf: stat service pass (registers + FSM work)            n=143 min=0.5 mean=0.9 p50=0.6 p95=1.4 p99=7.3 max=7.6 us
+devc-irqf: stat pulse receipt -> service start                 n=143 min=0.4 mean=0.9 p50=0.8 p95=2.0 p99=2.8 max=3.7 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=147 min=3.9 mean=12.2 p50=10.9 p95=15.9 p99=101.2 max=101.4 us
+devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=8.7 mean=668.9 p50=747.9 p95=947.4 p99=954.1 max=954.1 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=148 min=2.8 mean=26.0 p50=3.5 p95=13.0 p99=604.6 max=605.3 us
+devc-irqf: stat pulse receipt -> source off (containment pass) n=5 min=1.1 mean=1.2 p50=1.1 p95=1.4 p99=1.4 max=1.4 us
+devc-irqf: stat latch record persistence (shm + mirror fsync)  n=5 min=29164.4 mean=33034.6 p50=29299.6 p95=48079.6 p99=48079.6 max=48079.6 us
+devc-irqf: stat episode: first IRQ -> mask+source off          n=5 min=5770.3 mean=6236.1 p50=6352.4 p95=6361.8 p99=6361.8 max=6361.8 us
+devc-irqf: stat episode: first IRQ -> record persisted         n=5 min=35512.3 mean=39278.4 p50=35668.7 p95=53857.8 p99=53857.8 max=53857.8 us
+devc-irqf: PL011 MIS bits seen (OR) = 0x070
+devc-irqf: evt   0 t=+    2.633 ms I state=ARMED       holds=0 tokens=3 mis_after=0x000
+devc-irqf: evt   1 t=+    2.635 ms S state=ARMED       holds=0 tokens=3 mis_after=0x020
+devc-irqf: evt   2 t=+    2.654 ms I state=ARMED       holds=0 tokens=2 mis_after=0x000
+devc-irqf: evt   3 t=+    2.655 ms S state=ARMED       holds=0 tokens=2 mis_after=0x020
+devc-irqf: evt   4 t=+    2.669 ms I state=ARMED       holds=0 tokens=1 mis_after=0x000
+devc-irqf: evt   5 t=+    2.670 ms S state=ARMED       holds=0 tokens=1 mis_after=0x020
+devc-irqf: evt   6 t=+    2.684 ms I state=ARMED       holds=0 tokens=0 mis_after=0x000
+devc-irqf: evt   7 t=+    2.685 ms S state=ARMED       holds=0 tokens=0 mis_after=0x020
+devc-irqf: evt   8 t=+    2.699 ms I state=DEFERRED    holds=1 tokens=0 mis_after=0x000
+devc-irqf: evt   9 t=+    3.345 ms T state=ARMED       holds=1 tokens=1 mis_after=0x000
+devc-irqf: evt  10 t=+    3.347 ms S state=ARMED       holds=1 tokens=1 mis_after=0x020
+devc-irqf: evt  11 t=+    3.366 ms I state=ARMED       holds=1 tokens=0 mis_after=0x000
+devc-irqf: evt  12 t=+    3.368 ms S state=ARMED       holds=1 tokens=0 mis_after=0x020
+devc-irqf: evt  13 t=+    3.383 ms I state=ARMED       holds=1 tokens=0 mis_after=0x000
+devc-irqf: evt  14 t=+    3.383 ms S state=ARMED       holds=1 tokens=0 mis_after=0x020
+devc-irqf: evt  15 t=+    3.398 ms I state=DEFERRED    holds=2 tokens=0 mis_after=0x000
+devc-irqf: evt  16 t=+    4.339 ms T state=ARMED       holds=2 tokens=2 mis_after=0x000
+devc-irqf: evt  17 t=+    4.347 ms S state=ARMED       holds=2 tokens=2 mis_after=0x020
+devc-irqf: evt  18 t=+    4.359 ms I state=ARMED       holds=2 tokens=1 mis_after=0x000
+devc-irqf: evt  19 t=+    4.360 ms S state=ARMED       holds=2 tokens=1 mis_after=0x020
+devc-irqf: evt  20 t=+    4.375 ms I state=ARMED       holds=2 tokens=0 mis_after=0x000
+devc-irqf: evt  21 t=+    4.375 ms S state=ARMED       holds=2 tokens=0 mis_after=0x020
+devc-irqf: evt  22 t=+    4.389 ms I state=ARMED       holds=2 tokens=0 mis_after=0x000
+devc-irqf: evt  23 t=+    4.390 ms S state=ARMED       holds=2 tokens=0 mis_after=0x020
+devc-irqf: evt  24 t=+    4.403 ms I state=DEFERRED    holds=3 tokens=0 mis_after=0x000
+devc-irqf: evt  25 t=+    5.341 ms T state=ARMED       holds=3 tokens=2 mis_after=0x000
+devc-irqf: evt  26 t=+    5.342 ms S state=ARMED       holds=3 tokens=2 mis_after=0x020
+devc-irqf: evt  27 t=+    5.358 ms I state=ARMED       holds=3 tokens=1 mis_after=0x000
+devc-irqf: evt  28 t=+    5.359 ms S state=ARMED       holds=3 tokens=1 mis_after=0x020
+devc-irqf: evt  29 t=+    5.373 ms I state=ARMED       holds=3 tokens=0 mis_after=0x000
+devc-irqf: evt  30 t=+    5.374 ms S state=ARMED       holds=3 tokens=0 mis_after=0x020
+devc-irqf: evt  31 t=+    5.388 ms I state=ARMED       holds=3 tokens=0 mis_after=0x000
+devc-irqf: evt  32 t=+    5.389 ms S state=ARMED       holds=3 tokens=0 mis_after=0x020
+devc-irqf: evt  33 t=+    5.403 ms I state=DEFERRED    holds=4 tokens=0 mis_after=0x000
+devc-irqf: evt  34 t=+    6.337 ms T state=ARMED       holds=4 tokens=2 mis_after=0x000
+devc-irqf: evt  35 t=+    6.338 ms S state=ARMED       holds=4 tokens=2 mis_after=0x020
+devc-irqf: evt  36 t=+    6.352 ms I state=ARMED       holds=4 tokens=1 mis_after=0x000
+devc-irqf: evt  37 t=+    6.353 ms S state=ARMED       holds=4 tokens=1 mis_after=0x020
+devc-irqf: evt  38 t=+    6.366 ms I state=ARMED       holds=4 tokens=0 mis_after=0x000
+devc-irqf: evt  39 t=+    6.367 ms S state=ARMED       holds=4 tokens=0 mis_after=0x020
+devc-irqf: evt  40 t=+    6.380 ms I state=DEFERRED    holds=5 tokens=0 mis_after=0x000
+devc-irqf: evt  41 t=+    6.389 ms T state=ARMED       holds=5 tokens=0 mis_after=0x000
+devc-irqf: evt  42 t=+    6.390 ms S state=ARMED       holds=5 tokens=0 mis_after=0x020
+devc-irqf: evt  43 t=+    6.403 ms I state=DEFERRED    holds=6 tokens=0 mis_after=0x000
+devc-irqf: evt  44 t=+    7.338 ms T state=ARMED       holds=6 tokens=2 mis_after=0x000
+devc-irqf: evt  45 t=+    7.339 ms S state=ARMED       holds=6 tokens=2 mis_after=0x020
+devc-irqf: evt  46 t=+    7.357 ms I state=ARMED       holds=6 tokens=1 mis_after=0x000
+devc-irqf: evt  47 t=+    7.358 ms S state=ARMED       holds=6 tokens=1 mis_after=0x020
+devc-irqf: evt  48 t=+    7.373 ms I state=ARMED       holds=6 tokens=0 mis_after=0x000
+devc-irqf: evt  49 t=+    7.374 ms S state=ARMED       holds=6 tokens=0 mis_after=0x020
+devc-irqf: evt  50 t=+    7.388 ms I state=ARMED       holds=6 tokens=0 mis_after=0x000
+devc-irqf: evt  51 t=+    7.389 ms S state=ARMED       holds=6 tokens=0 mis_after=0x020
+devc-irqf: evt  52 t=+    7.403 ms I state=DEFERRED    holds=7 tokens=0 mis_after=0x000
+devc-irqf: evt  53 t=+    8.339 ms T state=ARMED       holds=7 tokens=2 mis_after=0x000
+devc-irqf: evt  54 t=+    8.340 ms S state=ARMED       holds=7 tokens=2 mis_after=0x020
+devc-irqf: evt  55 t=+    8.354 ms I state=ARMED       holds=7 tokens=1 mis_after=0x000
+devc-irqf: evt  56 t=+    8.355 ms S state=ARMED       holds=7 tokens=1 mis_after=0x020
+devc-irqf: evt  57 t=+    8.369 ms I state=ARMED       holds=7 tokens=0 mis_after=0x000
+devc-irqf: evt  58 t=+    8.370 ms S state=ARMED       holds=7 tokens=0 mis_after=0x020
+devc-irqf: evt  59 t=+    8.384 ms I state=ARMED       holds=7 tokens=0 mis_after=0x000
+devc-irqf: evt  60 t=+    8.385 ms S state=ARMED       holds=7 tokens=0 mis_after=0x020
+devc-irqf: evt  61 t=+    8.399 ms I state=QUARANTINED holds=0 tokens=0 mis_after=0x000
+devc-irqf: transition t=+    2.027 ms -> ARMED       strikes=0
+devc-irqf: transition t=+   56.487 ms -> QUARANTINED strikes=1
+devc-irqf: transition t=+  109.458 ms -> PROBING     strikes=1
+devc-irqf: transition t=+  145.568 ms -> QUARANTINED strikes=2
+devc-irqf: transition t=+  317.447 ms -> PROBING     strikes=2
+devc-irqf: transition t=+  353.709 ms -> QUARANTINED strikes=3
+devc-irqf: transition t=+  725.447 ms -> PROBING     strikes=3
+devc-irqf: transition t=+  761.647 ms -> QUARANTINED strikes=4
+devc-irqf: transition t=+ 1533.450 ms -> PROBING     strikes=4
+devc-irqf: transition t=+ 1569.790 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 3047.342 ms -> STOPPING    strikes=5
+[exit 0]  (complete output kept in /data/IRQ-Fence/demo/run/storm.log)
+   persisted fault record:
+mirror /data/IRQ-Fence/var/demo/storm.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1515.881 s (boot-relative)
+   UART2 interrupt mask after the run: 0xfe201400+0x038 = 0x00000000
+   vector 153 owners after the run: 0
+
+>> option 3 result: PASS (rc 0) storm contained and LATCHED (see 'trace: LATCHED' line), u1_viol=0
+
+----------------------------------------------------------------------
+== 4. Live telemetry and token-bucket status
+----------------------------------------------------------------------
+   source: the driver's seqlock telemetry block /irqf.demo*.tele in shared memory, read with irqf_tele_read();
+   rates are computed from consecutive real snapshots. Bucket parameters: driver defaults tau=250 us, burst=4.
+   build 29 publishes passes and holds (a hold = an interrupt arrived with NO token and was deferred);
+   the instantaneous token count is printed by the driver itself in its event timeline (tokens=N, below).
+-- the service is not running: starting a temporary SYNTHETIC storm run (see option 3 for what that is)
+   and sampling its telemetry live every 0.2 s while the token bucket and quarantine act
+   previous record kept as /data/IRQ-Fence/var/demo/history/live.7.rec
+$ sudo /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 4 -n /irqf.demo_live -m /data/IRQ-Fence/var/demo/live.rec
+[1518.687 s] state=QUARANTINED strikes=1 reason=defer-limit irqs=31 passes=30 holds=8 quarantines=1 probes=0 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=39
+[1518.878 s] state=QUARANTINED strikes=2 reason=defer-limit irqs=61 passes=59 holds=16 quarantines=2 probes=1 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=81
+          rates over 0.191 s: irqs/s=157.4 passes/s=152.2 holds/s=42.0  | bucket bound: <= 4 + dt/tau = 766 passes in this interval (tau=250 us, B=4); observed 29
+[1519.078 s] state=QUARANTINED strikes=3 reason=defer-limit irqs=91 passes=88 holds=24 quarantines=3 probes=2 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=123
+          rates over 0.200 s: irqs/s=150.0 passes/s=145.0 holds/s=40.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 29
+[1519.278 s] state=QUARANTINED strikes=3 reason=defer-limit irqs=91 passes=88 holds=24 quarantines=3 probes=2 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=127
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1519.478 s] state=QUARANTINED strikes=4 reason=defer-limit irqs=121 passes=117 holds=32 quarantines=4 probes=3 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=169
+          rates over 0.200 s: irqs/s=150.0 passes/s=145.0 holds/s=40.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 29
+[1519.678 s] state=QUARANTINED strikes=4 reason=defer-limit irqs=121 passes=117 holds=32 quarantines=4 probes=3 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=173
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1519.878 s] state=QUARANTINED strikes=4 reason=defer-limit irqs=121 passes=117 holds=32 quarantines=4 probes=3 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=177
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1520.078 s] state=QUARANTINED strikes=4 reason=defer-limit irqs=121 passes=117 holds=32 quarantines=4 probes=3 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=181
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1520.278 s] state=LATCHED strikes=5 reason=defer-limit irqs=151 passes=146 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=223
+          rates over 0.200 s: irqs/s=150.0 passes/s=145.0 holds/s=40.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 29
+[1520.478 s] state=LATCHED strikes=5 reason=defer-limit irqs=151 passes=146 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=227
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1520.678 s] state=LATCHED strikes=5 reason=defer-limit irqs=151 passes=146 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=231
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1520.878 s] state=LATCHED strikes=5 reason=defer-limit irqs=151 passes=146 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=235
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1521.078 s] state=LATCHED strikes=5 reason=defer-limit irqs=151 passes=146 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=239
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+[1521.278 s] state=LATCHED strikes=5 reason=defer-limit irqs=151 passes=146 holds=40 quarantines=5 probes=4 sentinel=0 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=243
+          rates over 0.200 s: irqs/s=0.0 passes/s=0.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 804 passes in this interval (tau=250 us, B=4); observed 0
+shm latch record: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1520.169 s (boot-relative)
+-- token bucket as recorded by the driver in its first-episode event timeline
+   (I = interrupt pulse, S = service pass, T = token timer; DEFERRED = no token, interrupt held):
+   | devc-irqf: evt   0 t=+    1.407 ms I state=ARMED       holds=0 tokens=3 mis_after=0x000
+   | devc-irqf: evt   1 t=+    1.408 ms S state=ARMED       holds=0 tokens=3 mis_after=0x020
+   | devc-irqf: evt   2 t=+    1.416 ms I state=ARMED       holds=0 tokens=2 mis_after=0x000
+   | devc-irqf: evt   3 t=+    1.417 ms S state=ARMED       holds=0 tokens=2 mis_after=0x020
+   | devc-irqf: evt   4 t=+    1.423 ms I state=ARMED       holds=0 tokens=1 mis_after=0x000
+   | devc-irqf: evt   5 t=+    1.423 ms S state=ARMED       holds=0 tokens=1 mis_after=0x020
+   | devc-irqf: evt   6 t=+    1.429 ms I state=ARMED       holds=0 tokens=0 mis_after=0x000
+   | devc-irqf: evt   7 t=+    1.429 ms S state=ARMED       holds=0 tokens=0 mis_after=0x020
+   | devc-irqf: evt   8 t=+    1.435 ms I state=DEFERRED    holds=1 tokens=0 mis_after=0x000
+   | devc-irqf: evt   9 t=+    2.102 ms T state=ARMED       holds=1 tokens=1 mis_after=0x000
+   | devc-irqf: evt  10 t=+    2.102 ms S state=ARMED       holds=1 tokens=1 mis_after=0x020
+   | devc-irqf: evt  11 t=+    2.112 ms I state=ARMED       holds=1 tokens=0 mis_after=0x000
+   | devc-irqf: evt  12 t=+    2.112 ms S state=ARMED       holds=1 tokens=0 mis_after=0x020
+   | devc-irqf: evt  13 t=+    2.118 ms I state=DEFERRED    holds=2 tokens=0 mis_after=0x000
+   | devc-irqf: evt  14 t=+    3.099 ms T state=ARMED       holds=2 tokens=3 mis_after=0x000
+   | devc-irqf: evt  15 t=+    3.103 ms S state=ARMED       holds=2 tokens=3 mis_after=0x020
+   | devc-irqf: evt  16 t=+    3.109 ms I state=ARMED       holds=2 tokens=2 mis_after=0x000
+   | devc-irqf: evt  17 t=+    3.109 ms S state=ARMED       holds=2 tokens=2 mis_after=0x020
+   | devc-irqf: evt  18 t=+    3.115 ms I state=ARMED       holds=2 tokens=1 mis_after=0x000
+   | devc-irqf: evt  19 t=+    3.115 ms S state=ARMED       holds=2 tokens=1 mis_after=0x020
+   | devc-irqf: evt  20 t=+    3.121 ms I state=ARMED       holds=2 tokens=0 mis_after=0x000
+   | devc-irqf: evt  21 t=+    3.121 ms S state=ARMED       holds=2 tokens=0 mis_after=0x020
+   | devc-irqf: evt  22 t=+    3.127 ms I state=DEFERRED    holds=3 tokens=0 mis_after=0x000
+   | devc-irqf: evt  23 t=+    4.100 ms T state=ARMED       holds=3 tokens=3 mis_after=0x000
+   | devc-irqf: evt  24 t=+    4.100 ms S state=ARMED       holds=3 tokens=3 mis_after=0x020
+   | devc-irqf: evt  25 t=+    4.106 ms I state=ARMED       holds=3 tokens=2 mis_after=0x000
+   | devc-irqf: evt  26 t=+    4.107 ms S state=ARMED       holds=3 tokens=2 mis_after=0x020
+   | devc-irqf: evt  27 t=+    4.112 ms I state=ARMED       holds=3 tokens=1 mis_after=0x000
+   | devc-irqf: evt  28 t=+    4.113 ms S state=ARMED       holds=3 tokens=1 mis_after=0x020
+   | devc-irqf: evt  29 t=+    4.118 ms I state=ARMED       holds=3 tokens=0 mis_after=0x000
+   | devc-irqf: evt  30 t=+    4.118 ms S state=ARMED       holds=3 tokens=0 mis_after=0x020
+   | devc-irqf: evt  31 t=+    4.124 ms I state=DEFERRED    holds=4 tokens=0 mis_after=0x000
+   | devc-irqf: evt  32 t=+    5.102 ms T state=ARMED       holds=4 tokens=3 mis_after=0x000
+   | devc-irqf: evt  33 t=+    5.103 ms S state=ARMED       holds=4 tokens=3 mis_after=0x020
+   | devc-irqf: evt  34 t=+    5.109 ms I state=ARMED       holds=4 tokens=2 mis_after=0x000
+   | devc-irqf: evt  35 t=+    5.110 ms S state=ARMED       holds=4 tokens=2 mis_after=0x020
+   | devc-irqf: evt  36 t=+    5.115 ms I state=ARMED       holds=4 tokens=1 mis_after=0x000
+   | devc-irqf: evt  37 t=+    5.116 ms S state=ARMED       holds=4 tokens=1 mis_after=0x020
+   | devc-irqf: evt  38 t=+    5.121 ms I state=ARMED       holds=4 tokens=0 mis_after=0x000
+   | devc-irqf: evt  39 t=+    5.121 ms S state=ARMED       holds=4 tokens=0 mis_after=0x020
+   (68 timeline entries in total; complete driver output: /data/IRQ-Fence/demo/run/live.log)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.718 ms after first IRQ; persisted 57.067 ms after first IRQ (irqs=31 passes=30 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.330 ms after first IRQ; persisted 34.617 ms after first IRQ (irqs=61 passes=59 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.328 ms after first IRQ; persisted 31.497 ms after first IRQ (irqs=91 passes=88 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.331 ms after first IRQ; persisted 45.088 ms after first IRQ (irqs=121 passes=117 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.332 ms after first IRQ; persisted 39.342 ms after first IRQ (irqs=151 passes=146 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=151 passes=146 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   [driver exit 0]
+
+>> option 4 result: PASS (rc 0) live snapshots read during the run; token timeline printed by the driver
+
+----------------------------------------------------------------------
+== 6. Recovery and fault-latching tests (synthetic faults, real driver/guard/supervisor behaviour)
+----------------------------------------------------------------------
+
+-- 6a: storm latches the line; the latch survives loss of all RAM state; operator RESET (SIGHUP) recovers
+   previous record kept as /data/IRQ-Fence/var/demo/history/recovery.8.rec
+$ sudo /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 3 -n /irqf.demo_rec -m /data/IRQ-Fence/var/demo/recovery.rec
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.9 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED [SYNTHETIC STUCK SOURCE]
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 7.171 ms after first IRQ; persisted 60.084 ms after first IRQ (irqs=33 passes=32 holds=8)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.353 ms after first IRQ; persisted 36.310 ms after first IRQ (irqs=63 passes=61 holds=16)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.360 ms after first IRQ; persisted 36.049 ms after first IRQ (irqs=93 passes=90 holds=24)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.351 ms after first IRQ; persisted 36.176 ms after first IRQ (irqs=123 passes=119 holds=32)
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.364 ms after first IRQ; persisted 36.420 ms after first IRQ (irqs=153 passes=148 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=153 passes=148 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=148 mean=0.88 us max=7.09 us
+devc-irqf: unmask->IRQ re-delivery: n=153 mean=25.0 us min=2.8 us max=607.0 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=128,20,5,0,0
+devc-irqf: timer lateness: n=39 mean=705.0 us max=949.8 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+devc-irqf: latch record persistence (shm + mirror fsync): n=5 mean=34.48 ms max=52.91 ms
+devc-irqf: stat service pass (registers + FSM work)            n=148 min=0.5 mean=0.9 p50=0.6 p95=1.5 p99=6.9 max=7.1 us
+devc-irqf: stat pulse receipt -> service start                 n=148 min=0.5 mean=0.9 p50=0.7 p95=1.9 p99=2.2 max=3.5 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=152 min=3.9 mean=12.0 p50=10.7 p95=14.6 p99=101.2 max=101.3 us
+devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=43.8 mean=705.0 p50=749.4 p95=947.0 p99=949.8 max=949.8 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=153 min=2.8 mean=25.0 p50=3.4 p95=11.9 p99=601.6 max=607.0 us
+devc-irqf: stat pulse receipt -> source off (containment pass) n=5 min=1.0 mean=1.2 p50=1.2 p95=1.4 p99=1.4 max=1.4 us
+devc-irqf: stat latch record persistence (shm + mirror fsync)  n=5 min=29681.1 mean=34480.3 p50=29947.4 p95=52906.1 p99=52906.1 max=52906.1 us
+devc-irqf: stat episode: first IRQ -> mask+source off          n=5 min=6351.2 mean=6519.8 p50=6359.8 p95=7170.7 p99=7170.7 max=7170.7 us
+devc-irqf: stat episode: first IRQ -> record persisted         n=5 min=36048.6 mean=41007.4 p50=36309.0 p95=60083.6 p99=60083.6 max=60083.6 us
+devc-irqf: PL011 MIS bits seen (OR) = 0x070
+devc-irqf: evt   0 t=+    2.662 ms I state=ARMED       holds=0 tokens=3 mis_after=0x000
+devc-irqf: evt   1 t=+    2.664 ms S state=ARMED       holds=0 tokens=3 mis_after=0x020
+devc-irqf: evt   2 t=+    2.683 ms I state=ARMED       holds=0 tokens=2 mis_after=0x000
+devc-irqf: evt   3 t=+    2.683 ms S state=ARMED       holds=0 tokens=2 mis_after=0x020
+devc-irqf: evt   4 t=+    2.697 ms I state=ARMED       holds=0 tokens=1 mis_after=0x000
+devc-irqf: evt   5 t=+    2.698 ms S state=ARMED       holds=0 tokens=1 mis_after=0x020
+devc-irqf: evt   6 t=+    2.711 ms I state=ARMED       holds=0 tokens=0 mis_after=0x000
+devc-irqf: evt   7 t=+    2.712 ms S state=ARMED       holds=0 tokens=0 mis_after=0x020
+devc-irqf: evt   8 t=+    2.725 ms I state=DEFERRED    holds=1 tokens=0 mis_after=0x000
+devc-irqf: evt   9 t=+    3.778 ms T state=ARMED       holds=1 tokens=3 mis_after=0x000
+devc-irqf: evt  10 t=+    3.785 ms S state=ARMED       holds=1 tokens=3 mis_after=0x020
+devc-irqf: evt  11 t=+    3.800 ms I state=ARMED       holds=1 tokens=2 mis_after=0x000
+devc-irqf: evt  12 t=+    3.801 ms S state=ARMED       holds=1 tokens=2 mis_after=0x020
+devc-irqf: evt  13 t=+    3.814 ms I state=ARMED       holds=1 tokens=1 mis_after=0x000
+devc-irqf: evt  14 t=+    3.815 ms S state=ARMED       holds=1 tokens=1 mis_after=0x020
+devc-irqf: evt  15 t=+    3.828 ms I state=ARMED       holds=1 tokens=0 mis_after=0x000
+devc-irqf: evt  16 t=+    3.828 ms S state=ARMED       holds=1 tokens=0 mis_after=0x020
+devc-irqf: evt  17 t=+    3.842 ms I state=DEFERRED    holds=2 tokens=0 mis_after=0x000
+devc-irqf: evt  18 t=+    4.776 ms T state=ARMED       holds=2 tokens=2 mis_after=0x000
+devc-irqf: evt  19 t=+    4.778 ms S state=ARMED       holds=2 tokens=2 mis_after=0x020
+devc-irqf: evt  20 t=+    4.792 ms I state=ARMED       holds=2 tokens=2 mis_after=0x000
+devc-irqf: evt  21 t=+    4.792 ms S state=ARMED       holds=2 tokens=2 mis_after=0x020
+devc-irqf: evt  22 t=+    4.805 ms I state=ARMED       holds=2 tokens=1 mis_after=0x000
+devc-irqf: evt  23 t=+    4.806 ms S state=ARMED       holds=2 tokens=1 mis_after=0x020
+devc-irqf: evt  24 t=+    4.819 ms I state=ARMED       holds=2 tokens=0 mis_after=0x000
+devc-irqf: evt  25 t=+    4.820 ms S state=ARMED       holds=2 tokens=0 mis_after=0x020
+devc-irqf: evt  26 t=+    4.833 ms I state=DEFERRED    holds=3 tokens=0 mis_after=0x000
+devc-irqf: evt  27 t=+    5.781 ms T state=ARMED       holds=3 tokens=3 mis_after=0x000
+devc-irqf: evt  28 t=+    5.782 ms S state=ARMED       holds=3 tokens=3 mis_after=0x020
+devc-irqf: evt  29 t=+    5.798 ms I state=ARMED       holds=3 tokens=2 mis_after=0x000
+devc-irqf: evt  30 t=+    5.799 ms S state=ARMED       holds=3 tokens=2 mis_after=0x020
+devc-irqf: evt  31 t=+    5.813 ms I state=ARMED       holds=3 tokens=1 mis_after=0x000
+devc-irqf: evt  32 t=+    5.813 ms S state=ARMED       holds=3 tokens=1 mis_after=0x020
+devc-irqf: evt  33 t=+    5.826 ms I state=ARMED       holds=3 tokens=0 mis_after=0x000
+devc-irqf: evt  34 t=+    5.827 ms S state=ARMED       holds=3 tokens=0 mis_after=0x020
+devc-irqf: evt  35 t=+    5.840 ms I state=DEFERRED    holds=4 tokens=0 mis_after=0x000
+devc-irqf: evt  36 t=+    6.781 ms T state=ARMED       holds=4 tokens=3 mis_after=0x000
+devc-irqf: evt  37 t=+    6.782 ms S state=ARMED       holds=4 tokens=3 mis_after=0x020
+devc-irqf: evt  38 t=+    6.799 ms I state=ARMED       holds=4 tokens=2 mis_after=0x000
+devc-irqf: evt  39 t=+    6.800 ms S state=ARMED       holds=4 tokens=2 mis_after=0x020
+devc-irqf: evt  40 t=+    6.817 ms I state=ARMED       holds=4 tokens=1 mis_after=0x000
+devc-irqf: evt  41 t=+    6.818 ms S state=ARMED       holds=4 tokens=1 mis_after=0x020
+devc-irqf: evt  42 t=+    6.832 ms I state=ARMED       holds=4 tokens=0 mis_after=0x000
+devc-irqf: evt  43 t=+    6.832 ms S state=ARMED       holds=4 tokens=0 mis_after=0x020
+devc-irqf: evt  44 t=+    6.846 ms I state=DEFERRED    holds=5 tokens=0 mis_after=0x000
+devc-irqf: evt  45 t=+    7.782 ms T state=ARMED       holds=5 tokens=3 mis_after=0x000
+devc-irqf: evt  46 t=+    7.784 ms S state=ARMED       holds=5 tokens=3 mis_after=0x020
+devc-irqf: evt  47 t=+    7.798 ms I state=ARMED       holds=5 tokens=2 mis_after=0x000
+devc-irqf: evt  48 t=+    7.799 ms S state=ARMED       holds=5 tokens=2 mis_after=0x020
+devc-irqf: evt  49 t=+    7.813 ms I state=ARMED       holds=5 tokens=1 mis_after=0x000
+devc-irqf: evt  50 t=+    7.814 ms S state=ARMED       holds=5 tokens=1 mis_after=0x020
+devc-irqf: evt  51 t=+    7.826 ms I state=ARMED       holds=5 tokens=0 mis_after=0x000
+devc-irqf: evt  52 t=+    7.827 ms S state=ARMED       holds=5 tokens=0 mis_after=0x020
+devc-irqf: evt  53 t=+    7.840 ms I state=DEFERRED    holds=6 tokens=0 mis_after=0x000
+devc-irqf: evt  54 t=+    8.774 ms T state=ARMED       holds=6 tokens=2 mis_after=0x000
+devc-irqf: evt  55 t=+    8.774 ms S state=ARMED       holds=6 tokens=2 mis_after=0x020
+devc-irqf: evt  56 t=+    8.788 ms I state=ARMED       holds=6 tokens=2 mis_after=0x000
+devc-irqf: evt  57 t=+    8.788 ms S state=ARMED       holds=6 tokens=2 mis_after=0x020
+devc-irqf: evt  58 t=+    8.801 ms I state=ARMED       holds=6 tokens=1 mis_after=0x000
+devc-irqf: evt  59 t=+    8.802 ms S state=ARMED       holds=6 tokens=1 mis_after=0x020
+devc-irqf: evt  60 t=+    8.815 ms I state=ARMED       holds=6 tokens=0 mis_after=0x000
+devc-irqf: evt  61 t=+    8.816 ms S state=ARMED       holds=6 tokens=0 mis_after=0x020
+devc-irqf: evt  62 t=+    8.829 ms I state=DEFERRED    holds=7 tokens=0 mis_after=0x000
+devc-irqf: evt  63 t=+    9.774 ms T state=ARMED       holds=7 tokens=2 mis_after=0x000
+devc-irqf: evt  64 t=+    9.775 ms S state=ARMED       holds=7 tokens=2 mis_after=0x020
+devc-irqf: evt  65 t=+    9.788 ms I state=ARMED       holds=7 tokens=2 mis_after=0x000
+devc-irqf: evt  66 t=+    9.789 ms S state=ARMED       holds=7 tokens=2 mis_after=0x020
+devc-irqf: evt  67 t=+    9.802 ms I state=ARMED       holds=7 tokens=1 mis_after=0x000
+devc-irqf: evt  68 t=+    9.803 ms S state=ARMED       holds=7 tokens=1 mis_after=0x020
+devc-irqf: evt  69 t=+    9.815 ms I state=ARMED       holds=7 tokens=0 mis_after=0x000
+devc-irqf: evt  70 t=+    9.816 ms S state=ARMED       holds=7 tokens=0 mis_after=0x020
+devc-irqf: evt  71 t=+    9.830 ms I state=QUARANTINED holds=0 tokens=0 mis_after=0x000
+devc-irqf: transition t=+    2.055 ms -> ARMED       strikes=0
+devc-irqf: transition t=+   62.743 ms -> QUARANTINED strikes=1
+devc-irqf: transition t=+  110.884 ms -> PROBING     strikes=1
+devc-irqf: transition t=+  147.787 ms -> QUARANTINED strikes=2
+devc-irqf: transition t=+  318.882 ms -> PROBING     strikes=2
+devc-irqf: transition t=+  355.524 ms -> QUARANTINED strikes=3
+devc-irqf: transition t=+  726.888 ms -> PROBING     strikes=3
+devc-irqf: transition t=+  763.658 ms -> QUARANTINED strikes=4
+devc-irqf: transition t=+ 1534.884 ms -> PROBING     strikes=4
+devc-irqf: transition t=+ 1571.897 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 3047.780 ms -> STOPPING    strikes=5
+[exit 0]  (complete output kept in /data/IRQ-Fence/demo/run/recovery_a.log)
+   deleting the shared-memory state (only the on-disk mirror record remains):
+mirror /data/IRQ-Fence/var/demo/recovery.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1524.695 s (boot-relative)
+$ sudo /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -d 4 -n /irqf.demo_rec -m /data/IRQ-Fence/var/demo/recovery.rec   (release driver), SIGHUP after 1 s
+   operator RESET: SIGHUP to pid 20123696
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 85.0 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=5 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: PL011 MIS bits seen (OR) = 0x000
+devc-irqf: transition t=+    0.757 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 4049.328 ms -> STOPPING    strikes=5
+[exit 0]
+   6a FAIL
+   record after the RESET:
+mirror /data/IRQ-Fence/var/demo/recovery.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1524.695 s (boot-relative)
+
+-- 6b: guard counts driver crashes in phase SERVICE as DEVICE evidence; 3 -> LATCHED (synthetic SIGSEGV, -K 3)
+   previous record kept as /data/IRQ-Fence/var/demo/history/crash.9.rec
+$ sudo /data/IRQ-Fence/bin/irqf-guard -r 6 -n /irqf.demo_crash -m /data/IRQ-Fence/var/demo/crash.rec -- /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -K 3 -d 1 -n /irqf.demo_crash -m /data/IRQ-Fence/var/demo/crash.rec
+irqf-guard: spawned pid 20344881
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.4 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: [TEST] raising SIGSEGV in phase SERVICE
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 1
+irqf-guard: spawned pid 20348977
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.4 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: [TEST] raising SIGSEGV in phase SERVICE
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 2
+irqf-guard: spawned pid 20353073
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.5 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: [TEST] raising SIGSEGV in phase SERVICE
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 3 -> LATCHED
+irqf-guard: spawned pid 20365361
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.5 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=5 crashes=3 precise_timer=1
+devc-irqf: PL011 MIS bits seen (OR) = 0x000
+devc-irqf: transition t=+    0.788 ms -> LATCHED     strikes=0
+devc-irqf: transition t=+ 1049.808 ms -> STOPPING    strikes=0
+irqf-guard: driver exited (status 0), not restarting
+[exit 0]  (complete output kept in /data/IRQ-Fence/demo/run/recovery_c.log)
+   UART2 IMSC after the crashes: 0xfe201400+0x038 = 0x00000000
+   6b PASS: 3 device-evidence crashes -> LATCHED, UART sources left off
+mirror /data/IRQ-Fence/var/demo/crash.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1532.378 s (boot-relative)
+
+-- 6c: supervisor recovers from a killed guard (process evidence; device record untouched)
+$ sudo /data/IRQ-Fence/bin/irqf-supervisor -n /irqf.demo_sv -w 1000 -- /data/IRQ-Fence/bin/irqf-guard -w 1000 -r 5 -n /irqf.demo_svd -m /data/IRQ-Fence/var/demo/sv.rec -- /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -g 8 -d 60 -n /irqf.demo_svd -m /data/IRQ-Fence/var/demo/sv.rec
+   SIGKILL to the guard pid 20525105 (started by this demo)
+   status after recovery:
+state=RUNNING guard_pid=20607025 driver_pid=20607026 guard_hb=280 guard_starts=2 guard_failures=1 guard_hangs=0 orphan_stops=1 orphan_kills=0 last_end=guard killed by a signal
+   stopping irqf-supervisor pid 20516912 (SIGTERM; started by this demo)
+irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+irqf-supervisor: [RUNNING] guard started, pid 20525105 (start #1)
+irqf-guard: spawned pid 20525106
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.4 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+irqf-supervisor: [RECOVERING] guard pid 20525105 ended: guard killed by a signal -> PROCESS evidence (latch record untouched)
+irqf-supervisor: stopping orphaned driver pid 20525106 (SIGTERM, orderly)
+devc-irqf: final state=STOPPING strikes=0 irqs=40 passes=80 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=40 u1_viol=0 rx_bytes=320 tx_bytes=320
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=80 mean=1.12 us max=3.56 us
+devc-irqf: unmask->IRQ re-delivery: n=40 mean=971.5 us min=969.0 us max=978.7 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,40,0,0
+devc-irqf: stat service pass (registers + FSM work)            n=80 min=0.4 mean=1.1 p50=1.6 p95=1.8 p99=3.6 max=3.6 us
+devc-irqf: stat pulse receipt -> service start                 n=40 min=0.5 mean=0.9 p50=0.6 p95=1.4 p99=4.3 max=4.3 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=40 min=3.3 mean=4.1 p50=3.7 p95=4.6 p99=11.4 max=11.4 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=40 min=969.0 mean=971.5 p50=971.4 p95=972.1 p99=978.7 max=978.7 us
+devc-irqf: PL011 MIS bits seen (OR) = 0x040
+devc-irqf: transition t=+    0.771 ms -> ARMED       strikes=0
+devc-irqf: transition t=+ 2031.410 ms -> STOPPING    strikes=0
+irqf-supervisor: orphaned driver 20525106 gone
+irqf-supervisor: [BACKOFF] guard failure 1 of 5 in this window; restart in 199 ms
+irqf-supervisor: [RUNNING] guard started, pid 20607025 (start #2)
+irqf-guard: spawned pid 20607026
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.6 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+irqf-supervisor: [RUNNING] SIGTERM: stopping the guard (it stops the driver)
+devc-irqf: final state=STOPPING strikes=0 irqs=76 passes=152 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=76 u1_viol=0 rx_bytes=608 tx_bytes=608
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=152 mean=2.10 us max=13.78 us
+devc-irqf: unmask->IRQ re-delivery: n=76 mean=971.6 us min=968.3 us max=984.3 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,76,0,0
+devc-irqf: stat service pass (registers + FSM work)            n=152 min=0.3 mean=2.1 p50=1.5 p95=3.4 p99=13.7 max=13.8 us
+devc-irqf: stat pulse receipt -> service start                 n=76 min=0.3 mean=1.2 p50=1.0 p95=2.3 p99=13.4 max=13.4 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=76 min=2.8 mean=8.3 p50=7.0 p95=19.9 p99=24.5 max=24.5 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=76 min=968.3 mean=971.6 p50=971.1 p95=976.5 p99=984.3 max=984.3 us
+devc-irqf: PL011 MIS bits seen (OR) = 0x040
+devc-irqf: transition t=+    2.056 ms -> ARMED       strikes=0
+devc-irqf: transition t=+ 3842.915 ms -> STOPPING    strikes=0
+irqf-guard: driver exited (status 0), not restarting
+irqf-supervisor: [STOPPED] stopped by operator
+irqf-supervisor: final state=STOPPED guard_starts=2 guard_failures=1 guard_hangs=0 orphan_stops=1 orphan_kills=0 rc=0
+[supervisor exit 0]
+   6c PASS: guard killed -> orphaned driver stopped -> guard restarted (start #2) -> orderly stop
+   vector 153 owners after option 6: 0
+
+>> option 6 result: FAIL (rc 1) see the FAIL lines above
+
+----------------------------------------------------------------------
+== 7. Persistent fault-history records
+----------------------------------------------------------------------
+   Each record (32 bytes, CRC-16, written with tmp+fsync+rename) holds the CURRENT latch state of one line:
+   latched flag, reason, strikes, crashes and a save sequence number. It is not an event log; the demo keeps
+   every earlier record in /data/IRQ-Fence/var/demo/history instead of overwriting it, and appends the real transition lines of each run
+   to /data/IRQ-Fence/var/demo/history.log.
+-- current records (/data/IRQ-Fence/var/demo)
+mirror /data/IRQ-Fence/var/demo/crash.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1532.378 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/live.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1520.169 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/recovery.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1524.695 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/storm.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1515.881 s (boot-relative)
+-- earlier records (/data/IRQ-Fence/var/demo/history)
+mirror /data/IRQ-Fence/var/demo/history/crash.5.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1215.401 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/crash.9.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1359.221 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.1.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1176.397 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.3.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1250.166 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.7.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1345.744 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.4.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=1211.281 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.8.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1351.547 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/storm.2.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1171.413 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/storm.6.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1341.242 s (boot-relative)
+-- transition log (/data/IRQ-Fence/var/demo/history.log, last 40 lines of 209)
+   | [session 24 live] devc-irqf: transition t=+    0.803 ms -> ARMED       strikes=0
+   | [session 24 live] devc-irqf: transition t=+   58.470 ms -> QUARANTINED strikes=1
+   | [session 24 live] devc-irqf: transition t=+  109.201 ms -> PROBING     strikes=1
+   | [session 24 live] devc-irqf: transition t=+  144.413 ms -> QUARANTINED strikes=2
+   | [session 24 live] devc-irqf: transition t=+  317.199 ms -> PROBING     strikes=2
+   | [session 24 live] devc-irqf: transition t=+  349.292 ms -> QUARANTINED strikes=3
+   | [session 24 live] devc-irqf: transition t=+  725.199 ms -> PROBING     strikes=3
+   | [session 24 live] devc-irqf: transition t=+  770.881 ms -> QUARANTINED strikes=4
+   | [session 24 live] devc-irqf: transition t=+ 1533.199 ms -> PROBING     strikes=4
+   | [session 24 live] devc-irqf: transition t=+ 1573.136 ms -> LATCHED     strikes=5
+   | [session 24 live] devc-irqf: transition t=+ 4049.112 ms -> STOPPING    strikes=5
+   | [session 24 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 7.171 ms after first IRQ; persisted 60.084 ms after first IRQ (irqs=33 passes=32 holds=8)
+   | [session 24 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.353 ms after first IRQ; persisted 36.310 ms after first IRQ (irqs=63 passes=61 holds=16)
+   | [session 24 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.360 ms after first IRQ; persisted 36.049 ms after first IRQ (irqs=93 passes=90 holds=24)
+   | [session 24 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.351 ms after first IRQ; persisted 36.176 ms after first IRQ (irqs=123 passes=119 holds=32)
+   | [session 24 recovery_a] devc-irqf: trace: LATCHED: contained (mask+source off) 6.364 ms after first IRQ; persisted 36.420 ms after first IRQ (irqs=153 passes=148 holds=40)
+   | [session 24 recovery_a] devc-irqf: transition t=+    2.055 ms -> ARMED       strikes=0
+   | [session 24 recovery_a] devc-irqf: transition t=+   62.743 ms -> QUARANTINED strikes=1
+   | [session 24 recovery_a] devc-irqf: transition t=+  110.884 ms -> PROBING     strikes=1
+   | [session 24 recovery_a] devc-irqf: transition t=+  147.787 ms -> QUARANTINED strikes=2
+   | [session 24 recovery_a] devc-irqf: transition t=+  318.882 ms -> PROBING     strikes=2
+   | [session 24 recovery_a] devc-irqf: transition t=+  355.524 ms -> QUARANTINED strikes=3
+   | [session 24 recovery_a] devc-irqf: transition t=+  726.888 ms -> PROBING     strikes=3
+   | [session 24 recovery_a] devc-irqf: transition t=+  763.658 ms -> QUARANTINED strikes=4
+   | [session 24 recovery_a] devc-irqf: transition t=+ 1534.884 ms -> PROBING     strikes=4
+   | [session 24 recovery_a] devc-irqf: transition t=+ 1571.897 ms -> LATCHED     strikes=5
+   | [session 24 recovery_a] devc-irqf: transition t=+ 3047.780 ms -> STOPPING    strikes=5
+   | [session 24 recovery_b] devc-irqf: transition t=+    0.757 ms -> LATCHED     strikes=5
+   | [session 24 recovery_b] devc-irqf: transition t=+ 4049.328 ms -> STOPPING    strikes=5
+   | [session 24 recovery_c] irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+   | [session 24 recovery_c] irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+   | [session 24 recovery_c] irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+   | [session 24 recovery_c] irqf-guard: device-evidence crashes = 3 -> LATCHED
+   | [session 24 recovery_c] devc-irqf: transition t=+    0.788 ms -> LATCHED     strikes=0
+   | [session 24 recovery_c] devc-irqf: transition t=+ 1049.808 ms -> STOPPING    strikes=0
+   | [session 24 recovery_d] irqf-supervisor: [RECOVERING] guard pid 20525105 ended: guard killed by a signal -> PROCESS evidence (latch record untouched)
+   | [session 24 recovery_d] devc-irqf: transition t=+    0.771 ms -> ARMED       strikes=0
+   | [session 24 recovery_d] devc-irqf: transition t=+ 2031.410 ms -> STOPPING    strikes=0
+   | [session 24 recovery_d] devc-irqf: transition t=+    2.056 ms -> ARMED       strikes=0
+   | [session 24 recovery_d] devc-irqf: transition t=+ 3842.915 ms -> STOPPING    strikes=0
+
+>> option 7 result: PASS (rc 0) 13 records decoded
+
+complete demonstration results (option:rc): 0:0 4:0 18:0 0:0 0:0 0:0 0:1 7:0
+
+>> option 8 result: FAIL (rc 1) at least one step did not pass
+>>> O8: FAIL (expected rc 0, got 1)
+
+####################################################################
+## OPTION 0 (exit/cleanup) with the service running
+####################################################################
+IRQ-Fence terminal demo, session 26
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7442MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 1  (the demo service)
+
+----------------------------------------------------------------------
+== 0. Exit: clean up what this demo started
+----------------------------------------------------------------------
+   stopping irqf-supervisor pid 21479472 (SIGTERM; started by this demo)
+   service log (complete):
+   | irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+   | irqf-supervisor: [RUNNING] guard started, pid 21487665 (start #1)
+   | irqf-guard: spawned pid 21487666
+   | devc-irqf: SCHED_FIFO prio 20
+   | devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+   | devc-irqf: PL011 loopback self-test ok: 1 byte in 84.9 us
+   | devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+   | irqf-supervisor: [RUNNING] SIGTERM: stopping the guard (it stops the driver)
+   | devc-irqf: final state=STOPPING strikes=0 irqs=71 passes=142 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=71 u1_viol=0 rx_bytes=568 tx_bytes=568
+   | devc-irqf: last_reason=0 crashes=0 precise_timer=1
+   | devc-irqf: service pass cost (E3, measured): n=142 mean=2.60 us max=19.24 us
+   | devc-irqf: unmask->IRQ re-delivery: n=71 mean=972.1 us min=966.5 us max=994.9 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,71,0,0
+   | devc-irqf: stat service pass (registers + FSM work)            n=142 min=0.6 mean=2.6 p50=1.7 p95=4.1 p99=16.4 max=19.2 us
+   | devc-irqf: stat pulse receipt -> service start                 n=71 min=0.7 mean=2.0 p50=1.2 p95=5.8 p99=17.4 max=17.4 us
+   | devc-irqf: stat pulse receipt -> InterruptUnmask done          n=71 min=4.5 mean=10.8 p50=8.0 p95=23.4 p99=25.0 max=25.0 us
+   | devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=71 min=966.5 mean=972.1 p50=971.3 p95=976.2 p99=994.9 max=994.9 us
+   | devc-irqf: PL011 MIS bits seen (OR) = 0x040
+   | devc-irqf: transition t=+    2.056 ms -> ARMED       strikes=0
+   | devc-irqf: transition t=+ 3594.986 ms -> STOPPING    strikes=0
+   | irqf-guard: driver exited (status 0), not restarting
+   | irqf-supervisor: [STOPPED] stopped by operator
+   | irqf-supervisor: final state=STOPPED guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 rc=0
+   removed demo shared memory /dev/shmem/irqf.demo*; kept logs (/data/IRQ-Fence/demo/run) and fault records (/data/IRQ-Fence/var/demo)
+   vector 153 owners: 0; console: 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+
+>> option 0 result: PASS (rc 0) clean
+>>> O0: PASS (expected rc 0, got 0)
+after option 0: 0x99 owners 0, demo shm: 0
+>>> O0-check: PASS (expected rc 0, got 0)
+
+####################################################################
+## INTERACTIVE MENU through stdin: choices 7, x (invalid), 0
+####################################################################
+IRQ-Fence terminal demo, session 27
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7446MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 0
+
+================ IRQ-Fence RC2 (build 29) terminal demo ================
+ service: stopped   vector 153 owners: 0
+ 1. Start IRQ-Fence service and guard
+ 2. Run normal UART internal-loopback test
+ 3. Inject a controlled synthetic event storm
+ 4. Display live telemetry and token-bucket status
+ 5. Display fault detection and quarantine status
+ 6. Execute recovery and fault-latching tests
+ 7. Display persistent fault-history records
+ 8. Run the complete demonstration
+ 9. Run the regression test suite
+ 0. Exit
+choice: 
+----------------------------------------------------------------------
+== 7. Persistent fault-history records
+----------------------------------------------------------------------
+   Each record (32 bytes, CRC-16, written with tmp+fsync+rename) holds the CURRENT latch state of one line:
+   latched flag, reason, strikes, crashes and a save sequence number. It is not an event log; the demo keeps
+   every earlier record in /data/IRQ-Fence/var/demo/history instead of overwriting it, and appends the real transition lines of each run
+   to /data/IRQ-Fence/var/demo/history.log.
+-- current records (/data/IRQ-Fence/var/demo)
+mirror /data/IRQ-Fence/var/demo/crash.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1532.378 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/live.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1520.169 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/recovery.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1524.695 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/storm.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1515.881 s (boot-relative)
+-- earlier records (/data/IRQ-Fence/var/demo/history)
+mirror /data/IRQ-Fence/var/demo/history/crash.5.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1215.401 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/crash.9.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1359.221 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.1.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1176.397 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.3.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1250.166 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.7.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1345.744 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.4.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=1211.281 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.8.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1351.547 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/storm.2.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1171.413 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/storm.6.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1341.242 s (boot-relative)
+-- transition log (/data/IRQ-Fence/var/demo/history.log, last 40 lines of 211)
+   | [session 24 live] devc-irqf: transition t=+  109.201 ms -> PROBING     strikes=1
+   | [session 24 live] devc-irqf: transition t=+  144.413 ms -> QUARANTINED strikes=2
+   | [session 24 live] devc-irqf: transition t=+  317.199 ms -> PROBING     strikes=2
+   | [session 24 live] devc-irqf: transition t=+  349.292 ms -> QUARANTINED strikes=3
+   | [session 24 live] devc-irqf: transition t=+  725.199 ms -> PROBING     strikes=3
+   | [session 24 live] devc-irqf: transition t=+  770.881 ms -> QUARANTINED strikes=4
+   | [session 24 live] devc-irqf: transition t=+ 1533.199 ms -> PROBING     strikes=4
+   | [session 24 live] devc-irqf: transition t=+ 1573.136 ms -> LATCHED     strikes=5
+   | [session 24 live] devc-irqf: transition t=+ 4049.112 ms -> STOPPING    strikes=5
+   | [session 24 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 7.171 ms after first IRQ; persisted 60.084 ms after first IRQ (irqs=33 passes=32 holds=8)
+   | [session 24 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.353 ms after first IRQ; persisted 36.310 ms after first IRQ (irqs=63 passes=61 holds=16)
+   | [session 24 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.360 ms after first IRQ; persisted 36.049 ms after first IRQ (irqs=93 passes=90 holds=24)
+   | [session 24 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.351 ms after first IRQ; persisted 36.176 ms after first IRQ (irqs=123 passes=119 holds=32)
+   | [session 24 recovery_a] devc-irqf: trace: LATCHED: contained (mask+source off) 6.364 ms after first IRQ; persisted 36.420 ms after first IRQ (irqs=153 passes=148 holds=40)
+   | [session 24 recovery_a] devc-irqf: transition t=+    2.055 ms -> ARMED       strikes=0
+   | [session 24 recovery_a] devc-irqf: transition t=+   62.743 ms -> QUARANTINED strikes=1
+   | [session 24 recovery_a] devc-irqf: transition t=+  110.884 ms -> PROBING     strikes=1
+   | [session 24 recovery_a] devc-irqf: transition t=+  147.787 ms -> QUARANTINED strikes=2
+   | [session 24 recovery_a] devc-irqf: transition t=+  318.882 ms -> PROBING     strikes=2
+   | [session 24 recovery_a] devc-irqf: transition t=+  355.524 ms -> QUARANTINED strikes=3
+   | [session 24 recovery_a] devc-irqf: transition t=+  726.888 ms -> PROBING     strikes=3
+   | [session 24 recovery_a] devc-irqf: transition t=+  763.658 ms -> QUARANTINED strikes=4
+   | [session 24 recovery_a] devc-irqf: transition t=+ 1534.884 ms -> PROBING     strikes=4
+   | [session 24 recovery_a] devc-irqf: transition t=+ 1571.897 ms -> LATCHED     strikes=5
+   | [session 24 recovery_a] devc-irqf: transition t=+ 3047.780 ms -> STOPPING    strikes=5
+   | [session 24 recovery_b] devc-irqf: transition t=+    0.757 ms -> LATCHED     strikes=5
+   | [session 24 recovery_b] devc-irqf: transition t=+ 4049.328 ms -> STOPPING    strikes=5
+   | [session 24 recovery_c] irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+   | [session 24 recovery_c] irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+   | [session 24 recovery_c] irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+   | [session 24 recovery_c] irqf-guard: device-evidence crashes = 3 -> LATCHED
+   | [session 24 recovery_c] devc-irqf: transition t=+    0.788 ms -> LATCHED     strikes=0
+   | [session 24 recovery_c] devc-irqf: transition t=+ 1049.808 ms -> STOPPING    strikes=0
+   | [session 24 recovery_d] irqf-supervisor: [RECOVERING] guard pid 20525105 ended: guard killed by a signal -> PROCESS evidence (latch record untouched)
+   | [session 24 recovery_d] devc-irqf: transition t=+    0.771 ms -> ARMED       strikes=0
+   | [session 24 recovery_d] devc-irqf: transition t=+ 2031.410 ms -> STOPPING    strikes=0
+   | [session 24 recovery_d] devc-irqf: transition t=+    2.056 ms -> ARMED       strikes=0
+   | [session 24 recovery_d] devc-irqf: transition t=+ 3842.915 ms -> STOPPING    strikes=0
+   | [session 26 service] devc-irqf: transition t=+    2.056 ms -> ARMED       strikes=0
+   | [session 26 service] devc-irqf: transition t=+ 3594.986 ms -> STOPPING    strikes=0
+
+>> option 7 result: PASS (rc 0) 13 records decoded
+
+================ IRQ-Fence RC2 (build 29) terminal demo ================
+ service: stopped   vector 153 owners: 0
+ 1. Start IRQ-Fence service and guard
+ 2. Run normal UART internal-loopback test
+ 3. Inject a controlled synthetic event storm
+ 4. Display live telemetry and token-bucket status
+ 5. Display fault detection and quarantine status
+ 6. Execute recovery and fault-latching tests
+ 7. Display persistent fault-history records
+ 8. Run the complete demonstration
+ 9. Run the regression test suite
+ 0. Exit
+choice: unknown choice: x
+
+================ IRQ-Fence RC2 (build 29) terminal demo ================
+ service: stopped   vector 153 owners: 0
+ 1. Start IRQ-Fence service and guard
+ 2. Run normal UART internal-loopback test
+ 3. Inject a controlled synthetic event storm
+ 4. Display live telemetry and token-bucket status
+ 5. Display fault detection and quarantine status
+ 6. Execute recovery and fault-latching tests
+ 7. Display persistent fault-history records
+ 8. Run the complete demonstration
+ 9. Run the regression test suite
+ 0. Exit
+choice: 
+----------------------------------------------------------------------
+== 0. Exit: clean up what this demo started
+----------------------------------------------------------------------
+   removed demo shared memory /dev/shmem/irqf.demo*; kept logs (/data/IRQ-Fence/demo/run) and fault records (/data/IRQ-Fence/var/demo)
+   vector 153 owners: 0; console: 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+
+>> option 0 result: PASS (rc 0) clean
+>>> M1(menu): PASS (expected rc 0, got 0)
+
+####################################################################
+## N2 missing binaries (IRQF_BIN=/nonexistent): option 3 must report BLOCKED (rc 2)
+####################################################################
+IRQ-Fence terminal demo, session 28
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7446MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /nonexistent:
+   MISSING  devc-irqf
+   MISSING  devc-irqf-test
+   MISSING  irqf-guard
+   MISSING  irqf-supervisor
+   MISSING  irqf-test-core
+   MISSING  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 0
+
+----------------------------------------------------------------------
+== 3. Controlled SYNTHETIC event storm
+----------------------------------------------------------------------
+   WHAT THIS IS: the IRQF_TEST build (devc-irqf-test -x) enables the PL011 TX interrupt and never clears
+   the interrupt causes. The PL011 then really asserts its level interrupt on vector 153 again and again,
+   so the kernel delivers REAL interrupts, but the fault itself is INJECTED in software.
+   It is NOT a physical/external interrupt storm (no wiring, no electrical fault, internal loopback only).
+   BLOCKED: required binary missing or not executable: /nonexistent/devc-irqf-test
+
+>> option 3 result: BLOCKED (rc 2) missing binary
+>>> N2: PASS (expected rc 2, got 2)
+
+####################################################################
+## N3 vector 153 held by a process the demo did not start: option 3 must refuse (rc 2) and leave it running
+####################################################################
+IRQ-Fence terminal demo, session 29
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7444MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 1
+
+----------------------------------------------------------------------
+== 3. Controlled SYNTHETIC event storm
+----------------------------------------------------------------------
+   WHAT THIS IS: the IRQF_TEST build (devc-irqf-test -x) enables the PL011 TX interrupt and never clears
+   the interrupt causes. The PL011 then really asserts its level interrupt on vector 153 again and again,
+   so the kernel delivers REAL interrupts, but the fault itself is INJECTED in software.
+   It is NOT a physical/external interrupt storm (no wiring, no electrical fault, internal loopback only).
+   BLOCKED: vector 153 (0x99) is attached by a process this demo did not start:
+23253039   1 data/IRQ-Fence/bin/devc-irqf 
+23253039   2 data/IRQ-Fence/bin/devc-irqf 
+23253039   3 data/IRQ-Fence/bin/devc-irqf 
+		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+   (the demo never stops processes it did not start)
+
+>> option 3 result: BLOCKED (rc 2) vector 153 not available
+>>> N3: PASS (expected rc 2, got 2)
+>>> N3-untouched: PASS (expected rc 0, got 0)
+foreign driver exited by itself, rc 0
+
+####################################################################
+## N4 no passwordless sudo (a 'sudo' that always fails, first in PATH): preflight must refuse (rc 2)
+####################################################################
+IRQ-Fence terminal demo, session 30
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7446MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+BLOCKED: passwordless 'sudo -n' is required (interrupt attach and physical memory need root)
+>>> N4: PASS (expected rc 2, got 2)
+
+####################################################################
+## N5 timeout handler of run(): driver asked to run 30 s, demo limit 3 s -> SIGTERM to that pid, orderly exit
+####################################################################
+$ sudo /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -d 30 -n /irqf.demo_to -m /data/IRQ-Fence/var/demo/timeout.rec
+!! TIMEOUT after 3 s: SIGTERM to pid 23756848 (started by this demo)
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.4 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=59 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=59 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=59 mean=0.46 us max=1.20 us
+devc-irqf: stat service pass (registers + FSM work)            n=59 min=0.3 mean=0.5 p50=0.4 p95=1.0 p99=1.2 max=1.2 us
+devc-irqf: PL011 MIS bits seen (OR) = 0x000
+devc-irqf: transition t=+    0.781 ms -> ARMED       strikes=0
+devc-irqf: transition t=+ 2963.249 ms -> STOPPING    strikes=0
+[exit 0]  (complete output kept in /data/IRQ-Fence/demo/run/val_timeout.log)
+run RC=0
+>>> N5: PASS (expected rc 0, got 0)
+
+####################################################################
+## FINAL STATE
+####################################################################
+>>> F1(build-29 binaries unchanged): PASS (expected rc 0, got 0)
+>>> F2(line released): PASS (expected rc 0, got 0)
+>>> F3(console intact): PASS (expected rc 0, got 0)
+>>> F4(no stray processes): PASS (expected rc 0, got 0)
+>>> F5(no demo shm left): PASS (expected rc 0, got 0)
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+CPU:AARCH64 Release:8.0.0  FreeMem:7447MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+
+==================== VALIDATION SUMMARY ====================
+
+PASS  O1  (expected rc 0, got 0)  menu option 1
+PASS  N1(already running)  (expected rc 0, got 0)  option 1 while the service runs: nothing started
+PASS  O4a(service)  (expected rc 0, got 0)  menu option 4
+PASS  O5a(service)  (expected rc 0, got 0)  menu option 5
+PASS  O2  (expected rc 0, got 0)  menu option 2
+PASS  O3  (expected rc 0, got 0)  menu option 3
+PASS  O4b(no service)  (expected rc 0, got 0)  menu option 4
+PASS  O5b(no service)  (expected rc 0, got 0)  menu option 5
+FAIL  O6  (expected rc 0, got 1)  menu option 6
+PASS  O7  (expected rc 0, got 0)  menu option 7
+FAIL  O9  (expected rc 0, got 1)  menu option 9
+FAIL  O8  (expected rc 0, got 1)  complete demonstration
+PASS  O0  (expected rc 0, got 0)  exit cleans up
+PASS  O0-check  (expected rc 0, got 0)  line released, demo shm removed
+PASS  M1(menu)  (expected rc 0, got 0)  menu loop: option 7, invalid input rejected, exit (menu rc 0)
+PASS  N2  (expected rc 2, got 2)  missing binary -> BLOCKED
+PASS  N3  (expected rc 2, got 2)  foreign owner -> BLOCKED
+PASS  N3-untouched  (expected rc 0, got 0)  the foreign driver was not signalled (still running)
+PASS  N4  (expected rc 2, got 2)  no sudo -> BLOCKED
+PASS  N5  (expected rc 0, got 0)  timeout -> SIGTERM -> driver stopped in order (exit 0)
+PASS  F1(build-29 binaries unchanged)  (expected rc 0, got 0)  sha256 of /data/IRQ-Fence/bin before == after
+PASS  F2(line released)  (expected rc 0, got 0)  0x99 owners: 0
+PASS  F3(console intact)  (expected rc 0, got 0)  0x7d still attached: 1
+PASS  F4(no stray processes)  (expected rc 0, got 0)  IRQ-Fence processes left: 0 (root-visible pidin)
+PASS  F5(no demo shm left)  (expected rc 0, got 0)  demo shm objects left: 0
+failures: 3
+VALIDATION: 3 FAILED
+[ssh exit 0]

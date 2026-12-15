@@ -1,0 +1,26 @@
+﻿# captured 2026-12-14T22:27:34.1262265+05:30
+# class: SYNTHETIC_FAULT_INJECTION (S1, run 2) after DD-04r + TIMER_PRECISE; IRQF_TEST build, UART2 loopback, TX interrupt never cleared, 6 s
+# script:
+#   date #   rm -f /data/IRQ-Fence/var/irqf_s1.rec; sudo -n rm -f /dev/shmem/irqf.s1 /dev/shmem/irqf.s1.tele #   sudo -n /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 6 -n /irqf.s1 -m /data/IRQ-Fence/var/irqf_s1.rec > /tmp/s1.txt 2>&1 & #   sleep 3 #   echo '### mid-run telemetry'; sudo -n od -A d -t x1 /dev/shmem/irqf.s1.tele | head -8 #   wait #   echo '### driver output'; cat /tmp/s1.txt #   echo '### mirror record'; ls -l /data/IRQ-Fence/var/; od -A d -t x1 /data/IRQ-Fence/var/irqf_s1.rec #   echo '### system ok'; sudo -n pidin irqs | grep 0x7d; pidin info | head -1
+Mon Dec 14 16:57:27 UTC 2026
+### mid-run telemetry
+0000000 fa 01 00 00 01 00 00 00 04 05 00 00 01 00 00 00
+0000016 0b ad 45 b1 7e 08 00 00 99 00 00 00 00 00 00 00
+0000032 94 00 00 00 00 00 00 00 28 00 00 00 00 00 00 00
+0000048 05 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00
+0000064 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+*
+0000104
+### driver output
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED [SYNTHETIC STUCK SOURCE]
+devc-irqf: final state=STOPPING strikes=5 irqs=153 passes=148 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+### mirror record
+total 0
+-rw-------  1 root root 32 2026-12-14 16:57 irqf_s1.rec
+0000000
+### system ok
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+CPU:AARCH64 Release:8.0.0  FreeMem:7432MB/8128MB BootTime:Dec 14 14:21:50 UTC 2026
+[stderr] od: /data/IRQ-Fence/var/irqf_s1.rec: Permission denied
+[ssh exit 0]

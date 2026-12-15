@@ -1,0 +1,3 @@
+# Target addresses in raw evidence
+
+Raw evidence is never edited. Files captured before 2026-12-15 (for example `env/pi_ssh_batchmode_probe.txt`, `env/pi_tcp22.txt`, and everything under `pi/`, `qnx_build/`, `qnx_test/`, `hw/`, `recovery/` and `rc1/`) were taken with the Pi at **192.168.137.50**; `.42` was an obsolete address that was never reached. From the second power loss onward (`recovery2/`) the Pi is at **192.168.137.82**. It is the same board and the same QNX 8.0.0 image (build string `2026/06/05-16:21:14EDT`; ed25519 host key unchanged, because the key login succeeded without a host-key warning).

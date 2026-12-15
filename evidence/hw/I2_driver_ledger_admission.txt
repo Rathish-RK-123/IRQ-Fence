@@ -1,0 +1,27 @@
+﻿# captured 2026-12-14T23:34:47.7796787+05:30
+# class: REAL_HARDWARE_INTERRUPT_TEST (I2/E8 integration, build 21): ledgerd (root, mode 600) + devc-irqf -l on vector 153; a second driver must be refused by the ledger BEFORE attaching; budget returns when the driver exits
+# script:
+#   D=/data/IRQ-Fence/bin; L=/dev/irqf/ledger #   sudo -n sh -c 'echo $$ > /tmp/ld.pid; exec /data/IRQ-Fence/bin/irqf-ledgerd' > /tmp/ld.txt 2>&1 & #   sleep 1; cat /tmp/ld.txt #   echo '### driver 1 (cpu 1, 40 us / 250 us = 16 %), loopback traffic, 4 s' #   sudo -n $D/devc-irqf -b fe201400 -i 153 -L -g 8 -d 4 -C 1 -l $L -n /irqf.i2 -m /data/IRQ-Fence/var/irqf_i2.rec > /tmp/i2a.txt 2>&1 & #   sleep 1 #   echo '### ledger while driver 1 runs'; sudo -n cat $L | grep -E 'cpu1|id=' #   echo '### driver 2 on the same cpu: must be refused by the ledger, before any attach' #   sudo -n $D/devc-irqf -b fe201400 -i 153 -L -d 1 -C 1 -l $L -n /irqf.i2b -m /data/IRQ-Fence/var/irqf_i2b.rec 2>&1 | grep -E 'ledger|InterruptAttach|state=' #   echo "driver 2 exit status: $?" #   sudo -n pidin irqs | grep 0x99 #   wait #   echo '### driver 1 output'; grep -E 'ledger|state=|final' /tmp/i2a.txt #   echo '### ledger after driver 1 exit'; sudo -n cat $L | grep -E 'cpu1|id='; cat /tmp/ld.txt #   sudo -n kill $(cat /tmp/ld.pid); sudo -n rm -f /dev/shmem/irqf.i2* #   echo "0x99 owners: $(sudo -n pidin irqs | grep -c 0x99)"; sudo -n pidin irqs | grep 0x7d
+irqf-ledgerd: serving /dev/irqf/ledger ncpu=4 cap_ppm=200000 mode=600 abilities dropped
+### driver 1 (cpu 1, 40 us / 250 us = 16 %), loopback traffic, 4 s
+### ledger while driver 1 runs
+cpu1 util_ppm=160000 cap_ppm=200000
+id=1 cpu=1 class=A cost_ns=40000 tau_ns=250000 tau_min_ns=250000 tau_max_ns=250000
+### driver 2 on the same cpu: must be refused by the ledger, before any attach
+devc-irqf: ledger /dev/irqf/ledger refused or unavailable (Resource busy): not starting
+driver 2 exit status: 0
+		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+### driver 1 output
+devc-irqf: ledger: last: ok admit id=1 util_ppm=160000 (cpu 1, 40000 ns per 250000 ns)
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: final state=STOPPING strikes=0 irqs=79 passes=159 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=80 u1_viol=0 rx_bytes=632 tx_bytes=640
+### ledger after driver 1 exit
+irqf-ledgerd: serving /dev/irqf/ledger ncpu=4 cap_ppm=200000 mode=600 abilities dropped
+irqf-ledgerd: descriptor closed, released 1 admission(s)
+0x99 owners: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+[stderr] cat: /dev/irqf/ledger: No such file or directory
+[stderr] kill: No such process (5685297)
+[ssh exit 0]
+
+# NOTE (added after capture; output above unchanged): (1) the script's bare 'wait' also waited for the backgrounded irqf-ledgerd and hung; Claude stopped that daemon (pid from /tmp/ld.pid, started by this test) from a second ssh session. So the 'ledger after driver 1 exit' cat ran after the daemon was gone, and the final kill found no process. The release on driver exit is shown by the daemon log line 'descriptor closed, released 1 admission(s)'. (2) 'driver 2 exit status: 0' is the status of grep in the pipeline, not of the driver; the driver printed 'not starting' and never attached (one 0x99 owner listed).

@@ -1,0 +1,38 @@
+# captured 2026-12-15T06:54:44.0356898+05:30
+# RC2 phase 0: RC1 preservation check on the Pi (read-only; an identical first run already created bin_prev/RC1_build25_20261215T012431Z but its output could not be saved because evidence/rc2 did not exist yet)
+# script:
+#   uname -a; pidin info | head -1
+#   cd /data/IRQ-Fence/release/RC1 && sha256sum IRQ-Fence-RC1.zip && cd IRQ-Fence-RC1 && sha256sum -c MANIFEST.sha256 > /tmp/m.txt 2>&1; echo "RC1 pi manifest rc=$? ok=$(grep -c ': OK$' /tmp/m.txt) notok=$(grep -vc ': OK$' /tmp/m.txt)"
+#   for f in bin/*; do cmp -s $f /data/IRQ-Fence/bin/$(basename $f) && echo "deployed SAME $f" || echo "deployed DIFF $f"; done
+#   cd ~/irqf && sha256sum -c /tmp/srcman.txt > /tmp/s.txt 2>&1; echo "pi ~/irqf vs RC1 src rc=$? ok=$(grep -c ': OK$' /tmp/s.txt)"
+#   ls -l /data/IRQ-Fence/bin_prev/RC1_build25_20261215T012431Z; sha256sum /data/IRQ-Fence/bin_prev/RC1_build25_20261215T012431Z/*
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7429MB/8128MB BootTime:Dec 15 01:14:35 UTC 2026
+412679176c100034a7ef60dc1774d244309f49fc0630a9b2dbfdb77e1da6d406  IRQ-Fence-RC1.zip
+RC1 pi manifest rc=0 ok=167 notok=0
+deployed SAME bin/devc-irqf
+deployed SAME bin/devc-irqf-test
+deployed SAME bin/irqf-guard
+deployed SAME bin/irqf-ledgerd
+deployed SAME bin/irqf-test-core
+deployed SAME bin/irqf-timing
+deployed SAME bin/pl011-peek
+pi ~/irqf vs RC1 src rc=0 ok=36
+total 1206
+-rwxr-xr-x  1 qnxuser qnxuser 151840 2026-12-14 19:27 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser 153656 2026-12-14 19:27 devc-irqf-test
+-rwxr-xr-x  1 qnxuser qnxuser  60272 2026-12-14 19:27 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser  64912 2026-12-14 19:27 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser 150816 2026-12-14 19:27 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser  23488 2026-12-14 19:27 irqf-timing
+-rwxr-xr-x  1 qnxuser qnxuser  13640 2026-12-14 19:27 pl011-peek
+e1e12f24af4cc08696dd184816fa4f6715375f0dc32a62206ac5733bfd059c6e  /data/IRQ-Fence/bin_prev/RC1_build25_20261215T012431Z/devc-irqf
+776fd45c89613b51b8d2b64f2d75d905d1f86145ea1758445060aec9d3bb699b  /data/IRQ-Fence/bin_prev/RC1_build25_20261215T012431Z/devc-irqf-test
+9f0defd32db4df782869dca8b3dc9e9d0411663b33ec0f8d2c920d80760cedb6  /data/IRQ-Fence/bin_prev/RC1_build25_20261215T012431Z/irqf-guard
+5176fe94fb241953db812806cfe6da83ef344a8aa27362984b0cf114cce60410  /data/IRQ-Fence/bin_prev/RC1_build25_20261215T012431Z/irqf-ledgerd
+a1d73c1315b061a2793b0bd9ff2b92a4f22d6ad331d51a7009c23c1a6672d26b  /data/IRQ-Fence/bin_prev/RC1_build25_20261215T012431Z/irqf-test-core
+a44e6924111e5782976cd80603f4016e422dae1ce93c665051d23e6c63afd431  /data/IRQ-Fence/bin_prev/RC1_build25_20261215T012431Z/irqf-timing
+e319434f6c6de8cb2a329f24cb30336744ca715194b1a4ad3a9f815242741210  /data/IRQ-Fence/bin_prev/RC1_build25_20261215T012431Z/pl011-peek
+[ssh exit 0]
+
+# Windows side (2026-12-15): RC1 dir manifest 167 entries, 0 bad; RC1 zip sha256 412679176c100034a7ef60dc1774d244309f49fc0630a9b2dbfdb77e1da6d406; full tree backup %USERPROFILE%\Documents\IRQ-Fence-backups\RC2_start_20261215-065429 (robocopy rc=1)

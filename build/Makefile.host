@@ -1,0 +1,24 @@
+# Host build of the portable core + host tests (Linux/WSL/MSYS2 gcc or clang).
+# NOT RUN: no C compiler on the Windows build host. Audit B1: the source list was
+# stale (it lacked the mirror, ledger protocol and ring), so it could not link; fixed.
+#   make -f build/Makefile.host test
+CC      ?= cc
+CFLAGS  ?= -std=c11 -O2 -g -Wall -Wextra -Wpedantic -Wshadow -Werror
+SAN     ?= -fsanitize=address,undefined
+SRC      = core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c \
+           telemetry/irqf_tele.c telemetry/irqf_mirror.c ledger/irqf_ledger.c \
+           ledger/irqf_ledger_proto.c uart/pl011.c uart/irqf_ring.c \
+           ledger/irqf_ledger_store.c supervisor/irqf_sup_fsm.c core/irqf_stats.c
+OUT      = out/host
+
+all: $(OUT)/test_core
+
+$(OUT)/test_core: $(SRC) tests/test_core.c
+	mkdir -p $(OUT)
+	$(CC) $(CFLAGS) $(SAN) -o $@ $(SRC) tests/test_core.c -lpthread
+
+test: $(OUT)/test_core
+	$(OUT)/test_core | tee $(OUT)/test_core.log
+
+clean:
+	rm -rf $(OUT)

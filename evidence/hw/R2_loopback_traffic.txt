@@ -1,0 +1,19 @@
+﻿# captured 2026-12-14T22:25:06.6012911+05:30
+# class: REAL_UART_HARDWARE_TEST (R2) UART2 internal loopback, 8 bytes per 50 ms, 10 s; telemetry read from /dev/shmem/irqf.r2.tele mid-run
+# script:
+#   date #   sudo -n /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -g 8 -d 10 -n /irqf.r2 -m /data/IRQ-Fence/var/irqf_r2.rec > /tmp/r2.txt 2>&1 & #   sleep 5 #   echo '### telemetry block mid-run (104 bytes, hex)'; sudo -n od -A d -t x1 /dev/shmem/irqf.r2.tele | head -8 #   wait #   echo '### driver output'; cat /tmp/r2.txt #   sudo -n pidin irqs | grep 0x7d
+Mon Dec 14 16:54:56 UTC 2026
+### telemetry block mid-run (104 bytes, hex)
+0000000 8e 01 00 00 01 00 00 00 00 00 00 00 00 00 00 00
+0000016 b8 cc 3f e6 5b 08 00 00 63 00 00 00 00 00 00 00
+0000032 c6 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0000048 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+*
+0000080 00 00 00 00 00 00 00 00 63 00 00 00 00 00 00 00
+0000096 00 00 00 00 00 00 00 00
+0000104
+### driver output
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: final state=STOPPING strikes=0 irqs=199 passes=399 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=200 u1_viol=0 rx_bytes=1592 tx_bytes=1600
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+[ssh exit 0]

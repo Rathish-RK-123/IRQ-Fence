@@ -1,0 +1,83 @@
+﻿# captured 2026-12-14T22:48:15.5016157+05:30
+# FINAL regression on deployed build 16 binaries: T1, R1, R2 g8, R3 g32, S1, S2 (mirror only + SIGHUP), S3 guard, S4 corrupt mirror; plus E11 ability-drop report
+# script:
+#   D=/data/IRQ-Fence/bin; V=/data/IRQ-Fence/var #   cksum $D/devc-irqf $D/devc-irqf-test $D/irqf-guard $D/irqf-test-core #   echo '########## T1 irqf-test-core'; $D/irqf-test-core | tail -1 #   sudo -n rm -f /dev/shmem/irqf.f* $V/irqf_f*.rec #   echo '########## R1 no traffic 3 s' #   sudo -n $D/devc-irqf -b fe201400 -i 153 -L -d 3 -n /irqf.f1 -m $V/irqf_f1.rec > /tmp/f1.txt 2>&1 & #   sleep 1; sudo -n pidin irqs | grep 0x99; wait; grep -E 'abilities|state=|last_reason|E3' /tmp/f1.txt #   echo '########## R2 8 B / 50 ms, 10 s' #   sudo -n $D/devc-irqf -b fe201400 -i 153 -L -g 8 -d 10 -n /irqf.f2 -m $V/irqf_f2.rec 2>&1 | grep -E 'state=|E3' #   echo '########## R3 32 B / 50 ms, 10 s' #   sudo -n $D/devc-irqf -b fe201400 -i 153 -L -g 32 -d 10 -n /irqf.f3 -m $V/irqf_f3.rec 2>&1 | grep -E 'state=|E3' #   echo '########## S1 synthetic stuck source, 3 s' #   sudo -n $D/devc-irqf-test -b fe201400 -i 153 -L -x -d 3 -n /irqf.f4 -m $V/irqf_f4.rec 2>&1 | grep -E 'trace|final|last_reason|re-delivery|lateness|persistence|transition' #   echo '########## S2 restart from mirror only, SIGHUP at 1 s, 3 s' #   sudo -n rm -f /dev/shmem/irqf.f4 /dev/shmem/irqf.f4.tele #   sudo -n sh -c "echo \$\$ > /tmp/f5.pid; exec $D/devc-irqf -b fe201400 -i 153 -L -d 3 -n /irqf.f4 -m $V/irqf_f4.rec" > /tmp/f5.txt 2>&1 & #   sleep 1; sudo -n kill -HUP $(cat /tmp/f5.pid); wait; grep -E 'state=|last_reason|transition' /tmp/f5.txt #   echo '########## S3 guard: SIGSEGV in SERVICE each run' #   sudo -n rm -f /dev/shmem/irqf.f6 /dev/shmem/irqf.f6.tele $V/irqf_f6.rec #   sudo -n $D/irqf-guard -n /irqf.f6 -m $V/irqf_f6.rec -r 6 -- $D/devc-irqf-test -b fe201400 -i 153 -L -K 3 -d 1 -n /irqf.f6 -m $V/irqf_f6.rec 2>&1 | grep -E 'irqf-guard|state=|last_reason' #   echo '########## S4 blank shm + junk mirror' #   sudo -n rm -f /dev/shmem/irqf.f7 /dev/shmem/irqf.f7.tele; sudo -n sh -c "printf 'IRQFjunkjunkjunkjunkjunkjunkjunk' > $V/irqf_f7.rec" #   sudo -n $D/devc-irqf -b fe201400 -i 153 -L -d 1 -n /irqf.f7 -m $V/irqf_f7.rec 2>&1 | grep -E 'CORRUPT|state=|last_reason' #   echo '########## cleanup of own shm objects; system state' #   sudo -n rm -f /dev/shmem/irqf.* #   echo "0x99 owners: $(sudo -n pidin irqs | grep -c 0x99)"; sudo -n pidin irqs | grep 0x7d; pidin info | head -1
+108862325 91536 /data/IRQ-Fence/bin/devc-irqf
+1511596319 96984 /data/IRQ-Fence/bin/devc-irqf-test
+882470583 38376 /data/IRQ-Fence/bin/irqf-guard
+2210267410 107056 /data/IRQ-Fence/bin/irqf-test-core
+########## T1 irqf-test-core
+125 passed, 0 failed
+########## R1 no traffic 3 s
+		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=61 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=61 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=61 mean=0.82 us max=1.30 us
+########## R2 8 B / 50 ms, 10 s
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: final state=STOPPING strikes=0 irqs=200 passes=401 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=201 u1_viol=0 rx_bytes=1600 tx_bytes=1608
+devc-irqf: service pass cost (E3, measured): n=401 mean=0.93 us max=1.72 us
+########## R3 32 B / 50 ms, 10 s
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: final state=STOPPING strikes=0 irqs=398 passes=598 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=200 u1_viol=0 rx_bytes=6368 tx_bytes=6400
+devc-irqf: service pass cost (E3, measured): n=598 mean=2.48 us max=5.43 us
+########## S1 synthetic stuck source, 3 s
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.909 ms after first IRQ; persisted 28.643 ms after first IRQ (irqs=32 passes=31 holds=8)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.438 ms after first IRQ; persisted 29.827 ms after first IRQ (irqs=62 passes=60 holds=16)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.433 ms after first IRQ; persisted 30.246 ms after first IRQ (irqs=92 passes=89 holds=24)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.440 ms after first IRQ; persisted 30.214 ms after first IRQ (irqs=122 passes=118 holds=32)
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.441 ms after first IRQ; persisted 30.238 ms after first IRQ (irqs=152 passes=147 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=152 passes=147 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: unmask->IRQ re-delivery: n=152 mean=24.6 us min=1.2 us max=608.2 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=130,17,5,0,0
+devc-irqf: timer lateness: n=39 mean=717.4 us max=987.9 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,39,0,0
+devc-irqf: latch record persistence (shm + mirror fsync): n=5 mean=23.29 ms max=23.80 ms
+devc-irqf: transition t=+    0.804 ms -> ARMED       strikes=0
+devc-irqf: transition t=+   30.046 ms -> QUARANTINED strikes=1
+devc-irqf: transition t=+  109.319 ms -> PROBING     strikes=1
+devc-irqf: transition t=+  139.740 ms -> QUARANTINED strikes=2
+devc-irqf: transition t=+  317.324 ms -> PROBING     strikes=2
+devc-irqf: transition t=+  348.167 ms -> QUARANTINED strikes=3
+devc-irqf: transition t=+  725.328 ms -> PROBING     strikes=3
+devc-irqf: transition t=+  756.141 ms -> QUARANTINED strikes=4
+devc-irqf: transition t=+ 1533.324 ms -> PROBING     strikes=4
+devc-irqf: transition t=+ 1564.162 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 3000.335 ms -> STOPPING    strikes=5
+########## S2 restart from mirror only, SIGHUP at 1 s, 3 s
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=40 holds=0 quarantines=0 probes=1 stale=0 early=0 unproductive=0 sentinel=40 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: transition t=+    2.065 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+  997.966 ms -> PROBING     strikes=0
+devc-irqf: transition t=+ 1062.740 ms -> ARMED       strikes=0
+devc-irqf: transition t=+ 3049.749 ms -> STOPPING    strikes=0
+########## S3 guard: SIGSEGV in SERVICE each run
+irqf-guard: spawned pid 14630962
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 1
+irqf-guard: spawned pid 14635058
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 2
+irqf-guard: spawned pid 14639154
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 3 -> LATCHED
+irqf-guard: spawned pid 14643250
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=5 crashes=3 precise_timer=1
+irqf-guard: driver exited (status 0), not restarting
+########## S4 blank shm + junk mirror
+devc-irqf: latch record CORRUPT (/data/IRQ-Fence/var/irqf_f7.rec); starting LATCHED
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=6 crashes=0 precise_timer=1
+########## cleanup of own shm objects; system state
+0x99 owners: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+CPU:AARCH64 Release:8.0.0  FreeMem:7428MB/8128MB BootTime:Dec 14 14:21:50 UTC 2026
+[ssh exit 0]

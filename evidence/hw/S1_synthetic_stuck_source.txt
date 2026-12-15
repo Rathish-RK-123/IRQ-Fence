@@ -1,0 +1,30 @@
+﻿# captured 2026-12-14T22:25:31.2866072+05:30
+# class: SYNTHETIC_FAULT_INJECTION (S1) IRQF_TEST build, UART2 loopback, TX interrupt never cleared (-x), 6 s
+# script:
+#   date #   rm -f /data/IRQ-Fence/var/irqf_s1.rec; sudo -n rm -f /dev/shmem/irqf.s1 /dev/shmem/irqf.s1.tele #   sudo -n /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 6 -n /irqf.s1 -m /data/IRQ-Fence/var/irqf_s1.rec > /tmp/s1.txt 2>&1 & #   sleep 3 #   echo '### mid-run: CPU of devc-irqf-test (pidin -p)'; sudo -n pidin -P devc-irqf-test -f aNJ 2>&1 | head -5 #   echo '### mid-run telemetry'; sudo -n od -A d -t x1 /dev/shmem/irqf.s1.tele | head -8 #   wait #   echo '### driver output'; cat /tmp/s1.txt #   echo '### mirror record'; ls -l /data/IRQ-Fence/var/; od -A d -t x1 /data/IRQ-Fence/var/irqf_s1.rec #   echo '### system ok'; sudo -n pidin irqs | grep 0x7d; pidin info | head -1
+Mon Dec 14 16:55:24 UTC 2026
+### mid-run: CPU of devc-irqf-test (pidin -p)
+     pid name               STATE          
+ 5013553 devc-irqf-test     RECEIVE        
+ 5013553 devc-irqf-test     SIGWAITINFO    
+ 5013553 devc-irqf-test     INTR           
+### mid-run telemetry
+0000000 7e 77 00 00 01 00 00 00 01 00 00 00 00 00 00 00
+0000016 bb 4c 18 06 62 08 00 00 96 2f 00 00 00 00 00 00
+0000032 a9 2f 00 00 00 00 00 00 ec 0b 00 00 00 00 00 00
+0000048 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+*
+0000080 00 00 00 00 00 00 00 00 10 00 00 00 00 00 00 00
+0000096 00 00 00 00 00 00 00 00
+0000104
+### driver output
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED [SYNTHETIC STUCK SOURCE]
+devc-irqf: final state=STOPPING strikes=0 irqs=23953 passes=23984 holds=5999 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=31 u1_viol=0 rx_bytes=24 tx_bytes=24
+### mirror record
+total 0
+0000000
+### system ok
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+CPU:AARCH64 Release:8.0.0  FreeMem:7432MB/8128MB BootTime:Dec 14 14:21:50 UTC 2026
+[stderr] od: /data/IRQ-Fence/var/irqf_s1.rec: No such file or directory
+[ssh exit 0]

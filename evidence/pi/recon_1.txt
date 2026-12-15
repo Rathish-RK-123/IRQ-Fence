@@ -1,0 +1,298 @@
+### date
+Mon Dec 14 16:47:08 UTC 2026
+### uname -a
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+### id
+uid=1000(qnxuser) gid=1000(qnxuser) groups=1000(qnxuser),27(sudo),2001(abuild),36(screen),521(sensor),522(gpio),523(mbox),524(spi),525(i2c)
+### pidin info
+CPU:AARCH64 Release:8.0.0  FreeMem:7436MB/8128MB BootTime:Dec 14 14:21:50 UTC 2026
+Processes: 5, Threads: 5
+Processor1: 1091555459 Cortex-A72 1500MHz FPU 
+Processor2: 1091555459 Cortex-A72 1500MHz FPU 
+Processor3: 1091555459 Cortex-A72 1500MHz FPU 
+Processor4: 1091555459 Cortex-A72 1500MHz FPU 
+### pidin irqs
+     pid tid name                                                                 
+ 1445927   1 usr/lib/ssh/sshd-session     
+ 1445929   1 bin/bash                     
+ 1536045   1 usr/lib/ssh/sshd-session     
+ 1536046   1 proc/boot/sh                 
+ 1577007   1 proc/boot/pidin              
+### pidin -f an
+     pid name                                                                             
+ 1445927 usr/lib/ssh/sshd-session                                                         
+ 1445929 bin/bash                                                                         
+ 1536045 usr/lib/ssh/sshd-session                                                         
+ 1536046 proc/boot/sh                                                                     
+ 1585199 proc/boot/pidin                                                                  
+### pidin arg (serial/console drivers)
+ 1593392 grep -i -E devc|ser|pl011|mini|console 
+### ls /dev
+bcm0_ctrl
+bcm1_ctrl
+bcm_p2pdev3_ctrl
+bpf
+console
+dri
+drisnd
+fsmgr
+fsnotify
+gpio
+hd0
+hd0t12
+hd0t178
+hd0t179
+i2c0
+i2c1
+io-hid
+io-sock
+io-spi
+mailbox
+mm-renderer
+mqueue
+mtouch
+name
+netmap
+null
+pci
+pf
+pfil
+pipe
+profiler
+ptyp0
+ptyp1
+ptyp2
+ptyp3
+ptyp4
+ptyp5
+ptyp6
+ptyp7
+random
+screen
+sem
+sensor
+ser1
+shmem
+slm-init
+slog
+slog2
+snd
+socket
+stderr
+stdin
+stdout
+tap
+text
+thermal
+thermal_ext
+tty
+ttyp0
+ttyp1
+ttyp2
+ttyp3
+ttyp4
+ttyp5
+ttyp6
+ttyp7
+tun
+udmabuf
+urandom
+usb
+vchiq
+vcio
+vcsm
+vmnet
+zero
+### ls -l /dev/ser*
+crw-rw-rw-  1 root root 4,   1 2026-12-14 16:47 /dev/ser1
+### ls /proc/boot
+ability
+build
+build.date
+cam-disk.so
+cat
+chkqnx6fs
+chmod
+dd
+devb-sdmmc-bcm2711
+devc-serminiuart
+devu-hcd-bcm2711-xhci.so
+diskimage
+echo
+expandfs.sh
+fdisk
+fs-dos.so
+fs-qnx6.so
+fs-qtd.so
+fsevmgr
+getconf
+getty
+grep
+io-blk.so
+io-usb-otg
+ksh
+ldqnx-64.so.2
+libc.so.6
+libcam.so.2
+libcrypto.so.3
+libexpat.so
+libexpat.so.2
+libfsnotify.so.1
+libgcc_s.so.1
+libjail.so.1
+libjson.so.1
+libm.so.3
+libncursesw.so
+libncursesw.so.1
+libpci.so.3.0
+libpci_hw_common.so
+libpci_hw_common.so.3.0
+libqcrypto.so.1.0
+libqh.so.1
+libregex.so.1
+libsecpol.so.1
+libslog2.so
+libslog2.so.1
+libslog2parse.so.1
+libslog2shim.so.1
+libsocket.so
+libsocket.so.4
+libusbdi.so.2
+libz.so.2
+ln
+ls
+mount
+mount_fs.sh
+on
+pci-server
+pci_bkwd_compat.so
+pci_bkwd_compat.so.3.0
+pci_cap-0x01.so
+pci_cap-0x01.so.3.0
+pci_cap-0x05.so
+pci_cap-0x05.so.3.0
+pci_cap-0x10.so
+pci_cap-0x10.so.3.0
+pci_cap-0x11.so
+pci_cap-0x11.so.3.0
+pci_debug2.so
+pci_debug2.so.3.0
+pci_hw-bcm2711-rpi4.so
+pci_hw-bcm2711-rpi4.so.3.0
+pci_patchup
+pci_server-buscfg-generic.so
+pci_server-buscfg-generic.so.3.0
+pci_server.cfg
+pci_slog2.so
+pci_slog2.so.3.0
+pci_strings.so
+pci_strings.so.3.0
+pidin
+procnto-smp-instr
+qcrypto-openssl-3.so
+qcrypto.conf
+qtd_public_key.pem
+rm
+rtc
+serial_console
+setconf
+setfacl
+sh
+shutdown
+sleep
+slm
+slm.cfg
+slmctl
+slog2info
+slogger2
+startup-script
+toybox
+umount
+updatefs.sh
+usb
+usb_start.sh
+waitfor
+### df -h
+ifs                          19M       19M         0     100%  /               
+/dev/hd0t179                 19G      1.4G       17G       8%  /data/          
+/dev/hd0t12                 800M       21M      778M       3%  /boot/          
+/dev/hd0t178                9.9G      3.7G      6.2G      38%  /usr/           
+/dev/hd0                     30G       30G         0     100%                  
+/dev/shmem                     0         0         0     100%  (/dev/shmem)    
+### mount
+ifs on / type ifs 
+/dev/hd0t179 on /data type qnx6 
+/dev/hd0t12 on /boot type dos (fat16) 
+/dev/hd0t178 on /usr type qnx6 
+/dev/shmem on /dev/shmem type shmem 
+### /data
+ls: /data/IRQ-Fence: No such file or directory
+drwxr-xr-x  6 root root 4096 1970-01-01 00:00 /data
+### tools
+ham: -
+hamctrl: -
+slay: /system/bin/slay
+pidin: /proc/boot/pidin
+shm_open: -
+use: /system/bin/use
+qcc: -
+gcc: /system/bin/gcc
+make: /system/bin/make
+sloginfo: -
+### use devc-serpl011
+'devc-serpl011' is not an executable file in PATH: '/proc/boot:/system/bin:/proc/boot:/system/lib:/system/lib/dll'.
+### sloginfo (tail)
+sh: <stdin>[21]: sloginfo: cannot execute - No such file or directory
+### pidin syspage=hwinfo (interrupt/serial entries)
+Header size=0x000000f0, Total Size=0x00001138, Version=2.0, #Cpu=4, Type=4353
+Section:hwinfo offset:0x00000d20 size:0x00000108
+  0) size:3 tag:3(Group) isize:3, iname:0(hw), owner:65535, kids:2
+  12) size:3 tag:17(Bus) isize:3, iname:9(unknown), owner:0, kids:3
+  24) size:4 tag:81(Device) isize:24, iname:75(genet), owner:0, kids:0
+     02 00 00 00
+  40) size:6 tag:88(location)
+     00 80 00 00 00 00 58 fd 00 00 00 00 00 00 00 00 00 00 00 00
+  64) size:2 tag:97(irq)
+     bd 00 00 00
+  72) size:6 tag:88(location)
+     00 80 00 00 00 00 58 fd 00 00 00 00 00 00 00 00 00 00 00 00
+  96) size:2 tag:97(irq)
+     be 00 00 00
+  104) size:4 tag:101(nicaddr)
+     06 00 00 00 2c cf 67 08 30 22 00 00
+  120) size:4 tag:81(Device) isize:13, iname:109(wdog), owner:12, kids:0
+     07 00 00 00
+  136) size:6 tag:88(location)
+     14 01 00 00 00 00 10 fe 00 00 00 00 00 00 00 00 00 00 00 00
+  160) size:3 tag:114(inputclk)
+     f4 01 00 00 01 00 00 00
+  172) size:4 tag:81(Device) isize:8, iname:123(wdt,options), owner:12, kids:0
+     00 00 00 00
+  188) size:2 tag:147(regname)
+     87 00 20 00
+  196) size:2 tag:147(regname)
+     9b 00 20 00
+  204) size:4 tag:81(Device) isize:11, iname:168(bcm2711-sdmmc), owner:12, kids:0
+     04 00 00 00
+  220) size:1 tag:182(pad)
+  224) size:6 tag:88(location)
+     00 00 00 fc 00 00 00 00 00 00 00 00 00 00 ff ff 00 00 00 00
+### pidin syspage=intrinfo
+Header size=0x000000f0, Total Size=0x00001138, Version=2.0, #Cpu=4, Type=4353
+Section:intrinfo offset:0x00000fd8 size:0x00000120 elsize:0x00000060
+  0) vector_base:00000000, #vectors:32, cascade_vector:7fffffff
+     cpu_intr_base:00000000, cpu_intr_stride:0, flags:0000, local_stride:32768
+      id => flags:0000, size:0030, rtn:ffffff80402060a8
+     eoi => flags:0000, size:0018, rtn:ffffff80402060d8
+     mask:ffffff80402060f0, unmask:ffffff8040206120, config:ffffff8040206150
+  1) vector_base:00000020, #vectors:224, cascade_vector:7fffffff
+     cpu_intr_base:00000000, cpu_intr_stride:0, flags:0000, local_stride:0
+      id => flags:0000, size:0010, rtn:ffffff8040206160
+     eoi => flags:0000, size:0018, rtn:ffffff8040206170
+     mask:ffffff8040206188, unmask:ffffff80402061bc, config:0000000000000000
+  2) vector_base:00000200, #vectors:32, cascade_vector:000000b4
+     cpu_intr_base:00000000, cpu_intr_stride:0, flags:0400, local_stride:0
+      id => flags:0800, size:0048, rtn:ffffff80402061f0
+     eoi => flags:1000, size:002c, rtn:ffffff8040206238
+     mask:ffffff8040206264, unmask:ffffff8040206294, config:0000000000000000
+### end

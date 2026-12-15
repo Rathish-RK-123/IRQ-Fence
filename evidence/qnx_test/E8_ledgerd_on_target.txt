@@ -1,0 +1,58 @@
+﻿# captured 2026-12-14T23:31:49.1013737+05:30
+# class: QNX_TARGET_SOFTWARE_TEST (E8) irqf-ledgerd resource manager on QNX 8.0: admit / refuse (atomic) / ownership / parse errors / release-on-close / release when a client is SIGKILLed. Test instance at /dev/irqf/ledger with -m 666 so qnxuser can be the client; daemon runs as root and is stopped at the end.
+# script:
+#   L=/dev/irqf/ledger #   sudo -n sh -c 'echo $$ > /tmp/ld.pid; exec /data/IRQ-Fence/bin/irqf-ledgerd -m 666' > /tmp/ld.txt 2>&1 & #   sleep 1; cat /tmp/ld.txt; ls -l $L #   echo '### 1. client A (fd 3) admits a class-A line on cpu1: 40 us per 250 us = 16 %' #   exec 3<>$L #   printf 'admit 1 A 40000 250000 250000' >&3; echo "write rc=$?"; cat <&3 #   echo '### 2. client B (fd 4) asks for the same: must be refused (EBUSY), nothing changed' #   exec 4<>$L #   printf 'admit 1 A 40000 250000 250000' >&4; echo "write rc=$?"; cat <&4 #   echo '### 3. client B tries to release A'"'"'s id 1: must fail (ENOENT)' #   printf 'release 1' >&4; echo "write rc=$?"; cat <&4 | head -1 #   echo '### 4. malformed commands' #   printf 'admit 9 A 1 2 3' >&4; echo "rc=$?"; printf 'bogus' >&4; echo "rc=$?"; cat <&4 | head -1 #   echo '### 5. class C on cpu1 squeezes into the remaining 4 % (1 % requested)' #   printf 'admit 1 C 10000 1000000 10000000' >&4; echo "write rc=$?"; cat <&4 #   echo '### 6. client A closes fd 3 -> its admission is released' #   exec 3<&- #   cat <&4 | grep -E 'cpu1|id=' #   echo '### 7. a client that is SIGKILLed while holding an admission' #   sh -c 'exec 5<>/dev/irqf/ledger; printf "admit 2 B 20000 250000 500000" >&5; sleep 30' & #   K=$!; sleep 1 #   echo "before kill:"; cat $L | grep -E 'cpu2|cpu=2' #   kill -9 $K; sleep 1 #   echo "after kill -9:"; cat $L | grep -E 'cpu2|cpu=2' #   exec 4<&- #   echo '### daemon log'; cat /tmp/ld.txt #   sudo -n kill $(cat /tmp/ld.pid); sleep 1 #   ls -l $L 2>&1
+irqf-ledgerd: serving /dev/irqf/ledger ncpu=4 cap_ppm=200000 mode=666 abilities dropped
+crw-rw-rw-  1 root root 0,   1 2026-12-14 18:01 /dev/irqf/ledger
+### 1. client A (fd 3) admits a class-A line on cpu1: 40 us per 250 us = 16 %
+write rc=0
+last: ok admit id=1 util_ppm=160000
+cpu0 util_ppm=0 cap_ppm=200000
+cpu1 util_ppm=160000 cap_ppm=200000
+cpu2 util_ppm=0 cap_ppm=200000
+cpu3 util_ppm=0 cap_ppm=200000
+id=1 cpu=1 class=A cost_ns=40000 tau_ns=250000 tau_min_ns=250000 tau_max_ns=250000
+### 2. client B (fd 4) asks for the same: must be refused (EBUSY), nothing changed
+write rc=1
+last: error 16 refused: no capacity, nothing changed
+cpu0 util_ppm=0 cap_ppm=200000
+cpu1 util_ppm=160000 cap_ppm=200000
+cpu2 util_ppm=0 cap_ppm=200000
+cpu3 util_ppm=0 cap_ppm=200000
+id=1 cpu=1 class=A cost_ns=40000 tau_ns=250000 tau_min_ns=250000 tau_max_ns=250000
+### 3. client B tries to release A's id 1: must fail (ENOENT)
+write rc=1
+last: error 2 id not owned by this descriptor
+### 4. malformed commands
+rc=1
+rc=1
+last: error 22 unknown command
+### 5. class C on cpu1 squeezes into the remaining 4 % (1 % requested)
+write rc=0
+last: ok admit id=2 util_ppm=170000
+cpu0 util_ppm=0 cap_ppm=200000
+cpu1 util_ppm=170000 cap_ppm=200000
+cpu2 util_ppm=0 cap_ppm=200000
+cpu3 util_ppm=0 cap_ppm=200000
+id=1 cpu=1 class=A cost_ns=40000 tau_ns=250000 tau_min_ns=250000 tau_max_ns=250000
+id=2 cpu=1 class=C cost_ns=10000 tau_ns=1000000 tau_min_ns=1000000 tau_max_ns=10000000
+### 6. client A closes fd 3 -> its admission is released
+### 7. a client that is SIGKILLed while holding an admission
+before kill:
+cpu2 util_ppm=80000 cap_ppm=200000
+id=3 cpu=2 class=B cost_ns=20000 tau_ns=250000 tau_min_ns=250000 tau_max_ns=500000
+after kill -9:
+cpu2 util_ppm=0 cap_ppm=200000
+### daemon log
+irqf-ledgerd: serving /dev/irqf/ledger ncpu=4 cap_ppm=200000 mode=666 abilities dropped
+irqf-ledgerd: descriptor closed, released 1 admission(s)
+irqf-ledgerd: descriptor closed, released 1 admission(s)
+irqf-ledgerd: descriptor closed, released 1 admission(s)
+ls: /dev/irqf/ledger: No such file or directory
+[stderr] printf: write: Resource busy
+[stderr] printf: write: No such file or directory
+[stderr] printf: write: Invalid argument
+[stderr] printf: write: Invalid argument
+[ssh exit 1]
+
+# NOTE (added after capture; output above unchanged): step 6 printed nothing because fd 4 was already at EOF after step 5's read (read is file-like; the offset rewinds only on write). This is a test-script error; see E8_ledgerd_step6_rerun.txt.

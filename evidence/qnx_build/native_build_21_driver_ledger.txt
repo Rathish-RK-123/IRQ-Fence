@@ -1,0 +1,32 @@
+﻿# captured 2026-12-14T23:33:09.6096702+05:30
+# build 21: devc-irqf -l/-c ledger admission (I2); rebuild, QNX_TARGET_SOFTWARE_TEST, deploy
+# script:
+#   cd ~/irqf && sh build/rebuild_deploy_native.sh; echo exit=$?
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS=-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-test-core core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c tests/test_core.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/devc-irqf core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c qnx/irqf_drv.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-guard guard/irqf_guard.c telemetry/irqf_record.c telemetry/irqf_mirror.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-ledgerd qnx/irqf_ledgerd.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c
++ set +x
+total 676
+-rwxr-xr-x  1 qnxuser qnxuser  99624 2026-12-14 18:03 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser  38552 2026-12-14 18:03 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser  64864 2026-12-14 18:03 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser 132864 2026-12-14 18:03 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser   9768 2026-12-14 16:51 pl011-peek
+IRQ-Fence host tests
+  bucket: 404 grants in 100 ms, worst 10 ms window 44 (bound 46)
+  stuck source quarantined at 1.810 ms after onset, passes=11 holds=8
+  stuck source, 1 ms timer tick: quarantined at 7.150 ms, passes=32 holds=8
+  mirror: absent/ok/bit-flip/truncated -> ABSENT/OK/CORRUPT/CORRUPT
+  seqlock stress: 1 writer + 3 readers, 636047 snapshots accepted, 0 torn/backwards
+157 passed, 0 failed
+2367705201 99624 /data/IRQ-Fence/bin/devc-irqf
+3981966268 100752 /data/IRQ-Fence/bin/devc-irqf-test
+2549520652 38552 /data/IRQ-Fence/bin/irqf-guard
+3837390687 64864 /data/IRQ-Fence/bin/irqf-ledgerd
+3613562954 132864 /data/IRQ-Fence/bin/irqf-test-core
+exit=0
+[ssh exit 0]

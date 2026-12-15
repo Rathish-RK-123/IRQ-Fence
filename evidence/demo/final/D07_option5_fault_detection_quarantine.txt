@@ -1,0 +1,65 @@
+﻿# captured 2026-12-15T10:33:35.8222772+05:30
+# Final demonstration step: 6. Fault detection and quarantine status: menu option 5. Command: sh tests/hw/final_demo_run.sh 5
+# script:
+#   cd ~/irqf && sh tests/hw/final_demo_run.sh 5
+IRQ-Fence terminal demo, session 93
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7424MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+   launcher: /data/IRQ-Fence/demo/bin/irqf-sigdfl (default SIGHUP/SIGTERM/SIGINT for every process the demo starts)
+vector 153 (0x99) owners now: 0
+
+----------------------------------------------------------------------
+== 5. Fault detection and quarantine status (read-only)
+----------------------------------------------------------------------
+-- the demo service is not running (option 1 starts it)
+-- PL011 UART2 registers, read-only (CR, IMSC = enabled sources, RIS = raw causes, MIS = masked causes, FR)
+0xfe201400+0x030 = 0x00000381
+0xfe201400+0x038 = 0x00000000
+0xfe201400+0x03c = 0x00000002
+0xfe201400+0x040 = 0x00000000
+0xfe201400+0x018 = 0x00000090
+-- interrupt ownership
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+-- most recent fault-injection runs of this demo (complete trace lines from their logs)
+   [storm] /data/IRQ-Fence/demo/run/storm.log
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 7.267 ms after first IRQ; persisted 56.772 ms after first IRQ (irqs=33 passes=32 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.357 ms after first IRQ; persisted 33.290 ms after first IRQ (irqs=63 passes=61 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.362 ms after first IRQ; persisted 36.344 ms after first IRQ (irqs=93 passes=90 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.349 ms after first IRQ; persisted 33.456 ms after first IRQ (irqs=123 passes=119 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.367 ms after first IRQ; persisted 33.502 ms after first IRQ (irqs=153 passes=148 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=153 passes=148 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   | devc-irqf: last_reason=1 crashes=0 precise_timer=1
+   [live] /data/IRQ-Fence/demo/run/live.log
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.788 ms after first IRQ; persisted 61.042 ms after first IRQ (irqs=32 passes=31 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.357 ms after first IRQ; persisted 36.584 ms after first IRQ (irqs=62 passes=60 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.344 ms after first IRQ; persisted 36.492 ms after first IRQ (irqs=92 passes=89 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.362 ms after first IRQ; persisted 36.300 ms after first IRQ (irqs=122 passes=118 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.327 ms after first IRQ; persisted 40.561 ms after first IRQ (irqs=152 passes=147 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=152 passes=147 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   | devc-irqf: last_reason=1 crashes=0 precise_timer=1
+   [recovery_a] /data/IRQ-Fence/demo/run/recovery_a.log
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 7.283 ms after first IRQ; persisted 56.044 ms after first IRQ (irqs=33 passes=32 holds=8)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.328 ms after first IRQ; persisted 34.552 ms after first IRQ (irqs=63 passes=61 holds=16)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.325 ms after first IRQ; persisted 34.754 ms after first IRQ (irqs=93 passes=90 holds=24)
+   | devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.332 ms after first IRQ; persisted 37.702 ms after first IRQ (irqs=123 passes=119 holds=32)
+   | devc-irqf: trace: LATCHED: contained (mask+source off) 6.328 ms after first IRQ; persisted 34.812 ms after first IRQ (irqs=153 passes=148 holds=40)
+   | devc-irqf: final state=STOPPING strikes=5 irqs=153 passes=148 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+   | devc-irqf: last_reason=1 crashes=0 precise_timer=1
+-- persisted fault records of this demo (on disk; a LATCHED record keeps the line latched across restarts)
+mirror /data/IRQ-Fence/var/demo/crash.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=3640.601 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/live.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=3842.748 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/recovery.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=3636.496 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/storm.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=3836.240 s (boot-relative)
+
+>> option 5 result: PASS (rc 0) status read
+STEP=5 EXIT=0 DURATION_S=1
+[ssh exit 0]

@@ -1,0 +1,54 @@
+﻿# captured 2026-12-15T00:55:20.7749749+05:30
+# RC1 DEFECT investigation: S1 under 4-core CPU load, full driver output; SCHED_SPORADIC (default) vs -F (plain FIFO 20)
+# script:
+#   D=/data/IRQ-Fence/bin; V=/data/IRQ-Fence/var
+#   for mode in "" "-F"; do
+#     echo "################ mode: ${mode:-SCHED_SPORADIC default}"
+#     : > /tmp/hogs; for c in 1 2 3 4; do sh -c 'while :; do :; done' & echo $! >> /tmp/hogs; done
+#     sudo -n rm -f /dev/shmem/irqf.t5 /dev/shmem/irqf.t5.tele $V/irqf_t5.rec
+#     sudo -n $D/devc-irqf-test -b fe201400 -i 153 -L -x -d 3 $mode -n /irqf.t5 -m $V/irqf_t5.rec 2>&1 | grep -vE ' evt '
+#     kill $(cat /tmp/hogs)
+#   done
+#   sudo -n rm -f /dev/shmem/irqf.t5 /dev/shmem/irqf.t5.tele
+#   echo "0x99 owners end: $(sudo -n pidin irqs | grep -c 0x99)"
+################ mode: SCHED_SPORADIC default
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED [SYNTHETIC STUCK SOURCE]
+devc-irqf: final state=STOPPING strikes=0 irqs=396 passes=451 holds=47 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=55 u1_viol=0 rx_bytes=24 tx_bytes=24
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=451 mean=0.63 us max=7.72 us
+devc-irqf: unmask->IRQ re-delivery: n=396 mean=4997.2 us min=2.9 us max=11023.1 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=216,0,0,0,180
+devc-irqf: timer lateness: n=47 mean=10750.6 us max=10771.4 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,0,0,47
+devc-irqf: PL011 MIS bits seen (OR) = 0x070
+devc-irqf: transition t=+  517.014 ms -> ARMED       strikes=0
+devc-irqf: transition t=+ 3024.991 ms -> STOPPING    strikes=0
+################ mode: -F
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED [SYNTHETIC STUCK SOURCE]
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.360 ms after first IRQ; persisted 36.205 ms after first IRQ (irqs=30 passes=29 holds=8)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.423 ms after first IRQ; persisted 34.267 ms after first IRQ (irqs=60 passes=58 holds=16)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.421 ms after first IRQ; persisted 34.112 ms after first IRQ (irqs=90 passes=87 holds=24)
+devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.433 ms after first IRQ; persisted 34.079 ms after first IRQ (irqs=120 passes=116 holds=32)
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.456 ms after first IRQ; persisted 34.547 ms after first IRQ (irqs=150 passes=145 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=150 passes=145 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=145 mean=0.84 us max=7.52 us
+devc-irqf: unmask->IRQ re-delivery: n=150 mean=25.8 us min=2.7 us max=604.7 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=117,28,5,0,0
+devc-irqf: timer lateness: n=39 mean=696.1 us max=965.0 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,1,38,0,0
+devc-irqf: latch record persistence (shm + mirror fsync): n=5 mean=28.22 ms max=29.84 ms
+devc-irqf: PL011 MIS bits seen (OR) = 0x070
+devc-irqf: transition t=+    0.696 ms -> ARMED       strikes=0
+devc-irqf: transition t=+   37.503 ms -> QUARANTINED strikes=1
+devc-irqf: transition t=+  108.628 ms -> PROBING     strikes=1
+devc-irqf: transition t=+  143.489 ms -> QUARANTINED strikes=2
+devc-irqf: transition t=+  316.625 ms -> PROBING     strikes=2
+devc-irqf: transition t=+  351.335 ms -> QUARANTINED strikes=3
+devc-irqf: transition t=+  724.630 ms -> PROBING     strikes=3
+devc-irqf: transition t=+  759.305 ms -> QUARANTINED strikes=4
+devc-irqf: transition t=+ 1532.614 ms -> PROBING     strikes=4
+devc-irqf: transition t=+ 1567.755 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 3049.645 ms -> STOPPING    strikes=5
+0x99 owners end: 0
+[ssh exit 0]

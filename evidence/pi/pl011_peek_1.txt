@@ -1,0 +1,4 @@
+﻿# READ-ONLY MMIO register dump (no DR read, no writes), run as root via sudo
+build_ok
+bash: line 1: 3010607 segmentation violation     sudo -n ./out/native/pl011-peek
+exit=139

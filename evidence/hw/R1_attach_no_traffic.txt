@@ -1,0 +1,13 @@
+﻿# captured 2026-12-14T22:23:38.3277612+05:30
+# class: REAL_HARDWARE_INTERRUPT_TEST (R1) UART2 fe201400, vector 153, internal loopback, no traffic, 3 s
+# script:
+#   date #   sudo -n /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -d 3 -n /irqf.r1 -m /data/IRQ-Fence/var/irqf_r1.rec > /tmp/r1.txt 2>&1 & #   sleep 1 #   echo '### pidin irqs during run (devc-irqf rows)' #   sudo -n pidin irqs | grep -A2 devc-irqf #   wait #   echo '### driver output'; cat /tmp/r1.txt #   echo '### console still owned'; sudo -n pidin irqs | grep -A1 serminiuart
+Mon Dec 14 16:53:36 UTC 2026
+### pidin irqs during run (devc-irqf rows)
+### driver output
+devc-irqf: no plausible PL011 at 0xfe201400
+### console still owned
+  135175   1 proc/boot/devc-serminiuart   
+  135175   2 proc/boot/devc-serminiuart   
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+[ssh exit 0]

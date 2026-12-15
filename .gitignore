@@ -1,0 +1,28 @@
+# Operating-system and editor clutter
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+*~
+.vscode/
+.idea/
+
+# Local build output and temporary files (the release binaries live in bin/ and ARE tracked)
+out/
+*.o
+*.obj
+*.tmp
+*.new
+
+# Never commit credentials or local secrets
+.ssh/
+id_rsa*
+id_ed25519*
+*.pem
+*.key
+*.p12
+.env
+.env.*
+# QNX binaries are not redistributed in the public repository (redistribution terms unconfirmed);
+# expected hashes: docs/BINARY_HASHES.md. The offline submission package carries them in bin/.
+/bin/

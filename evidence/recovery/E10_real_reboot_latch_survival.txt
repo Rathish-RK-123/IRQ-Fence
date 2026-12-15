@@ -1,0 +1,39 @@
+﻿# captured 2026-12-14T23:23:09.7397311+05:30
+# class: SYNTHETIC_FAULT_INJECTION (E10, REAL reboot: unplanned power loss at some point after 17:22 UTC, BootTime 17:42:52). Latch records written before the power loss; shm empty after boot. Records copied to /data/IRQ-Fence/var/pre_e10/ before use. Driver build 18 (cksums verified).
+# script:
+#   D=/data/IRQ-Fence/bin; V=/data/IRQ-Fence/var #   pidin info | head -1 #   echo "shm irqf objects after boot: $(ls /dev/shmem | grep -c irqf)" #   echo "0x99 owners before: $(sudo -n pidin irqs | grep -c 0x99)" #   sudo -n mkdir -p $V/pre_e10 && sudo -n cp -p $V/*.rec $V/pre_e10/ && sudo -n ls -l $V/pre_e10 #   cksum $D/devc-irqf #   echo '########## (a) irqf_s4.rec: latched, reason 1 DEFER_LIMIT, strikes 5 -> expect LATCHED, reason 1, no IRQs' #   sudo -n $D/devc-irqf -b fe201400 -i 153 -L -d 1 -n /irqf.e10a -m $V/irqf_s4.rec 2>&1 | grep -E 'CORRUPT|state=|last_reason' #   echo '########## (b) irqf_f6.rec: crash-latched by guard, reason 5, crashes 3 -> expect LATCHED, reason 5, crashes 3' #   sudo -n $D/devc-irqf -b fe201400 -i 153 -L -d 1 -n /irqf.e10b -m $V/irqf_f6.rec 2>&1 | grep -E 'CORRUPT|state=|last_reason' #   echo '########## (c) irqf_f7.rec: junk -> expect LATCHED reason 6' #   sudo -n $D/devc-irqf -b fe201400 -i 153 -L -d 1 -n /irqf.e10c -m $V/irqf_f7.rec 2>&1 | grep -E 'CORRUPT|state=|last_reason' #   echo '########## (d) irqf_s1.rec: unlatched (cleared by SIGHUP before power loss) -> expect ARMED' #   sudo -n $D/devc-irqf -b fe201400 -i 153 -L -d 1 -n /irqf.e10d -m $V/irqf_s1.rec 2>&1 | grep -E 'CORRUPT|state=|last_reason' #   echo '########## records unchanged by latched starts?' #   for f in irqf_s4 irqf_f6 irqf_f7 irqf_s1; do a=$(sudo -n cksum $V/$f.rec | cut -d' ' -f1,2); b=$(sudo -n cksum $V/pre_e10/$f.rec | cut -d' ' -f1,2); echo "$f now=[$a] before=[$b]"; done #   sudo -n rm -f /dev/shmem/irqf.e10* #   echo "0x99 owners after: $(sudo -n pidin irqs | grep -c 0x99)"; sudo -n pidin irqs | grep 0x7d
+CPU:AARCH64 Release:8.0.0  FreeMem:7432MB/8128MB BootTime:Dec 14 17:42:52 UTC 2026
+shm irqf objects after boot: 0
+0x99 owners before: 0
+total 0
+-rw-------  1 root root 32 2026-12-14 17:22 irqf_f4.rec
+-rw-------  1 root root 32 2026-12-14 17:22 irqf_f6.rec
+-rw-r--r--  1 root root 32 2026-12-14 17:22 irqf_f7.rec
+-rw-------  1 root root 32 2026-12-14 17:05 irqf_s1.rec
+-rw-------  1 root root 32 2026-12-14 17:13 irqf_s4.rec
+1947644636 91536 /data/IRQ-Fence/bin/devc-irqf
+########## (a) irqf_s4.rec: latched, reason 1 DEFER_LIMIT, strikes 5 -> expect LATCHED, reason 1, no IRQs
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=5 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+########## (b) irqf_f6.rec: crash-latched by guard, reason 5, crashes 3 -> expect LATCHED, reason 5, crashes 3
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=5 crashes=3 precise_timer=1
+########## (c) irqf_f7.rec: junk -> expect LATCHED reason 6
+devc-irqf: latch record CORRUPT (/data/IRQ-Fence/var/irqf_f7.rec); starting LATCHED
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=6 crashes=0 precise_timer=1
+########## (d) irqf_s1.rec: unlatched (cleared by SIGHUP before power loss) -> expect ARMED
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=20 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=20 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+########## records unchanged by latched starts?
+irqf_s4 now=[253737820 32] before=[253737820 32]
+irqf_f6 now=[337212150 32] before=[337212150 32]
+irqf_f7 now=[2190013383 32] before=[2190013383 32]
+irqf_s1 now=[372853880 32] before=[372853880 32]
+0x99 owners after: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+[ssh exit 0]

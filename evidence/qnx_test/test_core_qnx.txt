@@ -1,0 +1,10 @@
+﻿# class: QNX_TARGET_SOFTWARE_TEST
+# command: ./out/native/irqf-test-core (built by build/build_native.sh on target)
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Mon Dec 14 16:49:25 UTC 2026
+3661349959 97760 out/native/irqf-test-core
+IRQ-Fence host tests
+  bucket: 404 grants in 100 ms, worst 10 ms window 44 (bound 46)
+  stuck source quarantined at 1.810 ms after onset, passes=11 holds=8
+103 passed, 0 failed
+exit=0

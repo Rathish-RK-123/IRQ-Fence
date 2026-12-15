@@ -1,0 +1,41 @@
+﻿# captured 2026-12-15T09:56:34.7271106+05:30
+# Root-cause test for the validation failures O6/O9/O8: operator RESET (SIGHUP) to a LATCHED build-29 driver, with SIGHUP default (A) vs ignored via nohup (B) or trap '' HUP (C)
+# script:
+#   D=/data/IRQ-Fence/bin; B="-b fe201400 -i 153 -L"; V=/data/IRQ-Fence/var/demo; P=/tmp/ab
+#   echo "0x99 owners: $(sudo -n pidin irqs | grep -c 0x99)"
+#   latch() { sudo -n rm -f /dev/shmem/irqf.demo_ab* $V/ab.rec; sudo -n $D/devc-irqf-test $B -x -d 3 -n /irqf.demo_ab -m $V/ab.rec 2>&1 | grep 'trace: LATCHED'; sudo -n rm -f /dev/shmem/irqf.demo_ab*; }
+#   reset_try() { # $1 = label, $2 = prefix command
+#     $2 sudo -n sh -c 'echo $$ > /tmp/ab.pid; exec "$@"' sh $D/devc-irqf $B -d 4 -n /irqf.demo_ab -m $V/ab.rec > $P.$1.txt 2>&1 & X=$!
+#     sleep 1.5; p=$(cat /tmp/ab.pid); echo "[$1] SIGHUP -> pid $p ($(sudo -n pidin -p $p -f n | tail -1))"; sudo -n kill -HUP $p; wait $X; echo "[$1] driver exit $?"
+#     grep -E 'state=LATCHED|transition' $P.$1.txt | sed "s/^/[$1] /"; }
+#   echo "== A: SIGHUP NOT ignored (normal shell)"; latch; reset_try A ""
+#   echo "== B: started under nohup (SIGHUP ignored, inherited across sudo/exec)"; latch; reset_try B nohup
+#   echo "== C: SIGHUP ignored with trap '' HUP in a subshell"; latch; ( trap '' HUP; reset_try C "" )
+#   sudo -n rm -f /dev/shmem/irqf.demo_ab* /tmp/ab.pid; sudo -n mv $V/ab.rec $V/history/ab_signal_test.rec
+#   echo "0x99 owners: $(sudo -n pidin irqs | grep -c 0x99)"
+0x99 owners: 0
+== A: SIGHUP NOT ignored (normal shell)
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.349 ms after first IRQ; persisted 33.465 ms after first IRQ (irqs=150 passes=145 holds=40)
+[A] SIGHUP -> pid 24301614 (data/IRQ-Fence/bin/devc-irqf                                                     )
+[A] driver exit 0
+[A] devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+[A] devc-irqf: transition t=+    0.791 ms -> LATCHED     strikes=5
+[A] devc-irqf: transition t=+ 1510.511 ms -> PROBING     strikes=0
+[A] devc-irqf: transition t=+ 1581.187 ms -> ARMED       strikes=0
+[A] devc-irqf: transition t=+ 4049.209 ms -> STOPPING    strikes=0
+== B: started under nohup (SIGHUP ignored, inherited across sudo/exec)
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.329 ms after first IRQ; persisted 31.575 ms after first IRQ (irqs=150 passes=145 holds=40)
+[B] SIGHUP -> pid 24457262 (data/IRQ-Fence/bin/devc-irqf                                                     )
+[B] driver exit 0
+[B] devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+[B] devc-irqf: transition t=+    1.963 ms -> LATCHED     strikes=5
+[B] devc-irqf: transition t=+ 4048.141 ms -> STOPPING    strikes=5
+== C: SIGHUP ignored with trap '' HUP in a subshell
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.351 ms after first IRQ; persisted 33.407 ms after first IRQ (irqs=153 passes=148 holds=40)
+[C] SIGHUP -> pid 24608815 (data/IRQ-Fence/bin/devc-irqf                                                     )
+[C] driver exit 0
+[C] devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+[C] devc-irqf: transition t=+    1.798 ms -> LATCHED     strikes=5
+[C] devc-irqf: transition t=+ 4047.927 ms -> STOPPING    strikes=5
+0x99 owners: 0
+[ssh exit 0]

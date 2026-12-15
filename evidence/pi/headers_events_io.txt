@@ -1,0 +1,113 @@
+﻿# captured 2026-12-14T22:22:23.9846905+05:30
+# read-only header excerpts (authority tier 2: installed headers)
+# script:
+#   sed -n '425,460p' /usr/include/sys/neutrino.h #   echo ---- #   sed -n '565,580p' /usr/include/sys/neutrino.h #   echo ---- #   sed -n '240,265p' /usr/include/sys/siginfo.h #   echo ---- #   grep -n -i -E 'SIGEV_FLAG|REGISTER|UPDATEABLE|_NTO_SIGEV' /usr/include/sys/siginfo.h | head -30 #   echo ---- #   sed -n '843,850p' /usr/include/sys/neutrino.h
+#define _NTO_PF_NOEXEC_STACK    0x40000000u
+#define _NTO_PF_LOADER_PERMS    0x80000000u
+
+/*
+ * Thread Control commands
+ */
+#define _NTO_TCTL_IO_PRIV               1
+#define _NTO_TCTL_THREADS_HOLD          2
+#define _NTO_TCTL_THREADS_CONT          3
+#define _NTO_TCTL_RUNMASK               4
+#define _NTO_TCTL_ALIGN_FAULT           5
+#define _NTO_TCTL_RUNMASK_GET_AND_SET   6
+#define _NTO_TCTL_RUNMASK_GET_AND_SET_64    7
+#define _NTO_TCTL_ONE_THREAD_HOLD       8
+#define _NTO_TCTL_ONE_THREAD_CONT       9
+#define _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT   10
+#define _NTO_TCTL_NAME                  11
+// Available                            12
+// Available                            13
+#define _NTO_TCTL_IO                    14
+// Available                            15
+// Available                            16
+#define _NTO_TCTL_ADD_EXIT_EVENT        17
+#define _NTO_TCTL_DEL_EXIT_EVENT        18
+#define _NTO_TCTL_IO_LEVEL              19
+// Available                            20
+// Available                            21
+// Available                            22
+#define _NTO_TCTL_SIGSTACK              23
+#define _NTO_TCTL_TLS_SET_TP            24
+#define _NTO_TCTL_HYP_VCPU              25
+
+#define _NTO_TCTL_RESERVED              0x80000000u
+#define _NTO_TCTL_IO_LEVEL_INHERIT      0x40000000u
+
+#define _NTO_IO_LEVEL_NONE      1u
+----
+/* scoids are marked with this bit */
+#define _NTO_CONNECTION_SCOID   0x00010000U
+
+
+/* If the 2nd from top bit is set in the channel id, then it is a global channel. */
+#define _NTO_GLOBAL_CHANNEL     0x40000000
+
+/* MsgRegisterEvent special coid values */
+#define _NTO_REGEVENT_ALLOW_ANY_SERVER  (-1)
+#define _NTO_REGEVENT_ALLOW_SELF        (-2)
+
+/*
+ * Define flags of a timeout
+ * The first n bits are reserved for (1L << thp->state)
+ */
+#define _NTO_TIMEOUT_MASK       (((unsigned)1 << STATE_TIMEOUT_MAX) - 1u)
+----
+ * so any DVFS algorithm that might be running will know to bump the
+ * system to the highest performing point.
+ */
+# define SIGEV_MAKE_OVERDRIVE(__e)				\
+	((__e)->sigev_notify |= SIGEV_FLAG_OVERDRIVE)
+# define SIGEV_CLEAR_OVERDRIVE(__e)				\
+	((__e)->sigev_notify &= ~SIGEV_FLAG_OVERDRIVE)
+
+
+/* Mark the event indicating that the sigev_value field can updated by
+ * the server before the event is delivered.
+ */
+# define SIGEV_MAKE_UPDATEABLE(__e)				\
+	((__e)->sigev_notify |= SIGEV_FLAG_UPDATEABLE)
+# define SIGEV_CLEAR_UPDATEABLE(__e)			\
+	((__e)->sigev_notify &= ~SIGEV_FLAG_UPDATEABLE)
+
+/* Mark the event indicating that the if there is no thread to receive it
+ * do not queue the pulse.
+ */
+# define SIGEV_MAKE_NOQUEUE(__e)				\
+	((__e)->sigev_notify |= SIGEV_FLAG_NOQUEUE)
+# define SIGEV_CLEAR_NOQUEUE(__e)			\
+	((__e)->sigev_notify &= ~SIGEV_FLAG_NOQUEUE)
+
+/*
+----
+142:	((__e)->sigev_notify = SIGEV_SIGNAL | SIGEV_FLAG_SIVAL_INT,	\
+159:	((__e)->sigev_notify = SIGEV_SIGNAL_CODE | SIGEV_FLAG_SIVAL_INT,\
+178:	((__e)->sigev_notify = SIGEV_PULSE | SIGEV_FLAG_SIVAL_INT,	\
+214:# define SIGEV_FLAG_OVERDRIVE	0x00000200
+215:# define SIGEV_FLAG_UPDATEABLE	0x00000400
+216:# define SIGEV_FLAG_SIVAL_INT	0x00000800
+217:# define SIGEV_FLAG_NOQUEUE		0x00001000 //do not queue the pulse if no server to handle it.
+218:# define SIGEV_FLAG_HANDLE		0x00002000
+219:# define SIGEV_FLAG_CODE_UPDATEABLE	0x00004000
+244:	((__e)->sigev_notify |= SIGEV_FLAG_OVERDRIVE)
+246:	((__e)->sigev_notify &= ~SIGEV_FLAG_OVERDRIVE)
+252:# define SIGEV_MAKE_UPDATEABLE(__e)				\
+253:	((__e)->sigev_notify |= SIGEV_FLAG_UPDATEABLE)
+254:# define SIGEV_CLEAR_UPDATEABLE(__e)			\
+255:	((__e)->sigev_notify &= ~SIGEV_FLAG_UPDATEABLE)
+261:	((__e)->sigev_notify |= SIGEV_FLAG_NOQUEUE)
+263:	((__e)->sigev_notify &= ~SIGEV_FLAG_NOQUEUE)
+325:#define ILL_PRVREG	6	/* Privileged register */
+----
+extern int InterruptHookOverdriveEvent(const struct sigevent *__event, unsigned __flags);
+extern int InterruptAttachEvent(int __intr, const struct sigevent *__event, unsigned __flags);
+extern int InterruptAttachEvent_r(int __intr, const struct sigevent *__event, unsigned __flags);
+extern int InterruptAttachEventPriority(int intr, struct sigevent const * event,
+                                        unsigned prio, unsigned flags);
+extern int InterruptAttachEventPriority_r(int intr, struct sigevent const * event,
+                                          unsigned prio, unsigned flags);
+extern int InterruptAttachThread(int __intr, unsigned __flags);
+[ssh exit 0]

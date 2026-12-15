@@ -1,0 +1,18 @@
+# captured 2026-12-14T21:34:18.6101269+05:30
+gcc      NOT FOUND
+clang    NOT FOUND
+cl       NOT FOUND
+qcc      NOT FOUND
+make     NOT FOUND
+cmake    NOT FOUND
+git      NOT FOUND
+python   %USERPROFILE%\AppData\Local\Microsoft\WindowsApps\python.exe
+QNX_HOST= QNX_TARGET=
+
+Caption                                   Version   
+-------                                   -------   
+Microsoft Windows 11 Home Single Language 10.0.26300
+
+
+
+PSVersion 5.1.26100.10248

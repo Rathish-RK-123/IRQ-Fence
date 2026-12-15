@@ -1,0 +1,16 @@
+﻿# captured 2026-12-15T07:58:39.5165445+05:30
+# RC2 final: cc --analyze over every C source of build 29 (release and IRQF_TEST configurations); full analyser output for any file with a warning or nonzero rc
+# script:
+#   cd ~/irqf || exit 1
+#   mkdir -p /tmp/irqf_an
+#   n=0; w=0
+#   for f in core/*.c telemetry/*.c uart/*.c ledger/*.c supervisor/*.c qnx/*.c guard/*.c tools/*.c tests/test_core.c; do
+#     for d in "" "-DIRQF_TEST"; do
+#       out=$(cc -std=c11 -D_QNX_SOURCE $d --analyze -Xclang -analyzer-output=text -o /tmp/irqf_an/x.plist $f 2>&1); rc=$?
+#       n=$((n+1)); c=$(printf '%s' "$out" | grep -c 'warning:')
+#       w=$((w+c)); [ $rc -ne 0 -o $c -ne 0 ] && { echo "== $f $d rc=$rc warnings=$c"; printf '%s\n' "$out"; }
+#     done
+#   done
+#   echo "FINAL static analysis (build 29 source): $n analyses, $w warnings"
+FINAL static analysis (build 29 source): 44 analyses, 0 warnings
+[ssh exit 0]

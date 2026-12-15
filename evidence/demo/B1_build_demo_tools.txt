@@ -1,0 +1,19 @@
+﻿# captured 2026-12-15T09:44:23.0626938+05:30
+# Terminal demo: build of the read-only helper irqf-tele into /data/IRQ-Fence/demo/bin (build-29 bin/ untouched)
+# script:
+#   cd ~/irqf && sh tools/build_demo_tools.sh; echo "RC=$?"
+# demo tools build 19700101T001449Z QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# source sha256:
+31c48d8c5555b062d1ed6af2718f7064d29b6c68f16496ec6370218c8eb8d61b  tools/irqf_tele_dump.c
+77524c16aa42105839333d03fd978c3eb465434e05b85eff1572b510cadb06eb  core/irqf_fsm.c
+02da870c51019860dd581325fe825669344040d04513ae98b09fa1c5e6f877e0  core/irqf_bucket.c
+48790b46617ab493c435a0e8b592906d9c780ccdfe9286ed30c6bbf846d1253f  telemetry/irqf_tele.c
+822666201e79085e6847c5ad40834bf9f24e7b662ed790eacd7aad73ac35e5d0  telemetry/irqf_record.c
+c260870a8022e3f36787ff0af733bfaba261b331413cf81b21b6c995e7c8963c  telemetry/irqf_mirror.c
+35fa3638af33559112722fa537d2d3c1557c3516c16b3668137cf39d58e89333  /data/IRQ-Fence/demo/bin/irqf-tele
+BUILD_OK
+RC=0
+[stderr] + cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o /tmp/irqf-tele.new tools/irqf_tele_dump.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_tele.c telemetry/irqf_record.c telemetry/irqf_mirror.c
+[stderr] + rc=0
+[stderr] + set +x
+[ssh exit 0]

@@ -1,0 +1,40 @@
+﻿# captured 2026-12-15T09:48:12.1631358+05:30
+# Terminal demo validation: option 1 (start service + guard) on build 29
+# script:
+#   cd ~/irqf && sh tools/irqf-demo.sh 1; echo "DEMO_EXIT=$?"
+IRQ-Fence terminal demo, session 1
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7451MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 0
+
+----------------------------------------------------------------------
+== 1. Start IRQ-Fence service and guard (supervisor -> guard -> devc-irqf, UART2 internal loopback)
+----------------------------------------------------------------------
+   legitimate traffic: the driver's generator injects 8 bytes every 50 ms into the loopback (real RX interrupts)
+$ sudo /data/IRQ-Fence/bin/irqf-supervisor -n /irqf.demo_sup -w 1000 -- /data/IRQ-Fence/bin/irqf-guard -w 1000 -r 5 -n /irqf.demo -m /data/IRQ-Fence/var/demo/service.rec -- /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -g 8 -d 3600 -n /irqf.demo -m /data/IRQ-Fence/var/demo/service.rec
+   startup output so far:
+   | irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+   | irqf-supervisor: [RUNNING] guard started, pid 2490416 (start #1)
+   | irqf-guard: spawned pid 2490417
+   | devc-irqf: SCHED_FIFO prio 20
+   | devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+   | devc-irqf: PL011 loopback self-test ok: 1 byte in 84.4 us
+   | devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+   supervisor status region:
+state=RUNNING guard_pid=2490416 driver_pid=2490417 guard_hb=141 guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 last_end=normal stop (exit 0)
+   interrupt ownership:
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+
+>> option 1 result: PASS (rc 0) service RUNNING (supervisor pid 2482223); stays up until option 0, a line-using option, or 3600 s
+DEMO_EXIT=0
+[ssh exit 0]

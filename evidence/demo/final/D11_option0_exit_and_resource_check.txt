@@ -1,0 +1,33 @@
+﻿# captured 2026-12-15T10:36:07.4707542+05:30
+# Final demonstration step: Exit (menu option 0) and final resource check. Command: sh tests/hw/final_demo_run.sh end
+# script:
+#   cd ~/irqf && sh tests/hw/final_demo_run.sh end
+IRQ-Fence terminal demo, session 97
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7424MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+   launcher: /data/IRQ-Fence/demo/bin/irqf-sigdfl (default SIGHUP/SIGTERM/SIGINT for every process the demo starts)
+vector 153 (0x99) owners now: 0
+
+----------------------------------------------------------------------
+== 0. Exit: clean up what this demo started
+----------------------------------------------------------------------
+   removed demo shared memory /dev/shmem/irqf.demo*; kept logs (/data/IRQ-Fence/demo/run) and fault records (/data/IRQ-Fence/var/demo)
+   vector 153 owners: 0; console: 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+
+>> option 0 result: PASS (rc 0) clean
+--- final resource check
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 owners: 0
+IRQ-Fence processes: 0
+irqf shm objects: 0
+STEP=end EXIT=0 DURATION_S=1
+[ssh exit 0]

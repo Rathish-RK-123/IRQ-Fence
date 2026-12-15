@@ -1,0 +1,82 @@
+﻿# captured 2026-12-14T22:33:15.6842111+05:30
+# class: SYNTHETIC_FAULT_INJECTION (S1 run 9) first-episode event timeline
+# script:
+#   sudo -n rm -f /data/IRQ-Fence/var/irqf_s1.rec /dev/shmem/irqf.s1 /dev/shmem/irqf.s1.tele #   sudo -n /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 1 -n /irqf.s1 -m /data/IRQ-Fence/var/irqf_s1.rec > /tmp/s1e.txt 2>&1 #   grep -E 'trace|timer lateness' /tmp/s1e.txt; grep evt /tmp/s1e.txt | head -110
+devc-irqf: trace: QUARANTINED 45.754 ms after first IRQ of this episode (irqs=33 passes=32 holds=8)
+devc-irqf: trace: QUARANTINED 30.350 ms after first IRQ of this episode (irqs=63 passes=61 holds=16)
+devc-irqf: trace: QUARANTINED 30.318 ms after first IRQ of this episode (irqs=93 passes=90 holds=24)
+devc-irqf: trace: QUARANTINED 30.212 ms after first IRQ of this episode (irqs=123 passes=119 holds=32)
+devc-irqf: timer lateness: n=31 mean=721.1 us max=940.2 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,31,0,0
+devc-irqf: evt   0 t=+    2.696 ms I state=ARMED       holds=0 tokens=3 mis_after=0x000
+devc-irqf: evt   1 t=+    2.697 ms S state=ARMED       holds=0 tokens=3 mis_after=0x020
+devc-irqf: evt   2 t=+    2.715 ms I state=ARMED       holds=0 tokens=2 mis_after=0x000
+devc-irqf: evt   3 t=+    2.715 ms S state=ARMED       holds=0 tokens=2 mis_after=0x020
+devc-irqf: evt   4 t=+    2.729 ms I state=ARMED       holds=0 tokens=1 mis_after=0x000
+devc-irqf: evt   5 t=+    2.730 ms S state=ARMED       holds=0 tokens=1 mis_after=0x020
+devc-irqf: evt   6 t=+    2.744 ms I state=ARMED       holds=0 tokens=0 mis_after=0x000
+devc-irqf: evt   7 t=+    2.744 ms S state=ARMED       holds=0 tokens=0 mis_after=0x020
+devc-irqf: evt   8 t=+    2.758 ms I state=DEFERRED    holds=1 tokens=0 mis_after=0x000
+devc-irqf: evt   9 t=+    3.794 ms T state=ARMED       holds=1 tokens=3 mis_after=0x000
+devc-irqf: evt  10 t=+    3.801 ms S state=ARMED       holds=1 tokens=3 mis_after=0x020
+devc-irqf: evt  11 t=+    3.816 ms I state=ARMED       holds=1 tokens=2 mis_after=0x000
+devc-irqf: evt  12 t=+    3.816 ms S state=ARMED       holds=1 tokens=2 mis_after=0x020
+devc-irqf: evt  13 t=+    3.830 ms I state=ARMED       holds=1 tokens=1 mis_after=0x000
+devc-irqf: evt  14 t=+    3.830 ms S state=ARMED       holds=1 tokens=1 mis_after=0x020
+devc-irqf: evt  15 t=+    3.843 ms I state=ARMED       holds=1 tokens=0 mis_after=0x000
+devc-irqf: evt  16 t=+    3.844 ms S state=ARMED       holds=1 tokens=0 mis_after=0x020
+devc-irqf: evt  17 t=+    3.857 ms I state=DEFERRED    holds=2 tokens=0 mis_after=0x000
+devc-irqf: evt  18 t=+    4.811 ms T state=ARMED       holds=2 tokens=3 mis_after=0x000
+devc-irqf: evt  19 t=+    4.814 ms S state=ARMED       holds=2 tokens=3 mis_after=0x020
+devc-irqf: evt  20 t=+    4.829 ms I state=ARMED       holds=2 tokens=2 mis_after=0x000
+devc-irqf: evt  21 t=+    4.830 ms S state=ARMED       holds=2 tokens=2 mis_after=0x020
+devc-irqf: evt  22 t=+    4.844 ms I state=ARMED       holds=2 tokens=1 mis_after=0x000
+devc-irqf: evt  23 t=+    4.845 ms S state=ARMED       holds=2 tokens=1 mis_after=0x020
+devc-irqf: evt  24 t=+    4.858 ms I state=ARMED       holds=2 tokens=0 mis_after=0x000
+devc-irqf: evt  25 t=+    4.859 ms S state=ARMED       holds=2 tokens=0 mis_after=0x020
+devc-irqf: evt  26 t=+    4.872 ms I state=DEFERRED    holds=3 tokens=0 mis_after=0x000
+devc-irqf: evt  27 t=+    5.799 ms T state=ARMED       holds=3 tokens=2 mis_after=0x000
+devc-irqf: evt  28 t=+    5.800 ms S state=ARMED       holds=3 tokens=2 mis_after=0x020
+devc-irqf: evt  29 t=+    5.816 ms I state=ARMED       holds=3 tokens=2 mis_after=0x000
+devc-irqf: evt  30 t=+    5.817 ms S state=ARMED       holds=3 tokens=2 mis_after=0x020
+devc-irqf: evt  31 t=+    5.831 ms I state=ARMED       holds=3 tokens=1 mis_after=0x000
+devc-irqf: evt  32 t=+    5.832 ms S state=ARMED       holds=3 tokens=1 mis_after=0x020
+devc-irqf: evt  33 t=+    5.845 ms I state=ARMED       holds=3 tokens=0 mis_after=0x000
+devc-irqf: evt  34 t=+    5.845 ms S state=ARMED       holds=3 tokens=0 mis_after=0x020
+devc-irqf: evt  35 t=+    5.858 ms I state=DEFERRED    holds=4 tokens=0 mis_after=0x000
+devc-irqf: evt  36 t=+    6.800 ms T state=ARMED       holds=4 tokens=2 mis_after=0x000
+devc-irqf: evt  37 t=+    6.800 ms S state=ARMED       holds=4 tokens=2 mis_after=0x020
+devc-irqf: evt  38 t=+    6.814 ms I state=ARMED       holds=4 tokens=2 mis_after=0x000
+devc-irqf: evt  39 t=+    6.815 ms S state=ARMED       holds=4 tokens=2 mis_after=0x020
+devc-irqf: evt  40 t=+    6.828 ms I state=ARMED       holds=4 tokens=1 mis_after=0x000
+devc-irqf: evt  41 t=+    6.829 ms S state=ARMED       holds=4 tokens=1 mis_after=0x020
+devc-irqf: evt  42 t=+    6.842 ms I state=ARMED       holds=4 tokens=0 mis_after=0x000
+devc-irqf: evt  43 t=+    6.842 ms S state=ARMED       holds=4 tokens=0 mis_after=0x020
+devc-irqf: evt  44 t=+    6.855 ms I state=DEFERRED    holds=5 tokens=0 mis_after=0x000
+devc-irqf: evt  45 t=+    7.812 ms T state=ARMED       holds=5 tokens=3 mis_after=0x000
+devc-irqf: evt  46 t=+    7.813 ms S state=ARMED       holds=5 tokens=3 mis_after=0x020
+devc-irqf: evt  47 t=+    7.828 ms I state=ARMED       holds=5 tokens=2 mis_after=0x000
+devc-irqf: evt  48 t=+    7.829 ms S state=ARMED       holds=5 tokens=2 mis_after=0x020
+devc-irqf: evt  49 t=+    7.843 ms I state=ARMED       holds=5 tokens=1 mis_after=0x000
+devc-irqf: evt  50 t=+    7.843 ms S state=ARMED       holds=5 tokens=1 mis_after=0x020
+devc-irqf: evt  51 t=+    7.856 ms I state=ARMED       holds=5 tokens=0 mis_after=0x000
+devc-irqf: evt  52 t=+    7.857 ms S state=ARMED       holds=5 tokens=0 mis_after=0x020
+devc-irqf: evt  53 t=+    7.870 ms I state=DEFERRED    holds=6 tokens=0 mis_after=0x000
+devc-irqf: evt  54 t=+    8.797 ms T state=ARMED       holds=6 tokens=2 mis_after=0x000
+devc-irqf: evt  55 t=+    8.798 ms S state=ARMED       holds=6 tokens=2 mis_after=0x020
+devc-irqf: evt  56 t=+    8.816 ms I state=ARMED       holds=6 tokens=2 mis_after=0x000
+devc-irqf: evt  57 t=+    8.817 ms S state=ARMED       holds=6 tokens=2 mis_after=0x020
+devc-irqf: evt  58 t=+    8.835 ms I state=ARMED       holds=6 tokens=1 mis_after=0x000
+devc-irqf: evt  59 t=+    8.836 ms S state=ARMED       holds=6 tokens=1 mis_after=0x020
+devc-irqf: evt  60 t=+    8.850 ms I state=ARMED       holds=6 tokens=0 mis_after=0x000
+devc-irqf: evt  61 t=+    8.851 ms S state=ARMED       holds=6 tokens=0 mis_after=0x020
+devc-irqf: evt  62 t=+    8.868 ms I state=DEFERRED    holds=7 tokens=0 mis_after=0x000
+devc-irqf: evt  63 t=+    9.815 ms T state=ARMED       holds=7 tokens=3 mis_after=0x000
+devc-irqf: evt  64 t=+    9.816 ms S state=ARMED       holds=7 tokens=3 mis_after=0x020
+devc-irqf: evt  65 t=+    9.832 ms I state=ARMED       holds=7 tokens=2 mis_after=0x000
+devc-irqf: evt  66 t=+    9.833 ms S state=ARMED       holds=7 tokens=2 mis_after=0x020
+devc-irqf: evt  67 t=+    9.848 ms I state=ARMED       holds=7 tokens=1 mis_after=0x000
+devc-irqf: evt  68 t=+    9.849 ms S state=ARMED       holds=7 tokens=1 mis_after=0x020
+devc-irqf: evt  69 t=+    9.863 ms I state=ARMED       holds=7 tokens=0 mis_after=0x000
+devc-irqf: evt  70 t=+    9.863 ms S state=ARMED       holds=7 tokens=0 mis_after=0x020
+devc-irqf: evt  71 t=+    9.877 ms I state=QUARANTINED holds=0 tokens=0 mis_after=0x000
+[ssh exit 0]

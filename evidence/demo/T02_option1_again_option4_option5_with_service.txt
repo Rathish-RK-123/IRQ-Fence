@@ -1,0 +1,99 @@
+﻿# captured 2026-12-15T09:48:26.3108773+05:30
+# Terminal demo validation: option 1 while already running, then options 4 and 5 against the running service (build 29)
+# script:
+#   cd ~/irqf && sh tools/irqf-demo.sh 1; echo "DEMO_EXIT=$?"; sh tools/irqf-demo.sh 4; echo "DEMO_EXIT=$?"; sh tools/irqf-demo.sh 5; echo "DEMO_EXIT=$?"
+IRQ-Fence terminal demo, session 2
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7447MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 1  (the demo service)
+
+----------------------------------------------------------------------
+== 1. Start IRQ-Fence service and guard (supervisor -> guard -> devc-irqf, UART2 internal loopback)
+----------------------------------------------------------------------
+   already running (supervisor pid 2482223):
+state=RUNNING guard_pid=2490416 driver_pid=2490417 guard_hb=581 guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 last_end=normal stop (exit 0)
+
+>> option 1 result: PASS (rc 0) service already running; nothing started
+DEMO_EXIT=0
+IRQ-Fence terminal demo, session 3
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7446MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 1  (the demo service)
+
+----------------------------------------------------------------------
+== 4. Live telemetry and token-bucket status
+----------------------------------------------------------------------
+   source: the driver's seqlock telemetry block /irqf.demo*.tele in shared memory, read with irqf_tele_read();
+   rates are computed from consecutive real snapshots. Bucket parameters: driver defaults tau=250 us, burst=4.
+   build 29 publishes passes and holds (a hold = an interrupt arrived with NO token and was deferred);
+   the instantaneous token count is printed by the driver itself in its event timeline (tokens=N, below).
+-- the demo service is running: sampling it 5 x 1 s (legitimate traffic: holds should stay 0)
+[1134.250 s] state=ARMED strikes=0 reason=none irqs=255 passes=510 holds=0 quarantines=0 probes=0 sentinel=255 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=510
+[1135.250 s] state=ARMED strikes=0 reason=none irqs=275 passes=550 holds=0 quarantines=0 probes=0 sentinel=275 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=550
+          rates over 1.000 s: irqs/s=20.0 passes/s=40.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4004 passes in this interval (tau=250 us, B=4); observed 40
+[1136.250 s] state=ARMED strikes=0 reason=none irqs=295 passes=590 holds=0 quarantines=0 probes=0 sentinel=295 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=590
+          rates over 1.000 s: irqs/s=20.0 passes/s=40.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4004 passes in this interval (tau=250 us, B=4); observed 40
+[1137.250 s] state=ARMED strikes=0 reason=none irqs=315 passes=630 holds=0 quarantines=0 probes=0 sentinel=315 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=630
+          rates over 1.000 s: irqs/s=20.0 passes/s=40.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4004 passes in this interval (tau=250 us, B=4); observed 40
+[1138.250 s] state=ARMED strikes=0 reason=none irqs=335 passes=670 holds=0 quarantines=0 probes=0 sentinel=335 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=670
+          rates over 1.000 s: irqs/s=20.0 passes/s=40.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4004 passes in this interval (tau=250 us, B=4); observed 40
+shm latch record: none written yet
+
+>> option 4 result: PASS (rc 0) 5 consistent live snapshots of the running service
+DEMO_EXIT=0
+IRQ-Fence terminal demo, session 4
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7448MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 1  (the demo service)
+
+----------------------------------------------------------------------
+== 5. Fault detection and quarantine status (read-only)
+----------------------------------------------------------------------
+-- running service: live governor state, strikes, quarantines, reason
+[1138.750 s] state=ARMED strikes=0 reason=none irqs=345 passes=690 holds=0 quarantines=0 probes=0 sentinel=345 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=690
+shm latch record: none written yet
+-- supervisor status
+state=RUNNING guard_pid=2490416 driver_pid=2490417 guard_hb=827 guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 last_end=normal stop (exit 0)
+-- PL011 UART2 registers, read-only (CR, IMSC = enabled sources, RIS = raw causes, MIS = masked causes, FR)
+0xfe201400+0x030 = 0x00000381
+0xfe201400+0x038 = 0x00000450
+0xfe201400+0x03c = 0x00000002
+0xfe201400+0x040 = 0x00000000
+0xfe201400+0x018 = 0x00000090
+-- interrupt ownership
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+-- most recent fault-injection runs of this demo (complete trace lines from their logs)
+-- persisted fault records of this demo (on disk; a LATCHED record keeps the line latched across restarts)
+   no records yet (run options 3 or 6)
+
+>> option 5 result: PASS (rc 0) status read
+DEMO_EXIT=0
+[ssh exit 0]

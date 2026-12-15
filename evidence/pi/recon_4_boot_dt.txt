@@ -1,0 +1,87 @@
+### config.txt
+arm_64bit=1
+cmdline=startup.txt
+device_tree=bcm2711-rpi-4-b.dtb
+enable_uart=1
+force_turbo=1
+kernel=qnx_sdp.ifs
+
+max_framebuffers=2
+### slm.cfg grep
+9:  <SLM:component name="pci-server">
+11:    <SLM:command>pci-server</SLM:command>
+12:    <SLM:args>--aspace-enable --config=/proc/boot/pci_server.cfg</SLM:args>
+17:  <SLM:component name="pci-server-patchup">
+18:    <SLM:depend>pci-server</SLM:depend>
+26:    <SLM:depend>pci-server-patchup</SLM:depend>
+28:    <SLM:args>cam cam user=20:20 blk cache=64M,auto=partition,vnode=2000,ncache=2000,commit=low mem name=below1G sdio addr=0xfe340000,irq=158,timing=~hs:~ddr</SLM:args>
+55: <SLM:component name="devc">
+57:    <SLM:command>devc-serminiuart</SLM:command>
+59:    <SLM:waitfor wait="pathname">/dev/ser1</SLM:waitfor>
+78:  <SLM:component name="devc-pty">
+80:    <SLM:command>devc-pty</SLM:command>
+115:    <SLM:tty>/dev/ser1</SLM:tty>
+### devc in system/bin
+devc-pty
+devcrypto
+devcrypto.sym
+gpio-bcm2711
+gpioctrl
+rpi_gpio
+### dtb strings uart/serial
+!/soc/serial@7e201800
+'/soc/serial@7e201a00
+)/soc/gpio@7e200000/uart1-gpio32
+-/soc/serial@7e201400
+/soc/gpio@7e200000/uart0-ctsrts-gpio16
+/soc/gpio@7e200000/uart0-ctsrts-gpio30
+/soc/gpio@7e200000/uart0-ctsrts-gpio38
+/soc/gpio@7e200000/uart0-gpio14
+/soc/gpio@7e200000/uart0-gpio32
+/soc/gpio@7e200000/uart0-gpio36
+/soc/gpio@7e200000/uart1-ctsrts-gpio16
+/soc/gpio@7e200000/uart1-gpio14
+/soc/gpio@7e200000/uart1_bt_pins
+/soc/gpio@7e200000/uart1_pins
+/soc/gpio@7e200000/uart3-ctsrts-gpio6
+/soc/gpio@7e200000/uart4-ctsrts-gpio10
+/soc/gpio@7e200000/uart4-gpio8
+/soc/gpio@7e200000/uart5-ctsrts-gpio14
+/soc/gpio@7e200000/uart5-gpio12
+/soc/serial@7e201000
+/soc/serial@7e201000/bluetooth
+/soc/serial@7e201400
+/soc/serial@7e201600
+/soc/serial@7e215040
+/soc/serial@7e215040/bluetooth
+/uartclk
+5/soc/serial@7e201600
+6/soc/gpio@7e200000/uart1-ctsrts-gpio30
+=/soc/serial@7e201800
+=/soc/serial@7e215040
+E/soc/serial@7e201000
+E/soc/serial@7e201a00
+F/soc/gpio@7e200000/uart2_pins
+J/soc/gpio@7e200000/uart1-gpio40
+Q/soc/gpio@7e200000/uart3_pins
+W/soc/gpio@7e200000/uart1-ctsrts-gpio42
+\/soc/gpio@7e200000/uart2-gpio0
+\/soc/gpio@7e200000/uart4_pins
+arm,pl011
+brcm,bcm2835-aux-uart
+### sudo fuser ser1
+crw-rw-rw-  1 root root 4,   1 2026-12-14 16:47 /dev/ser1
+### which strings od hexdump in32
+strings: /system/bin/strings
+od: /system/bin/od
+hexdump: /system/bin/hexdump
+in32: -
+out32: -
+xxd: /system/bin/xxd
+### clang version
+QNX clang version 22.1.8
+Target: aarch64-unknown-qnx
+### libc headers c11 stdatomic
+ls: /usr/include/stdatomic.h: No such file or directory
+/usr/lib/llvm22/lib/clang/22/include/stdatomic.h
+### end

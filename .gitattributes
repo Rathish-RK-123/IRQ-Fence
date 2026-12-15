@@ -1,0 +1,4 @@
+# Store every file byte-for-byte (no line-ending conversion), so MANIFEST.sha256 validates after a clone.
+* -text
+bin/** binary
+*.pdf binary

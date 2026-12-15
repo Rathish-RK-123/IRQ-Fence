@@ -1,0 +1,13 @@
+# Windows-side integrity verification 2026-12-15 10:25:45Z on <PC> (paths relative to the project)
+PASS  W1-RC1-zip-hash  release/IRQ-Fence-RC1.zip sha256 412679176c100034a7ef60dc1774d244309f49fc0630a9b2dbfdb77e1da6d406 (recorded at release: 412679176c100034a7ef60dc1774d244309f49fc0630a9b2dbfdb77e1da6d406)
+PASS  W2-RC1-manifest-zip-extract  167 OK, 0 bad
+PASS  W2-RC1-manifest-folder  167 OK, 0 bad
+PASS  W1-RC2-zip-hash  release/IRQ-Fence-RC2.zip sha256 5328f9d3663d16e225da5ff0d24bb91acdf0892afbb678d687740aff00f625ba (recorded at release: 5328f9d3663d16e225da5ff0d24bb91acdf0892afbb678d687740aff00f625ba)
+PASS  W2-RC2-manifest-zip-extract  222 OK, 0 bad
+PASS  W2-RC2-manifest-folder  222 OK, 0 bad
+PASS  W3-source-windows-equals-pi  Pi ~/irqf files: 57; identical on Windows: 57; different: 0; missing: 0
+   Windows source files not on the Pi: 0 
+PASS  W4-RC2-package-bin-equals-deployed  0 differences
+   demo addendum zip sha256 e0307c548f099254852e2f6d6b6ae43751f9f34887fd071cda55e031bd20fbc7
+failures: 0
+WINDOWS INTEGRITY: ALL PASS

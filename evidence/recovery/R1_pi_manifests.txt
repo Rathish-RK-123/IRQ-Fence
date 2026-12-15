@@ -1,0 +1,104 @@
+﻿# captured 2026-12-14T23:22:16.6922302+05:30
+# POST-POWER-LOSS manifests (read-only): sha256 where available + cksum of ~/irqf and /data/IRQ-Fence; latch records dumped
+# script:
+#   for c in sha256sum sha256 openssl md5sum; do printf "%s: " $c; command -v $c || echo none; done #   H="" #   if command -v sha256sum >/dev/null 2>&1; then H="sha256sum"; elif command -v openssl >/dev/null 2>&1; then H="openssl dgst -sha256 -r"; fi #   echo "### hash tool: ${H:-none}" #   echo '### ~/irqf manifest (sha256)' #   cd ~/irqf && find . -type f | sort | while read f; do if [ -n "$H" ]; then $H "$f"; fi; done #   echo '### ~/irqf manifest (cksum, size)' #   find . -type f | sort | xargs cksum #   echo '### /data/IRQ-Fence/bin (sha256 + cksum)' #   cd /data/IRQ-Fence/bin && for f in *; do [ -n "$H" ] && $H "$f"; done; cksum * #   echo '### latch records (root 0600, read via sudo)' #   for f in /data/IRQ-Fence/var/*.rec; do echo "--- $f"; sudo -n od -A d -t x1 "$f"; done
+sha256sum: /system/bin/sha256sum
+sha256: none
+openssl: /system/bin/openssl
+md5sum: /system/bin/md5sum
+### hash tool: sha256sum
+### ~/irqf manifest (sha256)
+bf60bc126478d5a06ea721754bc4349e98e2159657af39acc1b603dcc8b041da  ./build/Makefile.host
+0a97bd08049de5fb94f20e3b1c7db24a8f6807e3f63c7b654f3a06fe3210b575  ./build/Makefile.qnx
+b1899b980d292ce466baff746b0da9de0e15e5a9dff9d93a43ac928959ace845  ./build/build_native.sh
+d4708b724cdb20d42f818d235281f65dce675e4f40e2f0a160f591621f653dcd  ./build/build_qnx.ps1
+ac39bfa47983b41ac17520739f6fc0e8b368e5f4ffef787aba29b25b7dbf4227  ./build/deploy.ps1
+35531002b46eb63c9e541ef625958660e627a3c17508e8a5f63df74b0789be48  ./build/rebuild_deploy_native.sh
+209fbeaf61c422754a2d6c61bdca12af9b3efff2c918aca9f4e0b73997272e78  ./build/recon_pi.sh
+36841f9aea2145afdf255fb98fdff01dbbe8ca7f12eea2c010d843ce1b6d1f03  ./core/irqf_bucket.c
+f97ee3d50b5d4c64228abdf199c334dc281c71c73e0bd76f6fedd5e6232262dd  ./core/irqf_bucket.h
+19b120fb2f21872033ccf3a87e7d599745791addda13f2920beec9eb4a53b5ad  ./core/irqf_fsm.c
+8555deb2b756a5fbaaec20285ff15172c8d6d190063945f34bf58e073cecc396  ./core/irqf_fsm.h
+bece562f560551e1964d82c1d90013af2befa45f1f0cdb6b78f5abbc68b0b2bb  ./guard/irqf_guard.c
+e1ebc61c3d50846a495d95a0a94876cba3d5e6e1c45049bc7742ec5ec9613622  ./ledger/irqf_ledger.c
+b461e0bab7a5128126b3f22ac8b21a3a95f43c410b47d1678ae27447b0b8954d  ./ledger/irqf_ledger.h
+f31642bf9d411c2595c8d6475ce40dfd6833c1c05b145d70761d2e0bb0634df1  ./out/native/devc-irqf
+b7469cf2f309ff0203e2b9742725843f706a9a598938a7a9904c200662974389  ./out/native/irqf-guard
+a6871d5ad94435d8b02ffb7555768e81bee5d4172ca5bb487e6f87e12aab07c3  ./out/native/irqf-test-core
+a3cfe8cbf0106e28520001048ed28ae52a5183968420f30b53f5a8bdc8b015d3  ./out/native/pl011-peek
+3c1b72dd9b023a587d86d47882d11331c58ba16ec2b5002f58828c7cac0dca7b  ./out/test/devc-irqf-test
+645a1cca0d891b97e9d8acb340dd3e9b7ba1fea018027399aa47f49b9cc1cd67  ./qnx/irqf_drv.c
+c260870a8022e3f36787ff0af733bfaba261b331413cf81b21b6c995e7c8963c  ./telemetry/irqf_mirror.c
+6e8236c0b04a83564bda83c8e488a4cde6df314f4f1c712ed143db7201e381bb  ./telemetry/irqf_mirror.h
+77e75d7de903756fcfddaa39e50b0b06ed2d017b1af97f30a935b6294701e5e1  ./telemetry/irqf_record.c
+44c67d5852177ceee77b458c042a6a946c4e442fe4ac29387f9f8be7001c4361  ./telemetry/irqf_record.h
+4cba91377a629626d970406ce47ef8348ccc61a343c03d552f9520882db75da0  ./telemetry/irqf_tele.c
+d8b5026dffda84cf464f31b229747d6d03b1b00f30b7fe709ccc802473cbce07  ./telemetry/irqf_tele.h
+a6583a74927a2352fb81ae7f3836168e56199d376c7aba749af8747b06da5c44  ./tests/model/irqf_model.py
+791a7fb7a891b94b2cb237317f405cb0593f0482f4d6d5583576798a8e6fe93a  ./tests/test_core.c
+f72d569bed637489fb9621205ee0b79d825a4055de91643b90ade52cea9608a4  ./tools/pl011_peek.c
+4ec6199f650b24f536fd166c5f7b444b76ac9024ddefe2d273a55eaa23b47536  ./uart/pl011.c
+4369a385e181ec0b0496079882bca58b8765829f84022b7f7a9a2d51137de653  ./uart/pl011.h
+### ~/irqf manifest (cksum, size)
+3139509783 693 ./build/Makefile.host
+4266484828 1300 ./build/Makefile.qnx
+3725162054 882 ./build/build_native.sh
+2184184070 2440 ./build/build_qnx.ps1
+1647843004 1978 ./build/deploy.ps1
+86110439 982 ./build/rebuild_deploy_native.sh
+864001528 1403 ./build/recon_pi.sh
+3455862327 1511 ./core/irqf_bucket.c
+1564993792 1376 ./core/irqf_bucket.h
+2254933918 11179 ./core/irqf_fsm.c
+3092662997 6432 ./core/irqf_fsm.h
+7826855 5370 ./guard/irqf_guard.c
+1556231251 5058 ./ledger/irqf_ledger.c
+4236996687 2106 ./ledger/irqf_ledger.h
+1947644636 91536 ./out/native/devc-irqf
+882470583 38376 ./out/native/irqf-guard
+1600909675 107056 ./out/native/irqf-test-core
+530987415 9768 ./out/native/pl011-peek
+1017320440 96984 ./out/test/devc-irqf-test
+2122107336 30347 ./qnx/irqf_drv.c
+4061252468 1787 ./telemetry/irqf_mirror.c
+1518954824 965 ./telemetry/irqf_mirror.h
+2878313417 2664 ./telemetry/irqf_record.c
+1635217970 2604 ./telemetry/irqf_record.h
+2663462028 1368 ./telemetry/irqf_tele.c
+1452530760 1343 ./telemetry/irqf_tele.h
+2731133474 17764 ./tests/model/irqf_model.py
+3827360296 17442 ./tests/test_core.c
+2345072924 2066 ./tools/pl011_peek.c
+1856118655 3911 ./uart/pl011.c
+3672540037 3333 ./uart/pl011.h
+### /data/IRQ-Fence/bin (sha256 + cksum)
+f31642bf9d411c2595c8d6475ce40dfd6833c1c05b145d70761d2e0bb0634df1  devc-irqf
+3c1b72dd9b023a587d86d47882d11331c58ba16ec2b5002f58828c7cac0dca7b  devc-irqf-test
+b7469cf2f309ff0203e2b9742725843f706a9a598938a7a9904c200662974389  irqf-guard
+a6871d5ad94435d8b02ffb7555768e81bee5d4172ca5bb487e6f87e12aab07c3  irqf-test-core
+1947644636 91536 devc-irqf
+1017320440 96984 devc-irqf-test
+882470583 38376 irqf-guard
+1600909675 107056 irqf-test-core
+### latch records (root 0600, read via sudo)
+--- /data/IRQ-Fence/var/irqf_f4.rec
+0000000 49 52 51 46 01 00 00 00 00 00 00 00 00 00 00 00
+0000016 4a f0 6a db d4 09 00 00 42 1b 00 00 00 00 00 00
+0000032
+--- /data/IRQ-Fence/var/irqf_f6.rec
+0000000 49 52 51 46 01 00 01 05 02 00 00 00 00 00 03 00
+0000016 a1 39 60 8c d5 09 00 00 a0 30 00 00 00 00 00 00
+0000032
+--- /data/IRQ-Fence/var/irqf_f7.rec
+0000000 49 52 51 46 6a 75 6e 6b 6a 75 6e 6b 6a 75 6e 6b
+0000016 6a 75 6e 6b 6a 75 6e 6b 6a 75 6e 6b 6a 75 6e 6b
+0000032
+--- /data/IRQ-Fence/var/irqf_s1.rec
+0000000 49 52 51 46 01 00 00 00 00 00 00 00 00 00 00 00
+0000016 2e e5 c3 e4 f4 08 00 00 e8 17 00 00 00 00 00 00
+0000032
+--- /data/IRQ-Fence/var/irqf_s4.rec
+0000000 49 52 51 46 01 00 01 01 04 00 00 00 05 00 00 00
+0000016 09 58 60 90 57 09 00 00 94 20 00 00 00 00 00 00
+0000032
+[ssh exit 0]

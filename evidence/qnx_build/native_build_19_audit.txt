@@ -1,0 +1,29 @@
+﻿# captured 2026-12-14T23:26:38.9283131+05:30
+# build 19: audit fixes A1 (atomic seqlock payload), A2 (atomic phase), A3 (bitwise CRC), L1 (error-path detach), L3 (crash quiesce handler); rebuild, QNX_TARGET_SOFTWARE_TEST, deploy
+# script:
+#   cd ~/irqf && sh build/rebuild_deploy_native.sh; echo exit=$?
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS=-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-test-core core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c ledger/irqf_ledger.c tests/test_core.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/devc-irqf core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c qnx/irqf_drv.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-guard guard/irqf_guard.c telemetry/irqf_record.c telemetry/irqf_mirror.c
++ set +x
+total 498
+-rwxr-xr-x  1 qnxuser qnxuser  94488 2026-12-14 17:56 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser  38552 2026-12-14 17:56 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser 111944 2026-12-14 17:56 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser   9768 2026-12-14 16:51 pl011-peek
+IRQ-Fence host tests
+  bucket: 404 grants in 100 ms, worst 10 ms window 44 (bound 46)
+  stuck source quarantined at 1.810 ms after onset, passes=11 holds=8
+  stuck source, 1 ms timer tick: quarantined at 7.150 ms, passes=32 holds=8
+  mirror: absent/ok/bit-flip/truncated -> ABSENT/OK/CORRUPT/CORRUPT
+  seqlock stress: 1 writer + 3 readers, 570478 snapshots accepted, 0 torn/backwards
+133 passed, 0 failed
+1905673457 94488 /data/IRQ-Fence/bin/devc-irqf
+3355878579 95808 /data/IRQ-Fence/bin/devc-irqf-test
+2549520652 38552 /data/IRQ-Fence/bin/irqf-guard
+3447737967 111944 /data/IRQ-Fence/bin/irqf-test-core
+exit=0
+[ssh exit 0]

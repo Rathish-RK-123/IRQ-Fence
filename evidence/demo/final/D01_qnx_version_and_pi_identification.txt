@@ -1,0 +1,28 @@
+﻿# captured 2026-12-15T10:32:53.2024096+05:30
+# Final demonstration step: 1. QNX version and Raspberry Pi identification. Command: sh tests/hw/final_demo_run.sh id
+# script:
+#   cd ~/irqf && sh tests/hw/final_demo_run.sh id
+$ uname -a
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+$ pidin info
+CPU:AARCH64 Release:8.0.0  FreeMem:7427MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+Processes: 6, Threads: 6
+Processor1: 1091555459 Cortex-A72 1500MHz FPU 
+Processor2: 1091555459 Cortex-A72 1500MHz FPU 
+Processor3: 1091555459 Cortex-A72 1500MHz FPU 
+Processor4: 1091555459 Cortex-A72 1500MHz FPU 
+$ sudo -n pidin irqs   (interrupt owners: console 0x7d; 0x99 must be free)
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+$ ls -l /data/IRQ-Fence/bin
+total 1636
+-rwxr-xr-x  1 qnxuser qnxuser 181360 2026-12-15 02:09 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser 183536 2026-12-15 02:09 devc-irqf-test
+-rwxr-xr-x  1 qnxuser qnxuser  62352 2026-12-15 02:09 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser  95456 2026-12-15 02:09 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser  38608 2026-12-15 02:09 irqf-supervisor
+-rwxr-xr-x  1 qnxuser qnxuser 219376 2026-12-15 02:09 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser  23528 2026-12-15 02:09 irqf-timing
+-rwxr-xr-x  1 qnxuser qnxuser  20288 2026-12-15 02:09 pl011-clkprobe
+-rwxr-xr-x  1 qnxuser qnxuser  13640 2026-12-15 02:09 pl011-peek
+STEP=id EXIT=0 DURATION_S=0
+[ssh exit 0]

@@ -1,0 +1,128 @@
+﻿# captured 2026-12-15T06:55:24.5273844+05:30
+# RC2: read-only investigation of io-char, serial drivers, analysis and trace tools on the target
+# script:
+#   echo "=== io-char libraries / headers"; find / \( -name '*io-char*' -o -name '*iochar*' -o -name 'libio_char*' \) 2>/dev/null | head -20
+#   ls /usr/include/sys/ 2>/dev/null | grep -iE 'char|tty|ser|termios' ; ls /usr/include | grep -iE 'termios|tty'
+#   echo "=== serial drivers present"; ls /proc/boot /system/bin /system/sbin /usr/sbin /sbin 2>/dev/null | grep -iE '^devc-' | sort -u
+#   for d in $(ls /proc/boot /system/bin /system/sbin 2>/dev/null | grep -E '^devc-' | sort -u); do p=$(command -v $d); [ -n "$p" ] && { echo "-- $p"; ls -l $p; use $p 2>&1 | head -3; }; done
+#   echo "=== libraries referenced by devc-serminiuart"; p=$(command -v devc-serminiuart || ls /proc/boot/devc-serminiuart 2>/dev/null); echo "path=$p"; strings $p 2>/dev/null | grep -iE '\.so|io-char|ttc|tto|devctl|chario' | head -20
+#   echo "=== all shared libs"; ls /proc/boot/*.so* /system/lib/*.so* /usr/lib/*.so* /lib/*.so* 2>/dev/null | xargs -n1 basename 2>/dev/null | sort -u | tr '\n' ' '; echo
+#   echo "=== static libs"; ls /usr/lib/*.a /system/lib/*.a 2>/dev/null | head -40
+#   echo "=== termios/tcsetattr in libc"; echo '#include <termios.h>
+#   int main(void){struct termios t; return tcgetattr(0,&t);}' > /tmp/tt.c && cc -o /tmp/tt /tmp/tt.c && echo "termios compiles+links"
+#   echo "=== static analyzer"; echo 'int f(int *p){ if(!p) return *p; return 0; }' > /tmp/sa.c; cc --analyze -o /tmp/sa.plist /tmp/sa.c; echo "analyze rc=$?"; ls -l /tmp/sa.plist 2>&1
+#   cc -fsanitize=undefined -c /tmp/sa.c -o /tmp/sa.o 2>&1 | head -2; cc -fsanitize=address -c /tmp/sa.c -o /tmp/sa.o 2>&1 | head -2; cc -fsanitize=thread -c /tmp/sa.c -o /tmp/sa.o 2>&1 | head -2; cc -fstack-protector-strong -D_FORTIFY_SOURCE=2 -O2 -c /tmp/sa.c -o /tmp/sa.o && echo "stack-protector/fortify OK"
+#   echo "=== trace tools"; for c in tracelogger traceprinter kev tracectrl slog2info sloginfo dumper gdb lldb valgrind clang-tidy scan-build; do printf "%s: " $c; command -v $c || echo absent; done
+#   ls /usr/include/sys/trace.h /usr/include/sys/tracectl.h 2>&1
+=== io-char libraries / headers
+/data/IRQ-Fence/release/RC1/IRQ-Fence-RC1/evidence/pi/recon_5_ham_iochar_resmgr.txt
+inttypes.h
+sgtty.h
+termios.h
+=== serial drivers present
+devc-pty
+devc-serminiuart
+-- /system/bin/devc-pty
+-r-xr-xr-x  1 root root 87064 2026-09-02 20:56 /system/bin/devc-pty
+devc-pty - Pseudo-terminal driver
+
+devc-pty [options] &
+-- /proc/boot/devc-serminiuart
+-r-xr-xr-x  1 root root 69632 2025-12-10 18:51 /proc/boot/devc-serminiuart
+devc-serminiuart - Serial driver for Mini UART
+
+devc-serminiuart [options] [port[,irq]] &
+=== libraries referenced by devc-serminiuart
+path=/proc/boot/devc-serminiuart
+/usr/lib/ldqnx-64.so.2
+iofunc_devctl_default
+libsecpol.so.1
+libc.so.6
+libgcc_s.so.1
+io-char: timer_tick - Calling check_drain for %s
+io-char (%s): time_ms %u ticks %u delta %u remainder %u 
+io-char: Failed to duplicate device name for %s logging
+io-char: Allocation of %s logging buffer failed (%d)
+io-char: %s logging to %s enabled for %s
+io-char: Failed to open %s logging file %s for %s - %s
+io-char: %s logging disabled for %s
+io-char: Unable to create dispatch structure
+io-char: Unable to attach event pulse
+io-char: Unable to attach timer pulse
+io-char: Unable to intialize tty lock
+io-char: Unable to attach channel and connection
+io-char: obuf size must be greater then %d, setting obuf to min size of %d
+io-char: Logging directory pathname too long, using /dev/shmem
+io-char: failed to connect to SMMU Manager
+=== all shared libs
+
+=== static libs
+/system/lib/libPolly.a
+/system/lib/libPollyISL.a
+/system/lib/libSDL2.a
+/system/lib/libSDL2_net.a
+/system/lib/libSDL2_test.a
+/system/lib/libSDL2_ttf.a
+/system/lib/libSDL2main.a
+/system/lib/libSDL3.a
+/system/lib/libSDL3_test.a
+/system/lib/libatomic.a
+/system/lib/libc.a
+/system/lib/libcS.a
+/system/lib/libcatalog.a
+/system/lib/libcatalogS.a
+/system/lib/libdevcr-ioctlS.a
+/system/lib/libdl.a
+/system/lib/libdrmS.a
+/system/lib/libdrm_amdgpuS.a
+/system/lib/libdrm_intelS.a
+/system/lib/libdrm_nouveauS.a
+/system/lib/libelf.a
+/system/lib/libelfS.a
+/system/lib/libforksafe_mutex.a
+/system/lib/libgcc.a
+/system/lib/libgcc_eh.a
+/system/lib/libhiddi.a
+/system/lib/libipsec.a
+/system/lib/liblocale.a
+/system/lib/libm-sve.a
+/system/lib/libm-sveS.a
+/system/lib/libm.a
+/system/lib/libmS.a
+/system/lib/libpcre2-16.a
+/system/lib/libpcre2-32.a
+/system/lib/libpcre2-8.a
+/system/lib/libpcre2-posix.a
+/system/lib/libpthread.a
+/system/lib/libqcrypto_pluginS.a
+/system/lib/libregex.a
+/system/lib/libregexS.a
+=== termios/tcsetattr in libc
+termios compiles+links
+=== static analyzer
+analyze rc=0
+-rw-r--r--  1 qnxuser qnxuser 6004 2026-12-15 01:25 /tmp/sa.plist
+cc: error: unsupported option '-fsanitize=undefined' for target 'aarch64-unknown-qnx'
+cc: error: unsupported option '-fsanitize=address' for target 'aarch64-unknown-qnx'
+cc: error: unsupported option '-fsanitize=thread' for target 'aarch64-unknown-qnx'
+stack-protector/fortify OK
+=== trace tools
+tracelogger: /system/bin/tracelogger
+traceprinter: absent
+kev: absent
+tracectrl: absent
+slog2info: /proc/boot/slog2info
+sloginfo: absent
+dumper: /system/bin/dumper
+gdb: /system/bin/gdb
+lldb: absent
+valgrind: absent
+clang-tidy: absent
+scan-build: /system/bin/scan-build
+ls: /usr/include/sys/tracectl.h: No such file or directory
+/usr/include/sys/trace.h
+[stderr] /tmp/sa.c:1:30: warning: Dereference of null pointer (loaded from variable 'p') [core.NullDereference]
+[stderr]     1 | int f(int *p){ if(!p) return *p; return 0; }
+[stderr]       |                              ^~
+[stderr] 1 warning generated.
+[ssh exit 1]

@@ -1,0 +1,121 @@
+﻿# captured 2026-12-15T10:34:08.5268692+05:30
+# Final demonstration step: 8. Persistent fault-record inspection: menu option 7. Command: sh tests/hw/final_demo_run.sh 7
+# script:
+#   cd ~/irqf && sh tests/hw/final_demo_run.sh 7
+IRQ-Fence terminal demo, session 95
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7424MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+   launcher: /data/IRQ-Fence/demo/bin/irqf-sigdfl (default SIGHUP/SIGTERM/SIGINT for every process the demo starts)
+vector 153 (0x99) owners now: 0
+
+----------------------------------------------------------------------
+== 7. Persistent fault-history records
+----------------------------------------------------------------------
+   Each record (32 bytes, CRC-16, written with tmp+fsync+rename) holds the CURRENT latch state of one line:
+   latched flag, reason, strikes, crashes and a save sequence number. It is not an event log; the demo keeps
+   every earlier record in /data/IRQ-Fence/var/demo/history instead of overwriting it, and appends the real transition lines of each run
+   to /data/IRQ-Fence/var/demo/history.log.
+-- current records (/data/IRQ-Fence/var/demo)
+mirror /data/IRQ-Fence/var/demo/crash.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=3866.004 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/live.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=3842.748 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/recovery.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=3861.741 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/storm.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=3836.240 s (boot-relative)
+-- earlier records (/data/IRQ-Fence/var/demo/history)
+mirror /data/IRQ-Fence/var/demo/history/ab_signal_test.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1621.233 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/crash.13.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1532.378 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/crash.17.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1789.223 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/crash.19.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1949.738 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/crash.23.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1992.007 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/crash.27.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=2119.851 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/crash.29.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=2281.306 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/crash.33.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=2323.739 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/crash.37.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=3439.298 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/crash.39.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=3597.044 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/crash.43.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=3640.601 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/crash.5.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1215.401 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/crash.9.rec: magic ok, seq=2 latched=1 reason=5(crashes) strikes=0 crashes=3 t=1359.221 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.1.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1176.397 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.11.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1520.169 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.15.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1775.195 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.21.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1937.387 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.25.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=2106.112 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.3.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1250.166 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.31.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=2269.084 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.35.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=3425.454 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.41.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=3584.849 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/live.7.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1345.744 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.12.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1524.695 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.16.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=1784.752 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.18.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=1945.403 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.22.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=1987.814 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.26.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=2115.532 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.28.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=2277.108 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.32.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=2319.429 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.36.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=3435.091 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.38.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=3592.960 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.4.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=1211.281 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.42.rec: magic ok, seq=0 latched=0 reason=0(none) strikes=0 crashes=0 t=3636.496 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/recovery.8.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1351.547 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/storm.10.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1515.881 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/storm.14.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1770.715 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/storm.2.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1171.413 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/storm.20.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1932.852 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/storm.24.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=2101.069 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/storm.30.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=2264.968 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/storm.34.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=3420.546 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/storm.40.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=3580.543 s (boot-relative)
+mirror /data/IRQ-Fence/var/demo/history/storm.6.rec: magic ok, seq=4 latched=1 reason=1(defer-limit) strikes=5 crashes=0 t=1341.242 s (boot-relative)
+-- transition log (/data/IRQ-Fence/var/demo/history.log, last 40 lines of 765)
+   | [session 92 live] devc-irqf: transition t=+  110.484 ms -> PROBING     strikes=1
+   | [session 92 live] devc-irqf: transition t=+  147.658 ms -> QUARANTINED strikes=2
+   | [session 92 live] devc-irqf: transition t=+  318.487 ms -> PROBING     strikes=2
+   | [session 92 live] devc-irqf: transition t=+  355.571 ms -> QUARANTINED strikes=3
+   | [session 92 live] devc-irqf: transition t=+  726.479 ms -> PROBING     strikes=3
+   | [session 92 live] devc-irqf: transition t=+  763.370 ms -> QUARANTINED strikes=4
+   | [session 92 live] devc-irqf: transition t=+ 1534.460 ms -> PROBING     strikes=4
+   | [session 92 live] devc-irqf: transition t=+ 1575.619 ms -> LATCHED     strikes=5
+   | [session 92 live] devc-irqf: transition t=+ 4047.373 ms -> STOPPING    strikes=5
+   | [session 94 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.484 ms after first IRQ; persisted 57.353 ms after first IRQ (irqs=30 passes=29 holds=8)
+   | [session 94 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.348 ms after first IRQ; persisted 32.927 ms after first IRQ (irqs=60 passes=58 holds=16)
+   | [session 94 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.363 ms after first IRQ; persisted 32.977 ms after first IRQ (irqs=90 passes=87 holds=24)
+   | [session 94 recovery_a] devc-irqf: trace: QUARANTINED: contained (mask+source off) 6.354 ms after first IRQ; persisted 36.349 ms after first IRQ (irqs=120 passes=116 holds=32)
+   | [session 94 recovery_a] devc-irqf: trace: LATCHED: contained (mask+source off) 6.357 ms after first IRQ; persisted 33.155 ms after first IRQ (irqs=150 passes=145 holds=40)
+   | [session 94 recovery_a] devc-irqf: transition t=+    1.997 ms -> ARMED       strikes=0
+   | [session 94 recovery_a] devc-irqf: transition t=+   59.952 ms -> QUARANTINED strikes=1
+   | [session 94 recovery_a] devc-irqf: transition t=+  110.131 ms -> PROBING     strikes=1
+   | [session 94 recovery_a] devc-irqf: transition t=+  143.654 ms -> QUARANTINED strikes=2
+   | [session 94 recovery_a] devc-irqf: transition t=+  318.130 ms -> PROBING     strikes=2
+   | [session 94 recovery_a] devc-irqf: transition t=+  351.705 ms -> QUARANTINED strikes=3
+   | [session 94 recovery_a] devc-irqf: transition t=+  726.135 ms -> PROBING     strikes=3
+   | [session 94 recovery_a] devc-irqf: transition t=+  763.077 ms -> QUARANTINED strikes=4
+   | [session 94 recovery_a] devc-irqf: transition t=+ 1534.134 ms -> PROBING     strikes=4
+   | [session 94 recovery_a] devc-irqf: transition t=+ 1567.885 ms -> LATCHED     strikes=5
+   | [session 94 recovery_a] devc-irqf: transition t=+ 3048.027 ms -> STOPPING    strikes=5
+   | [session 94 recovery_b] devc-irqf: transition t=+    2.003 ms -> LATCHED     strikes=5
+   | [session 94 recovery_b] devc-irqf: transition t=+ 1070.591 ms -> PROBING     strikes=0
+   | [session 94 recovery_b] devc-irqf: transition t=+ 1143.888 ms -> ARMED       strikes=0
+   | [session 94 recovery_b] devc-irqf: transition t=+ 4047.881 ms -> STOPPING    strikes=0
+   | [session 94 recovery_c] irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+   | [session 94 recovery_c] irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+   | [session 94 recovery_c] irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+   | [session 94 recovery_c] irqf-guard: device-evidence crashes = 3 -> LATCHED
+   | [session 94 recovery_c] devc-irqf: transition t=+    1.998 ms -> LATCHED     strikes=0
+   | [session 94 recovery_c] devc-irqf: transition t=+ 1047.757 ms -> STOPPING    strikes=0
+   | [session 94 recovery_d] irqf-supervisor: [RECOVERING] guard pid 85700660 ended: guard killed by a signal -> PROCESS evidence (latch record untouched)
+   | [session 94 recovery_d] devc-irqf: transition t=+    2.012 ms -> ARMED       strikes=0
+   | [session 94 recovery_d] devc-irqf: transition t=+ 2088.136 ms -> STOPPING    strikes=0
+   | [session 94 recovery_d] devc-irqf: transition t=+    1.902 ms -> ARMED       strikes=0
+   | [session 94 recovery_d] devc-irqf: transition t=+ 3833.579 ms -> STOPPING    strikes=0
+
+>> option 7 result: PASS (rc 0) 48 records decoded
+STEP=7 EXIT=0 DURATION_S=3
+[ssh exit 0]

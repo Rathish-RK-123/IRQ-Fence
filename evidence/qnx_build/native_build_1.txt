@@ -1,0 +1,12 @@
+﻿# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS=-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-test-core core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c ledger/irqf_ledger.c tests/test_core.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/devc-irqf core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c qnx/irqf_drv.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-guard guard/irqf_guard.c telemetry/irqf_record.c
++ set +x
+total 414
+-rwxr-xr-x  1 qnxuser qnxuser 80808 2026-12-14 16:49 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser 33664 2026-12-14 16:49 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser 97760 2026-12-14 16:49 irqf-test-core
+build_exit=0

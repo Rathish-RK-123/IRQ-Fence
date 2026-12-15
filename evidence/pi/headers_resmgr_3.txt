@@ -1,0 +1,14 @@
+﻿# captured 2026-12-14T23:29:19.1007958+05:30
+# read-only: iofunc defaults, NFUNCS, XTYPE macros (QNX 8.0 headers; note QNX grep needs -E for alternation)
+# script:
+#   grep -rnE 'iofunc_close_ocb_default|iofunc_open_default' /usr/include/sys | head -4 #   grep -rnE 'define _RESMGR_CONNECT_NFUNCS|define _RESMGR_IO_NFUNCS' /usr/include/sys | head -4 #   grep -rnE 'define _IO_XTYPE_MASK|define _IO_XTYPE_NONE' /usr/include/sys | head -3
+/usr/include/sys/iofunc.h:473:extern int iofunc_close_ocb_default(resmgr_context_t *__ctp, void *__reserved, iofunc_ocb_t *__ocb);
+/usr/include/sys/iofunc.h:480:extern int iofunc_open_default(resmgr_context_t *__ctp, io_open_t *__msg, iofunc_attr_t *__attr, void *__extra);
+/usr/include/sys/iofunc.h:481:extern int iofunc_open_default_cinfo( resmgr_context_t *__ctp, io_open_t *__msg, iofunc_attr_t *__attr, void *__extra, struct _client_info *__cinfo );
+/usr/include/sys/iofunc.h:508:/* Used by iofunc_open_default */
+/usr/include/sys/resmgr.h:166:#define _RESMGR_CONNECT_NFUNCS	((sizeof(resmgr_connect_funcs_t)-sizeof(unsigned))/sizeof(void *))
+/usr/include/sys/resmgr.h:209:#define _RESMGR_IO_NFUNCS		((sizeof(resmgr_io_funcs_t)-sizeof(unsigned))/sizeof(void *))
+[ssh exit 0]
+/usr/include/sys/iomsg.h:122:	_IO_XTYPE_NONE,
+/usr/include/sys/iomsg.h:132:	_IO_XTYPE_MASK =			0x000000ff,
+[ssh exit 0]

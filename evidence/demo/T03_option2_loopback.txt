@@ -1,0 +1,97 @@
+﻿# captured 2026-12-15T09:48:45.1017022+05:30
+# Terminal demo validation: option 2 (normal loopback test; stops the running demo service first)
+# script:
+#   cd ~/irqf && sh tools/irqf-demo.sh 2; echo "DEMO_EXIT=$?"
+IRQ-Fence terminal demo, session 5
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7446MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+vector 153 (0x99) owners now: 1  (the demo service)
+
+----------------------------------------------------------------------
+== 2. Normal UART internal-loopback test (no fault; real PL011 RX/TX interrupts)
+----------------------------------------------------------------------
+   the demo service holds vector 153 (attached EXCLUSIVE); stopping it first
+   stopping irqf-supervisor pid 2482223 (SIGTERM; started by this demo)
+   service log (complete):
+   | irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+   | irqf-supervisor: [RUNNING] guard started, pid 2490416 (start #1)
+   | irqf-guard: spawned pid 2490417
+   | devc-irqf: SCHED_FIFO prio 20
+   | devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+   | devc-irqf: PL011 loopback self-test ok: 1 byte in 84.4 us
+   | devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+   | irqf-supervisor: [RUNNING] SIGTERM: stopping the guard (it stops the driver)
+   | devc-irqf: final state=STOPPING strikes=0 irqs=525 passes=1050 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=525 u1_viol=0 rx_bytes=4200 tx_bytes=4200
+   | devc-irqf: last_reason=0 crashes=0 precise_timer=1
+   | devc-irqf: service pass cost (E3, measured): n=1050 mean=2.03 us max=21.35 us
+   | devc-irqf: unmask->IRQ re-delivery: n=525 mean=974.1 us min=963.5 us max=1002.6 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,524,1,0
+   | devc-irqf: stat service pass (registers + FSM work)            n=1050 min=0.3 mean=2.0 p50=1.6 p95=3.7 p99=18.3 max=21.4 us
+   | devc-irqf: stat pulse receipt -> service start                 n=525 min=0.3 mean=2.2 p50=0.8 p95=14.8 p99=17.4 max=24.1 us
+   | devc-irqf: stat pulse receipt -> InterruptUnmask done          n=525 min=2.8 mean=8.0 p50=6.5 p95=22.8 p99=26.5 max=29.6 us
+   | devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=525 min=963.5 mean=974.1 p50=971.2 p95=988.0 p99=990.0 max=1002.6 us
+   | devc-irqf: PL011 MIS bits seen (OR) = 0x040
+   | devc-irqf: transition t=+    2.030 ms -> ARMED       strikes=0
+   | devc-irqf: transition t=+26273.739 ms -> STOPPING    strikes=0
+   | irqf-guard: driver exited (status 0), not restarting
+   | irqf-supervisor: [STOPPED] stopped by operator
+   | irqf-supervisor: final state=STOPPED guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 rc=0
+-- 2a: driver traffic generator, 32 bytes every 50 ms for 5 s
+$ sudo /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -g 32 -d 5 -n /irqf.demo_loop -m /data/IRQ-Fence/var/demo/loop.rec
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.7 us
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: final state=STOPPING strikes=0 irqs=200 passes=301 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=101 u1_viol=0 rx_bytes=3200 tx_bytes=3232
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=301 mean=2.76 us max=6.43 us
+devc-irqf: unmask->IRQ re-delivery: n=200 mean=1382.7 us min=1374.6 us max=1386.0 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,0,200,0
+devc-irqf: stat service pass (registers + FSM work)            n=301 min=0.2 mean=2.8 p50=2.7 p95=5.4 p99=5.5 max=6.4 us
+devc-irqf: stat pulse receipt -> service start                 n=200 min=0.2 mean=0.8 p50=0.6 p95=1.7 p99=2.3 max=3.6 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=200 min=3.9 mean=6.5 p50=4.6 p95=10.2 p99=11.1 max=13.7 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=200 min=1374.6 mean=1382.7 p50=1383.8 p95=1385.0 p99=1385.4 max=1386.0 us
+devc-irqf: PL011 MIS bits seen (OR) = 0x010
+devc-irqf: transition t=+    1.949 ms -> ARMED       strikes=0
+devc-irqf: transition t=+ 5047.715 ms -> STOPPING    strikes=0
+[exit 0]  (complete output kept in /data/IRQ-Fence/demo/run/loop_gen.log)
+   check: exit 0, quarantines=0, u1_viol=0, rx_bytes>0 -> rc=0 quarantines=0 u1_viol=0 rx_bytes=3200
+   (tx_bytes can exceed rx_bytes by the last 32-byte burst still in flight when the run stops)
+
+-- 2b: 4096-byte round trip through the tty (/dev/ttypN of devc-pty) -> UART2 loopback -> back, compared with cmp
+$ sudo /data/IRQ-Fence/bin/devc-irqf -b fe201400 -i 153 -L -d 30 -P /data/IRQ-Fence/demo/run/pty.name -n /irqf.demo_pty -m /data/IRQ-Fence/var/demo/pty.rec
+   tty: /dev/ttyp0
+   4096 bytes IDENTICAL after the round trip
+   stopping devc-irqf pid 4468783 (SIGTERM; started by this demo)
+   driver output (complete):
+   | devc-irqf: SCHED_FIFO prio 20
+   | devc-irqf: pty bridge: /dev/ttyp0 (io-char tty of devc-pty; termios -> PL011)
+   | devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+   | devc-irqf: PL011 loopback self-test ok: 1 byte in 84.7 us
+   | devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+   | devc-irqf: termios -> PL011 (request 1): IBRD=26 FBRD=3 LCRH=0x70 CR flow=0x0000 readback IBRD=26 FBRD=3 LCRH=0x70 CR=0x0381 APPLIED
+   | devc-irqf: final state=STOPPING strikes=0 irqs=256 passes=318 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=62 u1_viol=0 rx_bytes=4096 tx_bytes=4096
+   | devc-irqf: last_reason=0 crashes=0 precise_timer=1
+   | devc-irqf: data path: rx_drops=0 rx_errors=0 reads=0 writes=0 wakeups=0 unblocks=0 tx_pending=0 rx_pending=0
+   | devc-irqf: pty bridge: in=4096 out=4096 held=0 dropped_latched=0 cfg_requests=1 cfg_rejected=0 cfg_applied=1 cfg_failed=0
+   | devc-irqf: service pass cost (E3, measured): n=318 mean=14.53 us max=35.41 us
+   | devc-irqf: unmask->IRQ re-delivery: n=256 mean=1428.3 us min=521.4 us max=22733.9 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,7,248,1
+   | devc-irqf: stat service pass (registers + FSM work)            n=318 min=0.8 mean=14.5 p50=17.4 p95=18.3 p99=20.9 max=35.4 us
+   | devc-irqf: stat pulse receipt -> service start                 n=256 min=0.7 mean=1.3 p50=1.3 p95=1.7 p99=3.9 max=4.1 us
+   | devc-irqf: stat pulse receipt -> InterruptUnmask done          n=256 min=16.0 mean=21.9 p50=21.7 p95=23.8 p99=31.5 max=41.4 us
+   | devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=256 min=521.4 mean=1428.3 p50=1367.3 p95=1369.3 p99=1379.0 max=22733.9 us
+   | devc-irqf: PL011 MIS bits seen (OR) = 0x030
+   | devc-irqf: transition t=+    1.967 ms -> ARMED       strikes=0
+   | devc-irqf: transition t=+ 3112.275 ms -> STOPPING    strikes=0
+   [driver exit 0]
+
+>> option 2 result: PASS (rc 0) generator traffic clean and 4096-byte tty round trip identical
+DEMO_EXIT=0
+[ssh exit 0]

@@ -1,0 +1,112 @@
+﻿# captured 2026-12-15T07:16:26.2214116+05:30
+# RC2 Phase 5: re-analysis after fixes, scan-build over release build, FORTIFY header probe
+# script:
+#   cd ~/irqf || exit 1
+#   for f in qnx/irqf_drv.c tools/irqf_timing.c tests/test_core.c supervisor/irqf_supervisor.c; do
+#     echo "=== analyze $f"; cc -std=c11 -D_QNX_SOURCE -DIRQF_TEST --analyze -Xclang -analyzer-output=text -o /tmp/irqf_an/x.plist $f; echo "rc=$?"
+#   done
+#   echo "=== scan-build over the full release build"
+#   scan-build -o /tmp/irqf_scan sh build/build_native.sh > /tmp/irqf_scan.txt 2>&1; echo "rc=$?"
+#   grep -E "scan-build:|warning:" /tmp/irqf_scan.txt
+#   echo "=== fortify level probe"
+#   echo '#include <sys/neutrino.h>
+#   int main(void){return 0;}' > /tmp/fz.c
+#   for lv in 1 2 3; do cc -std=c11 -D_QNX_SOURCE -O2 -D_FORTIFY_SOURCE=$lv -c -o /tmp/fz.o /tmp/fz.c >/tmp/fz.txt 2>&1; echo "FORTIFY=$lv neutrino.h rc=$?"; done
+#   grep -n "__bvap_len" /usr/include/sys/neutrino_chk.h | head -n 5
+#   grep -n "define __bvap\|__builtin_va_arg_pack" /usr/include/sys/*.h | head -n 5
+=== analyze qnx/irqf_drv.c
+rc=0
+=== analyze tools/irqf_timing.c
+rc=0
+=== analyze tests/test_core.c
+rc=0
+=== analyze supervisor/irqf_supervisor.c
+rc=0
+=== scan-build over the full release build
+rc=0
+scan-build: Using '/usr/lib/llvm22/bin/clang-22' for static analysis
+tools/irqf_timing.c:89:9: warning: Potential leak of memory pointed to by 'v' [unix.Malloc]
+scan-build: Analysis run complete.
+scan-build: 1 bug found.
+scan-build: Run 'scan-view /data/var/tmp/irqf_scan/2026-12-15-014301-3772463-1' to examine bug reports.
+=== fortify level probe
+FORTIFY=1 neutrino.h rc=1
+FORTIFY=2 neutrino.h rc=1
+FORTIFY=3 neutrino.h rc=1
+1018:    if ( __bvap_len > 4 ) {
+1025:                 ((unsigned int)__code >> 28) > (unsigned int)(__bvap_len + 1),
+[stderr] tools/irqf_timing.c:89:9: warning: Potential leak of memory pointed to by 'v' [unix.Malloc]
+[stderr]    89 |         perror("timer_create");
+[stderr]       |         ^
+[stderr] tools/irqf_timing.c:54:16: note: Assuming 'argc' is <= 1
+[stderr]    54 |     size_t n = argc > 1 ? (size_t)strtoul(argv[1], NULL, 10) : 2000u;
+[stderr]       |                ^~~~~~~~
+[stderr] tools/irqf_timing.c:54:16: note: '?' condition is false
+[stderr] tools/irqf_timing.c:55:24: note: 'argc' is <= 2
+[stderr]    55 |     uint64_t period = (argc > 2 ? strtoull(argv[2], NULL, 10) : 250u) * 1000ull;
+[stderr]       |                        ^~~~
+[stderr] tools/irqf_timing.c:55:24: note: '?' condition is false
+[stderr] tools/irqf_timing.c:56:9: note: 'n' is >= 10
+[stderr]    56 |     if (n < 10u || n > 100000u || period == 0u) {
+[stderr]       |         ^
+[stderr] tools/irqf_timing.c:56:9: note: Left side of '||' is false
+[stderr] tools/irqf_timing.c:56:20: note: 'n' is <= 100000
+[stderr]    56 |     if (n < 10u || n > 100000u || period == 0u) {
+[stderr]       |                    ^
+[stderr] tools/irqf_timing.c:56:9: note: Left side of '||' is false
+[stderr]    56 |     if (n < 10u || n > 100000u || period == 0u) {
+[stderr]       |         ^
+[stderr] tools/irqf_timing.c:56:35: note: 'period' is not equal to 0
+[stderr]    56 |     if (n < 10u || n > 100000u || period == 0u) {
+[stderr]       |                                   ^~~~~~
+[stderr] tools/irqf_timing.c:56:5: note: Taking false branch
+[stderr]    56 |     if (n < 10u || n > 100000u || period == 0u) {
+[stderr]       |     ^
+[stderr] tools/irqf_timing.c:61:9: note: Assuming the condition is false
+[stderr]    61 |     if (pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp) != 0) {
+[stderr]       |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[stderr] tools/irqf_timing.c:61:5: note: Taking false branch
+[stderr]    61 |     if (pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp) != 0) {
+[stderr]       |     ^
+[stderr] tools/irqf_timing.c:67:9: note: Assuming the condition is false
+[stderr]    67 |     if (ClockPeriod(CLOCK_REALTIME, NULL, &cp, 0) == 0) {
+[stderr]       |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[stderr] tools/irqf_timing.c:67:5: note: Taking false branch
+[stderr]    67 |     if (ClockPeriod(CLOCK_REALTIME, NULL, &cp, 0) == 0) {
+[stderr]       |     ^
+[stderr] tools/irqf_timing.c:73:9: note: Assuming the condition is false
+[stderr]    73 |     if (clock_getres(CLOCK_MONOTONIC, &res) == 0) {
+[stderr]       |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[stderr] tools/irqf_timing.c:73:5: note: Taking false branch
+[stderr]    73 |     if (clock_getres(CLOCK_MONOTONIC, &res) == 0) {
+[stderr]       |     ^
+[stderr] tools/irqf_timing.c:77:19: note: Memory is allocated
+[stderr]    77 |     uint64_t *v = calloc(n, sizeof *v);
+[stderr]       |                   ^~~~~~~~~~~~~~~~~~~~
+[stderr] tools/irqf_timing.c:80:9: note: Assuming 'v' is not equal to NULL
+[stderr]    80 |     if (v == NULL || chid == -1 || coid == -1) {
+[stderr]       |         ^~~~~~~~~
+[stderr] tools/irqf_timing.c:80:9: note: Left side of '||' is false
+[stderr] tools/irqf_timing.c:80:22: note: Assuming the condition is false
+[stderr]    80 |     if (v == NULL || chid == -1 || coid == -1) {
+[stderr]       |                      ^~~~~~~~~~
+[stderr] tools/irqf_timing.c:80:9: note: Left side of '||' is false
+[stderr]    80 |     if (v == NULL || chid == -1 || coid == -1) {
+[stderr]       |         ^
+[stderr] tools/irqf_timing.c:80:36: note: Assuming the condition is false
+[stderr]    80 |     if (v == NULL || chid == -1 || coid == -1) {
+[stderr]       |                                    ^~~~~~~~~~
+[stderr] tools/irqf_timing.c:80:5: note: Taking false branch
+[stderr]    80 |     if (v == NULL || chid == -1 || coid == -1) {
+[stderr]       |     ^
+[stderr] tools/irqf_timing.c:88:9: note: Assuming the condition is true
+[stderr]    88 |     if (timer_create(CLOCK_MONOTONIC, &ev, &tid) == -1) {
+[stderr]       |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[stderr] tools/irqf_timing.c:88:5: note: Taking true branch
+[stderr]    88 |     if (timer_create(CLOCK_MONOTONIC, &ev, &tid) == -1) {
+[stderr]       |     ^
+[stderr] tools/irqf_timing.c:89:9: note: Potential leak of memory pointed to by 'v'
+[stderr]    89 |         perror("timer_create");
+[stderr]       |         ^
+[stderr] 1 warning generated.
+[ssh exit 0]

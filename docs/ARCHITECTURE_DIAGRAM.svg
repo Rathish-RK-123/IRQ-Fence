@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">
+  <title>IRQ-Fence RC2 (build 29) architecture on Raspberry Pi 4 / QNX 8.0.0</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+  </defs>
+  <rect width="1000" height="700" fill="#ffffff"/>
+  <text x="20" y="28" font-size="18" font-weight="bold" fill="#1a1a1a">IRQ-Fence RC2 (build 29): interrupt-storm containment with persistent fault records</text>
+  <text x="20" y="47" fill="#555">Raspberry Pi 4B (BCM2711, AArch64), QNX 8.0.0. Tested on PL011 UART2 in internal loopback only.</text>
+
+  <!-- operator -->
+  <rect x="20" y="65" width="960" height="44" rx="6" fill="#f2f2f2" stroke="#999"/>
+  <text x="32" y="84" font-weight="bold">Operator / demo</text>
+  <text x="32" y="100" fill="#333">tools/irqf-demo.sh (menu)  ·  irqf-tele (read-only telemetry/record viewer)  ·  irqf-supervisor -q (status)  ·  SIGHUP = operator RESET</text>
+
+  <!-- supervision chain -->
+  <rect x="20" y="130" width="300" height="250" rx="6" fill="#eef4fb" stroke="#4a78a8"/>
+  <text x="32" y="150" font-weight="bold" fill="#1f4e79">Supervision chain (process evidence)</text>
+  <rect x="40" y="162" width="260" height="52" rx="4" fill="#fff" stroke="#4a78a8"/>
+  <text x="52" y="182" font-weight="bold">irqf-supervisor</text>
+  <text x="52" y="200" fill="#333">restarts the guard, back-off, hang check</text>
+  <rect x="40" y="240" width="260" height="52" rx="4" fill="#fff" stroke="#4a78a8"/>
+  <text x="52" y="260" font-weight="bold">irqf-guard</text>
+  <text x="52" y="278" fill="#333">crash in phase SERVICE = device evidence</text>
+  <rect x="40" y="318" width="260" height="48" rx="4" fill="#fff" stroke="#4a78a8"/>
+  <text x="52" y="338" fill="#333">3 device-evidence crashes → LATCHED;</text>
+  <text x="52" y="355" fill="#333">a killed guard stops its orphaned driver</text>
+  <line x1="170" y1="214" x2="170" y2="238" stroke="#444" marker-end="url(#a)"/>
+  <text x="178" y="231" fill="#555" font-size="11">posix_spawn / waitpid</text>
+  <line x1="300" y1="266" x2="368" y2="200" stroke="#444" marker-end="url(#a)"/>
+  <text x="300" y="222" fill="#555" font-size="11">spawns</text>
+
+  <!-- driver -->
+  <rect x="370" y="130" width="610" height="330" rx="6" fill="#f3f9ef" stroke="#5b8c3a"/>
+  <text x="382" y="150" font-weight="bold" fill="#2f5c17">devc-irqf: one handler thread (SCHED_FIFO 20), the sole owner of the UART registers</text>
+  <rect x="390" y="162" width="250" height="96" rx="4" fill="#fff" stroke="#5b8c3a"/>
+  <text x="402" y="181" font-weight="bold">MsgReceivePulse events</text>
+  <text x="402" y="199" fill="#333">IRQ (vector 153)  ·  token TIMER</text>
+  <text x="402" y="215" fill="#333">50 ms SENTINEL  ·  STOP  ·  RESET</text>
+  <text x="402" y="231" fill="#333">TX / CFG (client paths)</text>
+  <text x="402" y="248" fill="#555" font-size="11">signal thread: sigwait → pulse</text>
+  <line x1="640" y1="210" x2="678" y2="210" stroke="#444" marker-end="url(#a)"/>
+  <rect x="680" y="162" width="285" height="96" rx="4" fill="#fff" stroke="#5b8c3a"/>
+  <text x="692" y="181" font-weight="bold">Portable C11 policy (pure)</text>
+  <text x="692" y="199" fill="#333">token bucket: τ = 250 µs, burst B = 4</text>
+  <text x="692" y="215" fill="#333">governor FSM: returns action flags</text>
+  <text x="692" y="231" fill="#333">no token → hold (DEFERRED)</text>
+  <text x="692" y="248" fill="#555" font-size="11">core/irqf_bucket.c, core/irqf_fsm.c</text>
+  <line x1="822" y1="258" x2="822" y2="286" stroke="#444" marker-end="url(#a)"/>
+  <rect x="390" y="288" width="575" height="44" rx="4" fill="#fff" stroke="#5b8c3a"/>
+  <text x="402" y="307" font-weight="bold">Actions, fixed order</text>
+  <text x="402" y="323" fill="#333">MASK → SOURCE_OFF → PROBE → SERVICE → SOURCE_ON → UNMASK → ARM/DISARM timer → SAVE record → DETACH</text>
+  <!-- state machine -->
+  <rect x="390" y="344" width="575" height="104" rx="4" fill="#fffdf3" stroke="#b39a2e"/>
+  <text x="402" y="362" font-weight="bold" fill="#6b5a12">Governor state machine</text>
+  <text x="402" y="382" fill="#333">ARMED ⇄ DEFERRED (no token)   →   QUARANTINED (line masked, source off; strike + 1)</text>
+  <text x="402" y="400" fill="#333">QUARANTINED → PROBING after a back-off of 100 ms · 2^(s−1) → ARMED if the probe is clean</text>
+  <text x="402" y="418" fill="#333">strike 5 → LATCHED (record saved; stays masked across driver restarts)</text>
+  <text x="402" y="436" fill="#333">LATCHED → PROBING → ARMED only on operator RESET (SIGHUP) with a clean probe</text>
+
+  <!-- persistence -->
+  <rect x="20" y="400" width="330" height="150" rx="6" fill="#fbf0f0" stroke="#a84a4a"/>
+  <text x="32" y="420" font-weight="bold" fill="#7a1f1f">Persistent fault records and telemetry</text>
+  <text x="32" y="440" fill="#333">shm /irqf.&lt;name&gt;: phase byte, heartbeat,</text>
+  <text x="32" y="456" fill="#333">  latch record × 2 copies (32 B, CRC-16)</text>
+  <text x="32" y="476" fill="#333">shm /irqf.&lt;name&gt;.tele: 104 B seqlock telemetry</text>
+  <text x="32" y="496" fill="#333">disk mirror *.rec: tmp + fsync + rename</text>
+  <text x="32" y="516" fill="#333">restart: valid record → start LATCHED;</text>
+  <text x="32" y="532" fill="#333">corrupt record → LATCHED (fail-safe)</text>
+  <line x1="370" y1="430" x2="352" y2="450" stroke="#444" marker-end="url(#a)"/>
+
+  <!-- clients -->
+  <rect x="370" y="475" width="300" height="75" rx="6" fill="#f5f0fb" stroke="#7a5aa8"/>
+  <text x="382" y="495" font-weight="bold" fill="#4b2f79">Client data paths</text>
+  <text x="382" y="513" fill="#333">-s : /dev/ser9 raw resource manager</text>
+  <text x="382" y="529" fill="#333">-P : pty bridge to devc-pty (termios polled)</text>
+  <text x="382" y="545" fill="#a01010" font-size="11">NOT a native io-char driver (no io-char SDK)</text>
+  <rect x="680" y="475" width="300" height="75" rx="6" fill="#f2f2f2" stroke="#999"/>
+  <text x="692" y="495" font-weight="bold">irqf-ledgerd</text>
+  <text x="692" y="513" fill="#333">/dev/irqf/ledger: interrupt-budget</text>
+  <text x="692" y="529" fill="#333">admission; ledger.A / ledger.B (CRC-32)</text>
+
+  <!-- hardware -->
+  <rect x="20" y="575" width="960" height="105" rx="6" fill="#ececec" stroke="#666"/>
+  <text x="32" y="595" font-weight="bold">Hardware: BCM2711</text>
+  <rect x="40" y="605" width="440" height="62" rx="4" fill="#fff" stroke="#5b8c3a" stroke-width="2"/>
+  <text x="52" y="624" font-weight="bold">PL011 UART2 @ 0xfe201400 → GIC vector 153 (0x99)</text>
+  <text x="52" y="641" fill="#333">attached EXCLUSIVE by devc-irqf; INTERNAL LOOPBACK (CR.LBE)</text>
+  <text x="52" y="657" fill="#333">synthetic storm: test build leaves causes uncleared (-x)</text>
+  <rect x="500" y="605" width="460" height="62" rx="4" fill="#fff" stroke="#999" stroke-dasharray="5,3"/>
+  <text x="512" y="624" font-weight="bold" fill="#555">Console UART (devc-serminiuart, vector 0x7d)</text>
+  <text x="512" y="641" fill="#555">never touched: no pin mux, clock, boot configuration</text>
+  <text x="512" y="657" fill="#555">or interrupt-routing change; no reboot</text>
+  <line x1="520" y1="460" x2="300" y2="603" stroke="#444" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="430" y="566" fill="#555" font-size="11">MMIO + InterruptAttachEvent</text>
+</svg>

@@ -1,0 +1,93 @@
+﻿# captured 2026-12-15T07:44:32.9651919+05:30
+# RC2 final: pty bridge on build 29
+# script:
+#   cd ~/irqf && sh tests/hw/rc2_pty_termios.sh
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Tue Dec 15 02:13:52 UTC 2026
+81a5faa72a133d89b7fdce2650844c1ae745caafd46eef2c1fe356652ae3571b  /data/IRQ-Fence/bin/devc-irqf
+894379911c9d7c8e56950a70754e63400760240c3d3222e35c2e2a4a95a9b93b  /data/IRQ-Fence/bin/devc-irqf-test
+0x99 owners: 0   devc-pty: 1
+
+########## P1 start: devc-irqf -L -P (pty bridge)
+tty: /dev/ttyp1
+crw--w----  1 root root 5,   1 2026-12-15 02:05 /dev/ttyp1
+devc-irqf: pty bridge: /dev/ttyp1 (io-char tty of devc-pty; termios -> PL011)
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.6 us
+
+########## P2 the tty is served by the system io-char (devc-pty): stty -a
+Name:  /dev/ttyp1
+Type:  pseudo
+Opens: 2
+-parenb -parodd -parstk -cstopb -inpck +hupcl +cread +clocal -isig -icanon
+-iexten -echo +echoe -echok +echoke -echonl +echoctl -noflsh -flusho -ignbrk
+-brkint -ignpar -parmrk -istrip -inlcr -igncr -icrnl +imaxbel -opost +onlcr
+  IBRD=0x0000001a FBRD=0x00000003 LCRH=0x00000070 CR=0x00000381
+
+########## P3 round trip 15 bytes, P4 bulk 2930 bytes (115200 8N1)
+  ROUND_TRIP_IDENTICAL 15 bytes
+  ROUND_TRIP_IDENTICAL 2930 bytes
+
+########## P5 stty baud=9600 -> PL011 divisor reprogrammed (expect IBRD=0x138 FBRD=0x20), data still loops
+  stty baud=9600 -> rc=0
+devc-irqf: termios -> PL011 (request 2): IBRD=312 FBRD=32 LCRH=0x70 CR flow=0x0000 readback IBRD=312 FBRD=32 LCRH=0x70 CR=0x0381 APPLIED
+  IBRD=0x00000138 FBRD=0x00000020 LCRH=0x00000070 CR=0x00000381
+  ROUND_TRIP_IDENTICAL 15 bytes
+  ROUND_TRIP_IDENTICAL 2930 bytes
+
+########## P6 stty bits=7 par=even stopb=2 -> LCRH 0x5e (WLEN7|FEN|STP2|EPS|PEN); ASCII loops
+  stty bits=7 par=even stopb=2 -> rc=0
+devc-irqf: termios -> PL011 (request 3): IBRD=312 FBRD=32 LCRH=0x5e CR flow=0x0000 readback IBRD=312 FBRD=32 LCRH=0x5e CR=0x0381 APPLIED
+  IBRD=0x00000138 FBRD=0x00000020 LCRH=0x0000005e CR=0x00000381
+  ROUND_TRIP_IDENTICAL 15 bytes
+
+########## P6b par=odd -> EPS cleared (LCRH 0x5a)
+  stty par=odd -> rc=0
+devc-irqf: termios -> PL011 (request 4): IBRD=312 FBRD=32 LCRH=0x5a CR flow=0x0000 readback IBRD=312 FBRD=32 LCRH=0x5a CR=0x0381 APPLIED
+  IBRD=0x00000138 FBRD=0x00000020 LCRH=0x0000005a CR=0x00000381
+  ROUND_TRIP_IDENTICAL 15 bytes
+
+########## P7 hardware flow control +ihflow +ohflow -> CR RTSEN|CTSEN (0xc381); loopback RTS->CTS keeps data moving
+  stty +ihflow +ohflow -> rc=0
+devc-irqf: termios -> PL011 (request 5): IBRD=312 FBRD=32 LCRH=0x5a CR flow=0xc000 readback IBRD=312 FBRD=32 LCRH=0x5a CR=0xc381 APPLIED
+  IBRD=0x00000138 FBRD=0x00000020 LCRH=0x0000005a CR=0x0000c381
+  ROUND_TRIP_IDENTICAL 15 bytes
+
+########## P8 unsupported: par=mark (stick parity) -> refused, hardware unchanged
+  stty par=mark -> rc=0
+devc-irqf: pty: line format not supported by the PL011 (speed 9600); hardware unchanged
+  IBRD=0x00000138 FBRD=0x00000020 LCRH=0x0000005a CR=0x0000c381
+
+########## P9 restore 115200 8N1, no flow control -> 26/3, LCRH 0x70, CR 0x0381
+  stty baud=115200 bits=8 par=none stopb=1 -ihflow -ohflow -> rc=0
+devc-irqf: termios -> PL011 (request 6): IBRD=26 FBRD=3 LCRH=0x70 CR flow=0x0000 readback IBRD=26 FBRD=3 LCRH=0x70 CR=0x0381 APPLIED
+  IBRD=0x0000001a FBRD=0x00000003 LCRH=0x00000070 CR=0x00000381
+  ROUND_TRIP_IDENTICAL 2930 bytes
+
+########## P10 canonical mode of the SYSTEM line discipline applies to UART data (+icanon -echo)
+  reader blocked after 'abc' (no newline): yes
+  line read: [abcdef]
+
+########## P11 stop (SIGTERM): bridge counters
+driver rc=0
+devc-irqf: pty bridge: /dev/ttyp1 (io-char tty of devc-pty; termios -> PL011)
+devc-irqf: termios -> PL011 (request 1): IBRD=26 FBRD=3 LCRH=0x70 CR flow=0x0000 readback IBRD=26 FBRD=3 LCRH=0x70 CR=0x0381 APPLIED
+devc-irqf: termios -> PL011 (request 2): IBRD=312 FBRD=32 LCRH=0x70 CR flow=0x0000 readback IBRD=312 FBRD=32 LCRH=0x70 CR=0x0381 APPLIED
+devc-irqf: termios -> PL011 (request 3): IBRD=312 FBRD=32 LCRH=0x5e CR flow=0x0000 readback IBRD=312 FBRD=32 LCRH=0x5e CR=0x0381 APPLIED
+devc-irqf: termios -> PL011 (request 4): IBRD=312 FBRD=32 LCRH=0x5a CR flow=0x0000 readback IBRD=312 FBRD=32 LCRH=0x5a CR=0x0381 APPLIED
+devc-irqf: termios -> PL011 (request 5): IBRD=312 FBRD=32 LCRH=0x5a CR flow=0xc000 readback IBRD=312 FBRD=32 LCRH=0x5a CR=0xc381 APPLIED
+devc-irqf: termios -> PL011 (request 6): IBRD=26 FBRD=3 LCRH=0x70 CR flow=0x0000 readback IBRD=26 FBRD=3 LCRH=0x70 CR=0x0381 APPLIED
+devc-irqf: final state=STOPPING strikes=0 irqs=851 passes=1517 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=666 u1_viol=0 rx_bytes=8872 tx_bytes=8872
+devc-irqf: data path: rx_drops=0 rx_errors=0 reads=0 writes=0 wakeups=0 unblocks=0 tx_pending=0 rx_pending=0
+devc-irqf: pty bridge: in=8872 out=8872 held=0 dropped_latched=0 cfg_requests=6 cfg_rejected=1 cfg_applied=6 cfg_failed=0
+  IBRD=0x0000001a FBRD=0x00000003 LCRH=0x00000070 CR=0x00000381
+
+########## P12 LATCHED line behind a tty: storm (-x) latches, later tty output is discarded and counted
+tty: /dev/ttyp1
+devc-irqf: pty bridge: /dev/ttyp1 (io-char tty of devc-pty; termios -> PL011)
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.355 ms after first IRQ; persisted 33.551 ms after first IRQ (irqs=150 passes=145 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=150 passes=145 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=114 tx_bytes=120
+devc-irqf: pty bridge: in=0 out=114 held=0 dropped_latched=12 cfg_requests=1 cfg_rejected=0 cfg_applied=1 cfg_failed=0
+
+########## END
+0x99 owners: 0  stray: 0
+[ssh exit 0]

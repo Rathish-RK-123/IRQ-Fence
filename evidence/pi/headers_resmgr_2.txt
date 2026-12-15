@@ -1,0 +1,39 @@
+﻿# captured 2026-12-14T23:27:42.8564254+05:30
+# read-only: resmgr/dispatch/iofunc function prototypes (QNX 8.0 headers)
+# script:
+#   cd /usr/include/sys #   grep -n -E '(resmgr_attach|dispatch_create|dispatch_context_alloc|dispatch_block|dispatch_handler|iofunc_func_init|iofunc_attr_init|resmgr_msgget|resmgr_msgread|iofunc_read_verify|iofunc_write_verify|resmgr_msg_nbytes|_IO_SET_WRITE_NBYTES|_IO_SET_READ_NBYTES|_IO_READ_GET_NBYTES|_IO_WRITE_GET_NBYTES|resmgr_detach)\b' resmgr.h dispatch.h iofunc.h iomsg.h | grep -v '^\s*\*' | head -40 #   grep -n 'typedef struct _iofunc_ocb' -A12 iofunc.h | head -16 #   grep -n 'IOFUNC_ATTR_T\|IOFUNC_OCB_T' iofunc.h | head -6
+resmgr.h:220: * flags for resmgr_attach(). Many match PATHMGR_FLAG_*.
+resmgr.h:233: * flags for resmgr_detach()
+resmgr.h:265:extern ssize_t resmgr_msgread(resmgr_context_t *__ctp, void *__msg, size_t __size, size_t __offset);
+resmgr.h:267:extern ssize_t resmgr_msgget(resmgr_context_t *__ctp, void *__msg, size_t __size, size_t __offset);
+dispatch.h:100:int resmgr_attach(dispatch_t *dpp, resmgr_attr_t *attr, const char *path,
+dispatch.h:109:int resmgr_detach(dispatch_t *dpp, int id, unsigned flags);
+dispatch.h:186:dispatch_t				*dispatch_create(void);
+dispatch.h:188:dispatch_context_t		*dispatch_block(dispatch_context_t *ctp);
+dispatch.h:191:int						dispatch_handler(dispatch_context_t *ctp);
+dispatch.h:193:dispatch_context_t		*dispatch_context_alloc(dispatch_t *dpp);
+iofunc.h:228:	#define _IO_READ_GET_NBYTES(msg) ((msg)->i.nbytes)
+iofunc.h:229:	#define _IO_WRITE_GET_NBYTES(msg) ((msg)->i.nbytes)
+iofunc.h:231:	#define _IO_READ_GET_NBYTES(msg) ((_Size64t)(msg)->i.nbytes | (((msg)->i.type == _IO_READ64) ? ((_Size64t)(msg)->i64.nbytes_hi << 32) : 0))
+iofunc.h:232:	#define _IO_WRITE_GET_NBYTES(msg) ((_Size64t)(msg)->i.nbytes | (((msg)->i.type == _IO_WRITE64) ? ((_Size64t)(msg)->i64.nbytes_hi << 32) : 0))
+iofunc.h:464:extern void iofunc_func_init(unsigned __nconnect, resmgr_connect_funcs_t *__connect, unsigned __nio, resmgr_io_funcs_t *__io);
+iofunc.h:510:extern void iofunc_attr_init(iofunc_attr_t *__attr, mode_t __mode, iofunc_attr_t *__dattr, struct _client_info *__info);
+iofunc.h:511:#define iofunc_attr_init(__attr, __mode, __dattr, __info)	(iofunc_attr_init_sized((__attr), (__mode), (__dattr), (__info), sizeof(iofunc_attr_t)))
+iofunc.h:529:extern int iofunc_read_verify(resmgr_context_t *__ctp, io_read_t *__msg, iofunc_ocb_t *__ocb, int *__nonblock);
+iofunc.h:532:extern int iofunc_write_verify(resmgr_context_t *__ctp, io_write_t *__msg, iofunc_ocb_t *__ocb, int *__nonblock);
+iomsg.h:446:#define _IO_SET_WRITE_NBYTES(_c, _s)	_RESMGR_STATUS(_c, _s)
+iomsg.h:480:#define _IO_SET_READ_NBYTES(_c, _s)	_RESMGR_STATUS(_c, _s)
+240:typedef struct _iofunc_ocb {
+241-    IOFUNC_ATTR_T                   *attr;      /* Used to find iofunc_attr_t */
+242-    int32_t                         ioflag;     /* open's oflag + 1 */
+243-    uint16_t                        sflag;		/* share mode flags defined as SH_DENYxx */
+244-    uint16_t                        flags;		/* flags defined as IOFUNC_OCB_xxx */
+245-#if !defined(_IOFUNC_OFFSET_BITS) || _IOFUNC_OFFSET_BITS == 64
+246- #if __OFF_BITS__ == 64
+247-    off_t                           offset;     /* read/write/seek location for file-like devices */
+248- #else
+249-    off64_t                         offset;     /* read/write/seek location for file-like devices */
+250- #endif
+251-#elif _IOFUNC_OFFSET_BITS - 0 == 32
+252- #if __OFF_BITS__ == 32
+[ssh exit 0]

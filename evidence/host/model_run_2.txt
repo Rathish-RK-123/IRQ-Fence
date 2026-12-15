@@ -1,0 +1,21 @@
+﻿# command: python -I tests/model/irqf_model.py
+# python: Python 3.15.2
+# captured: 2026-12-14T21:44:55.9984660+05:30
+# exit: 0
+# note: run 2, after fixing the backoff measurement in the test harness (see model_run_1_harness_bug.txt)
+PASS  T1 bucket window bound  [404 grants/100ms, worst 10ms window=44, bound(+1)=45, proposal bound(+2)=46]
+PASS  T1 bucket bound, random arrivals 1 s  [worst=27 bound=45]
+PASS  G2 no early token / clock backwards
+PASS  T2 stuck source quarantined <= 10 ms (E1 target)  [quarantined at 1.810 ms after onset (proposal host model: 2.02 ms); passes=11 holds=8]
+PASS  5 strikes -> LATCHED, backoff 100/200/400/800 ms  [backoffs(ms)=[100, 200, 400, 800] latched at t=1508.9 ms]
+PASS  operator RESET from LATCHED -> PROBING, strikes cleared
+PASS  HAL error -> QUARANTINED -> PROBING -> ARMED; 60 s clean clears strikes
+PASS  failed probe is a strike
+PASS  16 unproductive passes -> QUARANTINED(STUCK)
+PASS  I5 sentinel on quiet line: no false quarantine, U1 balanced  [masks=100 unmasks=100]
+PASS  N1 deadline matching: early/stale pulses counted and ignored
+PASS  legitimate 115200-baud traffic: no holds, no quarantine  [irqs=14400 period=694 us]
+PASS  short 10 kHz burst (1 ms) absorbed without quarantine  [holds=4]
+PASS  start-up budget check (B+T_s/tau+2)(c+c_o) <= C_s  [N=46 demand=1.84 ms]
+PASS  CRC-16/CCITT-FALSE check value 0x29B1  [0x29B1]
+15 passed, 0 failed  (Python model of the C policy; not the C code)

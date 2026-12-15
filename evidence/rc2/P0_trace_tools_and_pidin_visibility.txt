@@ -1,0 +1,41 @@
+﻿# captured 2026-12-15T07:51:11.9471076+05:30
+# RC2: trace-decoder availability and pidin visibility as qnxuser vs root (read-only)
+# script:
+#   echo "=== trace tooling"; ls -l /system/bin/tracelogger /usr/include/sys/trace.h 2>&1
+#   ls /usr/include/sys/traceparser.h /usr/lib/libtraceparser* /system/lib/libtraceparser* 2>&1; command -v traceprinter || echo "traceprinter: not found"
+#   echo "=== pidin visibility (harness defect H1)"
+#   echo "as qnxuser, devc-pty visible: $(pidin -f an | grep -c devc-pty)"
+#   echo "as root,    devc-pty visible: $(sudo -n pidin -f an | grep -c devc-pty)"
+#   echo "=== stty on this image"; use stty 2>&1 | head -n 20
+=== trace tooling
+-r-xr-xr-x  1 root root 25936 2026-09-02 20:56 /system/bin/tracelogger
+-rw-r--r--  1 root root 20544 2026-07-24 14:04 /usr/include/sys/trace.h
+ls: /usr/include/sys/traceparser.h: No such file or directory
+ls: /usr/lib/libtraceparser*: No such file or directory
+ls: /system/lib/libtraceparser*: No such file or directory
+traceprinter: not found
+=== pidin visibility (harness defect H1)
+as qnxuser, devc-pty visible: 0
+as root,    devc-pty visible: 1
+=== stty on this image
+stty [-a|-g] [operands]
+Options:
+ -g                  Output in 'gettable' form
+ -a                  Display all options
+Operands:
+ +<option>           Turn on option
+ -<option>           Turn off option
+ <cc>=<hvalue>       Set a control character
+ <cc>=<char>         Set a control character
+ +fix                Set terminal options to a sane mode
+ +edit               Set terminal options to edit mode
+ +raw                Set terminal options to raw mode
+ +flush              Flush all pending input and output
+ baud=<value>        Set baud rate (1 to 115200)
+ ispeed=<value>      Set input baud rate
+ ospeed=<value>      Set output baud rate
+ par=<parity>        Set parity
+ bits=<value>        Set data bits (5, 6, 7 or 8)
+ stopb=<value>       Set stop bits (1 or 2)
+ term=<string>       Load edit chars for this terminal type
+[ssh exit 0]

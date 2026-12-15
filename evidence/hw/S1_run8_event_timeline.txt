@@ -1,0 +1,11 @@
+﻿# captured 2026-12-14T22:32:21.1782011+05:30
+# class: SYNTHETIC_FAULT_INJECTION (S1 run 8) first-episode event timeline, 0.3 s
+# script:
+#   sudo -n rm -f /data/IRQ-Fence/var/irqf_s1.rec /dev/shmem/irqf.s1 /dev/shmem/irqf.s1.tele #   sudo -n /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 1 -n /irqf.s1 -m /data/IRQ-Fence/var/irqf_s1.rec 2>&1 | grep -E 'evt|trace' | head -90
+devc-irqf: trace: QUARANTINED 40.132 ms after first IRQ of this episode (irqs=31 passes=30 holds=8)
+devc-irqf: trace: QUARANTINED 29.829 ms after first IRQ of this episode (irqs=61 passes=59 holds=16)
+devc-irqf: trace: QUARANTINED 29.691 ms after first IRQ of this episode (irqs=91 passes=88 holds=24)
+devc-irqf: trace: QUARANTINED 29.884 ms after first IRQ of this episode (irqs=121 passes=117 holds=32)
+[ssh exit 0]
+
+# NOTE (added after capture, raw output above unchanged): the rebuild before this run FAILED with 2 compile errors, hidden by a pipe to tail; this run executed the PREVIOUS binary (build 8), which is why no evt lines appear.

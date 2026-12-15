@@ -1,0 +1,41 @@
+﻿# captured 2026-12-15T10:33:05.3920314+05:30
+# Final demonstration step: 5. Telemetry and token-bucket bound of the running service: menu option 4. Command: sh tests/hw/final_demo_run.sh 4
+# script:
+#   cd ~/irqf && sh tests/hw/final_demo_run.sh 4
+IRQ-Fence terminal demo, session 89
+target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7420MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+build-29 binaries in /data/IRQ-Fence/bin:
+   81a5faa72a133d89...  devc-irqf
+   894379911c9d7c8e...  devc-irqf-test
+   e401d925d79d4c1c...  irqf-guard
+   fc5738be0babb656...  irqf-supervisor
+   05202a3989b5eea0...  irqf-test-core
+   e319434f6c6de8cb...  pl011-peek
+   viewer: /data/IRQ-Fence/demo/bin/irqf-tele
+console UART (vector 0x7d, never touched): 		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+   launcher: /data/IRQ-Fence/demo/bin/irqf-sigdfl (default SIGHUP/SIGTERM/SIGINT for every process the demo starts)
+vector 153 (0x99) owners now: 1  (the demo service)
+
+----------------------------------------------------------------------
+== 4. Live telemetry and token-bucket status
+----------------------------------------------------------------------
+   source: the driver's seqlock telemetry block /irqf.demo*.tele in shared memory, read with irqf_tele_read();
+   rates are computed from consecutive real snapshots. Bucket parameters: driver defaults tau=250 us, burst=4.
+   build 29 publishes passes and holds (a hold = an interrupt arrived with NO token and was deferred);
+   the instantaneous token count is printed by the driver itself in its event timeline (tokens=N, below).
+-- the demo service is running: sampling it 5 x 1 s (legitimate traffic: holds should stay 0)
+[3814.166 s] state=ARMED strikes=0 reason=none irqs=123 passes=246 holds=0 quarantines=0 probes=0 sentinel=123 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=246
+[3815.215 s] state=ARMED strikes=0 reason=none irqs=143 passes=287 holds=0 quarantines=0 probes=0 sentinel=144 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=287
+          rates over 1.049 s: irqs/s=19.1 passes/s=39.1 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4200 passes in this interval (tau=250 us, B=4); observed 41
+[3816.216 s] state=ARMED strikes=0 reason=none irqs=164 passes=328 holds=0 quarantines=0 probes=0 sentinel=164 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=328
+          rates over 1.001 s: irqs/s=21.0 passes/s=41.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4008 passes in this interval (tau=250 us, B=4); observed 41
+[3817.216 s] state=ARMED strikes=0 reason=none irqs=184 passes=368 holds=0 quarantines=0 probes=0 sentinel=184 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=368
+          rates over 1.000 s: irqs/s=20.0 passes/s=40.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4004 passes in this interval (tau=250 us, B=4); observed 40
+[3818.216 s] state=ARMED strikes=0 reason=none irqs=204 passes=408 holds=0 quarantines=0 probes=0 sentinel=204 unproductive=0 early=0 stale=0 u1_viol=0 | phase=IDLE heartbeat=408
+          rates over 1.000 s: irqs/s=20.0 passes/s=40.0 holds/s=0.0  | bucket bound: <= 4 + dt/tau = 4004 passes in this interval (tau=250 us, B=4); observed 40
+shm latch record: none written yet
+
+>> option 4 result: PASS (rc 0) 5 consistent live snapshots of the running service
+STEP=4 EXIT=0 DURATION_S=5
+[ssh exit 0]

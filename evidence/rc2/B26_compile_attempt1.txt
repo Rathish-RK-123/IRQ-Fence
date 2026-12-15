@@ -1,0 +1,30 @@
+﻿# captured 2026-12-15T07:08:54.7586384+05:30
+# RC2 first compile (test variant), compile only, no deploy
+# script:
+#   cd ~/irqf || exit 1
+#   ls supervisor
+#   sh build/build_native.sh test; echo "RC_TEST=$?"
+irqf_sup.h
+irqf_sup_fsm.c
+irqf_supervisor.c
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS=-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST
+total 1238
+-rwxr-xr-x  1 qnxuser qnxuser 181712 2026-12-15 01:38 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser  62352 2026-12-15 01:38 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser  95456 2026-12-15 01:38 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser  38528 2026-12-15 01:38 irqf-supervisor
+-rwxr-xr-x  1 qnxuser qnxuser 219240 2026-12-15 01:38 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser  23488 2026-12-15 01:38 irqf-timing
+-rwxr-xr-x  1 qnxuser qnxuser  13640 2026-12-15 01:38 pl011-peek
+RC_TEST=0
+[stderr] + cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-test-core core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c core/irqf_stats.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c supervisor/irqf_sup_fsm.c tests/test_core.c
+[stderr] + cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/devc-irqf core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c core/irqf_stats.c qnx/irqf_drv.c qnx/irqf_dev.c qnx/irqf_pty.c
+[stderr] + cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-guard guard/irqf_guard.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_record.c telemetry/irqf_mirror.c
+[stderr] + cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-ledgerd qnx/irqf_ledgerd.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c
+[stderr] + cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-supervisor supervisor/irqf_supervisor.c supervisor/irqf_sup_fsm.c
+[stderr] + cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/pl011-peek tools/pl011_peek.c
+[stderr] + cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-timing tools/irqf_timing.c
+[stderr] + set +x
+[ssh exit 0]

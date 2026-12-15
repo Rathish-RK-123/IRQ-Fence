@@ -1,0 +1,12 @@
+﻿# captured 2026-12-14T22:23:14.3469889+05:30
+# class: QNX_TARGET_SOFTWARE_TEST; after PL011 HAL fix
+# script:
+#   cd ~/irqf; uname -a; date; ./out/native/irqf-test-core; echo exit=$?
+QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Mon Dec 14 16:53:13 UTC 2026
+IRQ-Fence host tests
+  bucket: 404 grants in 100 ms, worst 10 ms window 44 (bound 46)
+  stuck source quarantined at 1.810 ms after onset, passes=11 holds=8
+106 passed, 0 failed
+exit=0
+[ssh exit 0]

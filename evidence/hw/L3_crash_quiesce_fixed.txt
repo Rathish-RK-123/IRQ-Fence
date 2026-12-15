@@ -1,0 +1,35 @@
+﻿# captured 2026-12-14T23:26:58.4159049+05:30
+# Lifecycle audit L3 fix (build 19): SIGSEGV in SERVICE on a quiet loopback line; IMSC must be 0 after death (baseline build 18: 0x450). Then S3 guard regression (signal must still be SIGSEGV, phase SERVICE).
+# script:
+#   D=/data/IRQ-Fence/bin; P=~/irqf/out/native/pl011-peek; V=/data/IRQ-Fence/var #   cksum $D/devc-irqf-test $D/irqf-guard #   echo '### before'; sudo -n $P fe201400 30 38 3c #   sudo -n $D/devc-irqf-test -b fe201400 -i 153 -L -K 2 -d 2 -n /irqf.l3 -m $V/irqf_l3.rec 2>&1 | grep -E 'TEST|state=' #   echo '### after death'; sudo -n $P fe201400 30 38 3c #   echo '########## S3 regression under the guard' #   sudo -n rm -f /dev/shmem/irqf.l3* $V/irqf_l3.rec $V/irqf_s3r.rec #   sudo -n $D/irqf-guard -n /irqf.s3r -m $V/irqf_s3r.rec -r 6 -- $D/devc-irqf-test -b fe201400 -i 153 -L -K 3 -d 1 -n /irqf.s3r -m $V/irqf_s3r.rec 2>&1 | grep -E 'irqf-guard|last_reason' #   echo '### after guard run'; sudo -n $P fe201400 38 #   sudo -n rm -f /dev/shmem/irqf.s3r* #   echo "0x99 owners: $(sudo -n pidin irqs | grep -c 0x99)"; sudo -n pidin irqs | grep 0x7d
+3355878579 95808 /data/IRQ-Fence/bin/devc-irqf-test
+2549520652 38552 /data/IRQ-Fence/bin/irqf-guard
+### before
+0xfe201400+0x030 = 0x00000381
+0xfe201400+0x038 = 0x00000450
+0xfe201400+0x03c = 0x00000002
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: [TEST] raising SIGSEGV in phase SERVICE
+### after death
+0xfe201400+0x030 = 0x00000381
+0xfe201400+0x038 = 0x00000000
+0xfe201400+0x03c = 0x00000002
+########## S3 regression under the guard
+irqf-guard: spawned pid 3321906
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 1
+irqf-guard: spawned pid 3326002
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 2
+irqf-guard: spawned pid 3330098
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 3 -> LATCHED
+irqf-guard: spawned pid 3334194
+devc-irqf: last_reason=5 crashes=3 precise_timer=1
+irqf-guard: driver exited (status 0), not restarting
+### after guard run
+0xfe201400+0x038 = 0x00000000
+0x99 owners: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+[stderr] Memory fault 
+[ssh exit 0]

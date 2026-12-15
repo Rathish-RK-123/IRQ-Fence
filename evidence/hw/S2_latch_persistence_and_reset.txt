@@ -1,0 +1,38 @@
+﻿# captured 2026-12-14T22:36:02.1515161+05:30
+# class: SYNTHETIC_FAULT_INJECTION (S2) latch survives restart (shm), survives shm loss (mirror only, reboot analogue), SIGHUP operator reset on a healthy loopback line. Uses record left by S1 run 11.
+# script:
+#   B=/data/IRQ-Fence/bin/devc-irqf-test #   M=/data/IRQ-Fence/var/irqf_s1.rec #   echo '### (a) restart, shm record present, stuck source NOT injected (-x absent), 2 s' #   sudo -n $B -b fe201400 -i 153 -L -d 2 -n /irqf.s1 -m $M 2>&1 | grep -vE ' evt |transition' #   echo '### (b) shm removed (reboot analogue), mirror only, 2 s' #   sudo -n rm -f /dev/shmem/irqf.s1 /dev/shmem/irqf.s1.tele #   sudo -n $B -b fe201400 -i 153 -L -d 2 -n /irqf.s1 -m $M 2>&1 | grep -vE ' evt |transition' #   echo '### (c) latched start, SIGHUP at ~1 s, healthy loopback, 4 s' #   sudo -n sh -c "echo \$\$ > /tmp/s2.pid; exec $B -b fe201400 -i 153 -L -d 4 -n /irqf.s1 -m $M" > /tmp/s2c.txt 2>&1 & #   sleep 1 #   P=$(cat /tmp/s2.pid); echo "sending SIGHUP to pid $P"; sudo -n kill -HUP $P #   wait #   grep -v ' evt ' /tmp/s2c.txt #   echo '### mirror after reset (root 0600)'; sudo -n od -A d -t x1 $M #   echo '### console + vector 153 after exit'; sudo -n pidin irqs | grep 0x7d; echo "0x99 owners: $(sudo -n pidin irqs | grep -c 0x99)"
+### (a) restart, shm record present, stuck source NOT injected (-x absent), 2 s
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=5 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=7 crashes=0 precise_timer=1
+devc-irqf: PL011 MIS bits seen (OR) = 0x000
+### (b) shm removed (reboot analogue), mirror only, 2 s
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=5 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=7 crashes=0 precise_timer=1
+devc-irqf: PL011 MIS bits seen (OR) = 0x000
+### (c) latched start, SIGHUP at ~1 s, healthy loopback, 4 s
+sending SIGHUP to pid 10305585
+devc-irqf: SCHED_SPORADIC prio 20/8, 2 ms per 10 ms
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=58 holds=0 quarantines=0 probes=1 stale=0 early=0 unproductive=0 sentinel=58 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: service pass cost (E3, measured): n=58 mean=0.48 us max=0.87 us
+devc-irqf: timer lateness: n=1 mean=952.1 us max=952.1 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,1,0,0
+devc-irqf: latch record persistence (shm + mirror fsync): n=1 mean=35.32 ms max=35.32 ms
+devc-irqf: PL011 MIS bits seen (OR) = 0x000
+devc-irqf: transition t=+    1.997 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 1047.055 ms -> PROBING     strikes=0
+devc-irqf: transition t=+ 1112.678 ms -> ARMED       strikes=0
+devc-irqf: transition t=+ 4000.668 ms -> STOPPING    strikes=0
+### mirror after reset (root 0600)
+0000000 49 52 51 46 01 00 00 00 00 00 00 00 00 00 00 00
+0000016 2e e5 c3 e4 f4 08 00 00 e8 17 00 00 00 00 00 00
+0000032
+### console + vector 153 after exit
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+0x99 owners: 0
+[ssh exit 0]

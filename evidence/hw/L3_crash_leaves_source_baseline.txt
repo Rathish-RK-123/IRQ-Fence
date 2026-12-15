@@ -1,0 +1,19 @@
+﻿# captured 2026-12-14T23:24:38.8039399+05:30
+# Lifecycle audit L3 baseline (build 18): driver SIGSEGV in SERVICE on a QUIET loopback line (no traffic, no stuck source); then read-only IMSC (0x38) / CR (0x30) / RIS (0x3C) of UART2
+# script:
+#   D=/data/IRQ-Fence/bin; P=~/irqf/out/native/pl011-peek #   echo '### before'; sudo -n $P fe201400 30 38 3c #   sudo -n $D/devc-irqf-test -b fe201400 -i 153 -L -K 2 -d 2 -n /irqf.l3 -m /data/IRQ-Fence/var/irqf_l3.rec 2>&1 | grep -E 'TEST|state=' #   echo "driver exit status: $?" #   echo '### after death'; sudo -n $P fe201400 30 38 3c #   echo "0x99 owners: $(sudo -n pidin irqs | grep -c 0x99)"; sudo -n pidin irqs | grep 0x7d #   sudo -n rm -f /dev/shmem/irqf.l3 /dev/shmem/irqf.l3.tele
+### before
+0xfe201400+0x030 = 0x00000381
+0xfe201400+0x038 = 0x00000000
+0xfe201400+0x03c = 0x00000002
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED
+devc-irqf: [TEST] raising SIGSEGV in phase SERVICE
+driver exit status: 0
+### after death
+0xfe201400+0x030 = 0x00000381
+0xfe201400+0x038 = 0x00000450
+0xfe201400+0x03c = 0x00000002
+0x99 owners: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+[stderr] Memory fault 
+[ssh exit 0]

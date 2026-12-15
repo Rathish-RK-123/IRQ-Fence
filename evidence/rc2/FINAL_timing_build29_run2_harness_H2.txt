@@ -1,0 +1,134 @@
+﻿# captured 2026-12-15T08:02:42.0244256+05:30
+# RC2 final timing run 2 on build 29 after harness fix H2 (exit codes shown, full output on failure; invalid C2b replaced by a refusal check C2b and a maximum-traffic case C2c). User-space observations, not kernel latency. Run 1 (FINAL_timing_build29.txt) is kept.
+# script:
+#   cd ~/irqf && sh tests/hw/rc2_timing.sh
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Tue Dec 15 02:30:36 UTC 2026
+81a5faa72a133d89b7fdce2650844c1ae745caafd46eef2c1fe356652ae3571b  /data/IRQ-Fence/bin/devc-irqf
+894379911c9d7c8e56950a70754e63400760240c3d3222e35c2e2a4a95a9b93b  /data/IRQ-Fence/bin/devc-irqf-test
+CPU:AARCH64 Release:8.0.0  FreeMem:7425MB/8128MB BootTime:Dec 15 01:14:35 UTC 2026
+0x99 owners: 0
+
+########## C0 timer reference (irqf-timing, 2000 x 250 us; ClockPeriod read only)
+ClockPeriod (read only): 1000000 ns, fract 0
+clock_getres(CLOCK_MONOTONIC): 1000000 ns
+one-shot timer, TIMER_PRECISE:     n=2000 min=186.1 mean=749.4 p50=749.8 p99=758.5 max=769.0 us
+one-shot timer, tick (no flag):    n=2000 min=182.9 mean=749.5 p50=749.9 p99=756.8 max=765.6 us
+clock_nanosleep oversleep:         n=2000 min=123.3 mean=749.6 p50=749.9 p99=753.4 max=757.5 us
+
+########## C1 IDLE: no traffic, 10 s (sentinel passes only)
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.7 us
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=201 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=201 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: stat service pass (registers + FSM work)            n=201 min=0.2 mean=0.4 p50=0.4 p95=0.6 p99=0.9 max=1.3 us
+  [exit 0]
+
+########## C2 TRAFFIC: 32 B / 50 ms, 10 s
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.9 us
+devc-irqf: final state=STOPPING strikes=0 irqs=400 passes=601 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=201 u1_viol=0 rx_bytes=6400 tx_bytes=6432
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: stat service pass (registers + FSM work)            n=601 min=0.2 mean=2.5 p50=2.7 p95=5.3 p99=5.4 max=5.5 us
+devc-irqf: stat pulse receipt -> service start                 n=400 min=0.2 mean=0.5 p50=0.5 p95=1.3 p99=1.7 max=2.3 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=400 min=3.9 mean=5.6 p50=4.4 p95=9.4 p99=10.2 max=10.5 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=400 min=1375.3 mean=1383.4 p50=1384.0 p95=1385.5 p99=1385.9 max=1386.5 us
+  [exit 0]
+
+########## C2b option check: -g is limited to one RX FIFO (32 B) per tick, so -g 256 must be REFUSED
+devc-irqf: -g 256: expected an integer in [0, 32]
+  [exit 2]
+  -- full output (exit 2):
+  | devc-irqf: -g 256: expected an integer in [0, 32]
+
+########## C2c MAXIMUM TRAFFIC: 100 KiB continuously through the pty bridge at the 115200 line rate (-P)
+  100 KiB IDENTICAL
+  [driver exit 0]
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.9 us
+devc-irqf: final state=STOPPING strikes=0 irqs=8635 passes=8864 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=1 sentinel=229 u1_viol=0 rx_bytes=102400 tx_bytes=102400
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: pty bridge: in=102400 out=102400 held=0 dropped_latched=0 cfg_requests=1 cfg_rejected=0 cfg_applied=1 cfg_failed=0
+devc-irqf: stat service pass (registers + FSM work)            n=8864 min=0.3 mean=5.8 p50=5.7 p95=14.2 p99=17.9 max=35.6 us (percentiles over the first 4096)
+devc-irqf: stat pulse receipt -> service start                 n=8635 min=0.2 mean=0.5 p50=0.5 p95=1.3 p99=1.5 max=6.7 us (percentiles over the first 4096)
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=8635 min=2.3 mean=8.3 p50=7.9 p95=18.6 p99=22.1 max=41.6 us (percentiles over the first 4096)
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=8635 min=1.4 mean=1009.7 p50=1375.6 p95=1380.6 p99=1381.5 max=18653.8 us (percentiles over the first 4096)
+
+########## C3 STORM: synthetic stuck source (-x), 10 trials x 2 s (one containment episode each)
+[storm 1] devc-irqf: trace: LATCHED: contained (mask+source off) 6.360 ms after first IRQ; persisted 33.652 ms after first IRQ (irqs=151 passes=146 holds=40)
+[storm 2] devc-irqf: trace: LATCHED: contained (mask+source off) 6.328 ms after first IRQ; persisted 31.881 ms after first IRQ (irqs=150 passes=145 holds=40)
+[storm 3] devc-irqf: trace: LATCHED: contained (mask+source off) 6.354 ms after first IRQ; persisted 33.693 ms after first IRQ (irqs=152 passes=147 holds=40)
+[storm 4] devc-irqf: trace: LATCHED: contained (mask+source off) 6.329 ms after first IRQ; persisted 41.224 ms after first IRQ (irqs=151 passes=146 holds=40)
+[storm 5] devc-irqf: trace: LATCHED: contained (mask+source off) 6.329 ms after first IRQ; persisted 31.932 ms after first IRQ (irqs=150 passes=145 holds=40)
+[storm 6] devc-irqf: trace: LATCHED: contained (mask+source off) 6.330 ms after first IRQ; persisted 31.226 ms after first IRQ (irqs=152 passes=147 holds=40)
+[storm 7] devc-irqf: trace: LATCHED: contained (mask+source off) 6.327 ms after first IRQ; persisted 31.224 ms after first IRQ (irqs=151 passes=146 holds=40)
+[storm 8] devc-irqf: trace: LATCHED: contained (mask+source off) 6.328 ms after first IRQ; persisted 31.832 ms after first IRQ (irqs=153 passes=148 holds=40)
+[storm 9] devc-irqf: trace: LATCHED: contained (mask+source off) 6.330 ms after first IRQ; persisted 31.858 ms after first IRQ (irqs=150 passes=145 holds=40)
+[storm 10] devc-irqf: trace: LATCHED: contained (mask+source off) 6.326 ms after first IRQ; persisted 31.835 ms after first IRQ (irqs=150 passes=145 holds=40)
+-- one storm run, full distributions:
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.3 us
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.328 ms after first IRQ; persisted 31.851 ms after first IRQ (irqs=151 passes=146 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=151 passes=146 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: stat service pass (registers + FSM work)            n=146 min=0.2 mean=0.4 p50=0.3 p95=0.7 p99=3.7 max=4.1 us
+devc-irqf: stat pulse receipt -> service start                 n=146 min=0.2 mean=0.4 p50=0.3 p95=1.0 p99=1.6 max=2.1 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=150 min=1.6 mean=6.3 p50=4.3 p95=7.4 p99=93.7 max=95.0 us
+devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=54.9 mean=701.4 p50=749.2 p95=977.5 p99=977.7 max=977.7 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=151 min=1.1 mean=22.0 p50=1.4 p95=4.6 p99=601.2 max=601.5 us
+devc-irqf: stat pulse receipt -> source off (containment pass) n=5 min=0.4 mean=0.6 p50=0.6 p95=0.7 p99=0.7 max=0.7 us
+devc-irqf: stat latch record persistence (shm + mirror fsync)  n=5 min=25494.6 mean=27744.8 p50=25524.0 p95=33292.4 p99=33292.4 max=33292.4 us
+devc-irqf: stat episode: first IRQ -> mask+source off          n=5 min=6328.4 mean=6395.3 p50=6330.5 p95=6657.5 p99=6657.5 max=6657.5 us
+devc-irqf: stat episode: first IRQ -> record persisted         n=5 min=31829.1 mean=34143.7 p50=31858.2 p95=39953.4 p99=39953.4 max=39953.4 us
+  [exit 0]
+
+########## C4 4-CORE LOAD (4 busy-loop hogs at default priority): traffic 32 B / 50 ms, 10 s
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.9 us
+devc-irqf: final state=STOPPING strikes=0 irqs=400 passes=601 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=201 u1_viol=0 rx_bytes=6400 tx_bytes=6432
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: stat service pass (registers + FSM work)            n=601 min=0.2 mean=3.6 p50=5.1 p95=5.4 p99=5.6 max=5.8 us
+devc-irqf: stat pulse receipt -> service start                 n=400 min=0.2 mean=1.3 p50=1.3 p95=2.0 p99=2.3 max=2.9 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=400 min=4.0 mean=9.1 p50=9.1 p95=10.6 p99=11.2 max=11.6 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=400 min=1373.7 mean=1380.9 p50=1382.0 p95=1384.8 p99=1385.4 max=1385.9 us
+  [exit 0]
+-- storm under load, 5 trials:
+[load storm 1] devc-irqf: trace: LATCHED: contained (mask+source off) 6.350 ms after first IRQ; persisted 33.957 ms after first IRQ (irqs=153 passes=148 holds=40)
+[load storm 2] devc-irqf: trace: LATCHED: contained (mask+source off) 6.363 ms after first IRQ; persisted 33.969 ms after first IRQ (irqs=153 passes=148 holds=40)
+[load storm 3] devc-irqf: trace: LATCHED: contained (mask+source off) 6.351 ms after first IRQ; persisted 33.981 ms after first IRQ (irqs=153 passes=148 holds=40)
+[load storm 4] devc-irqf: trace: LATCHED: contained (mask+source off) 6.358 ms after first IRQ; persisted 37.457 ms after first IRQ (irqs=153 passes=148 holds=40)
+[load storm 5] devc-irqf: trace: LATCHED: contained (mask+source off) 6.343 ms after first IRQ; persisted 33.946 ms after first IRQ (irqs=153 passes=148 holds=40)
+
+########## C5 LEAST PRIVILEGE: driver drops to uid 1000 after attach; traffic 32 B / 50 ms, 10 s
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: now uid 1000 gid 1000; kept IO, INTERRUPT, HIGH_RESOLUTION_TIMER
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.7 us
+devc-irqf: final state=STOPPING strikes=0 irqs=400 passes=601 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=201 u1_viol=0 rx_bytes=6400 tx_bytes=6432
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: stat service pass (registers + FSM work)            n=601 min=0.2 mean=2.4 p50=2.7 p95=5.3 p99=5.4 max=5.6 us
+devc-irqf: stat pulse receipt -> service start                 n=400 min=0.2 mean=0.4 p50=0.3 p95=0.9 p99=1.4 max=2.2 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=400 min=3.9 mean=5.2 p50=4.0 p95=8.8 p99=9.4 max=10.5 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=400 min=1376.2 mean=1383.5 p50=1384.0 p95=1385.1 p99=1385.2 max=1385.9 us
+  [exit 0]
+-- storm as uid 1000:
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: now uid 1000 gid 1000; kept IO, INTERRUPT, HIGH_RESOLUTION_TIMER
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.4 us
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.365 ms after first IRQ; persisted 33.705 ms after first IRQ (irqs=153 passes=148 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=153 passes=148 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: stat service pass (registers + FSM work)            n=148 min=0.3 mean=0.8 p50=0.5 p95=1.4 p99=6.8 max=6.9 us
+devc-irqf: stat pulse receipt -> service start                 n=148 min=0.3 mean=0.8 p50=0.6 p95=1.9 p99=2.1 max=2.4 us
+devc-irqf: stat pulse receipt -> InterruptUnmask done          n=152 min=2.2 mean=10.6 p50=10.3 p95=14.3 p99=101.2 max=101.3 us
+devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=42.3 mean=704.5 p50=747.2 p95=941.7 p99=987.1 max=987.1 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=153 min=1.1 mean=24.5 p50=3.3 p95=11.9 p99=602.3 max=602.9 us
+devc-irqf: stat pulse receipt -> source off (containment pass) n=5 min=0.6 mean=1.0 p50=1.1 p95=1.1 p99=1.1 max=1.1 us
+devc-irqf: stat latch record persistence (shm + mirror fsync)  n=5 min=27139.4 mean=28088.2 p50=27325.0 p95=31486.4 p99=31486.4 max=31486.4 us
+devc-irqf: stat episode: first IRQ -> mask+source off          n=5 min=6358.7 mean=6513.9 p50=6365.3 p95=7119.1 p99=7119.1 max=7119.1 us
+devc-irqf: stat episode: first IRQ -> record persisted         n=5 min=33509.0 mean=34609.3 p50=33691.9 p95=38609.6 p99=38609.6 max=38609.6 us
+  [exit 0]
+
+########## END
+0x99 owners: 0  stray: 0
+CPU:AARCH64 Release:8.0.0  FreeMem:7425MB/8128MB BootTime:Dec 15 01:14:35 UTC 2026
+[ssh exit 0]

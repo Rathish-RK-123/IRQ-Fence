@@ -1,0 +1,209 @@
+﻿# captured 2026-12-15T07:29:20.9667115+05:30
+# RC2 Phase 2 supervisor on target, build 27, run 1
+# script:
+#   cd ~/irqf && sh tests/hw/rc2_supervisor.sh
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Tue Dec 15 01:58:09 UTC 2026
+fc5738be0babb6562514c4b5d725143d0c9188e3907a1bb7c6abb9d2b2024fab  /data/IRQ-Fence/bin/irqf-supervisor
+e401d925d79d4c1c228f7d3c128a0da3697a242635bd36f914ab05c3941b5f6d  /data/IRQ-Fence/bin/irqf-guard
+7802e0b8c3d2c8849c524a3e2bea1d01e8f5d79fc6b7d5f9cc48a05a8e74642c  /data/IRQ-Fence/bin/devc-irqf
+d32c3afd8f9da17b3296871ec94ae31c9e4c5e3c9b7b4e5f7728fe228b191319  /data/IRQ-Fence/bin/devc-irqf-test
+0x99 owners at start: 0
+
+########## S0 option validation and query without a region
+[-r x] rc=2 irqf-supervisor: -r 0..1000
+[-r 2000] rc=2 irqf-supervisor: -r 0..1000
+[-w 50] rc=2 irqf-supervisor: -w 200..600000 ms
+[-W 0] rc=2 irqf-supervisor: -W 1..86400 s
+[] rc=2 irqf-supervisor: no guard command given
+query rc=1
+guard -r abc rc=2 irqf-guard: -r must be 0..1000
+
+########## S1 driver normal exit -> guard exits 0 -> supervisor STOPPED, no restart
+supervisor rc=0
+irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+irqf-supervisor: [RUNNING] guard started, pid 16638003 (start #1)
+irqf-guard: spawned pid 16638004
+devc-irqf: final state=STOPPING strikes=0 irqs=40 passes=81 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=41 u1_viol=0 rx_bytes=320 tx_bytes=328
+irqf-guard: driver exited (status 0), not restarting
+irqf-supervisor: [STOPPED] guard pid 16638003 ended: normal stop (exit 0)
+irqf-supervisor: final state=STOPPED guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 rc=0
+status: state=STOPPED guard_pid=16638003 driver_pid=0 guard_hb=99 guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 last_end=normal stop (exit 0)
+0x99 owners: 0
+
+########## S2 driver crashes in SERVICE x3 (device evidence) -> guard latches the line, supervisor does NOT count it
+supervisor rc=0
+irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+irqf-supervisor: [RUNNING] guard started, pid 16748595 (start #1)
+irqf-guard: spawned pid 16748596
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 1
+irqf-guard: spawned pid 16752692
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 2
+irqf-guard: spawned pid 16756788
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 3 -> LATCHED
+irqf-guard: spawned pid 16764977
+devc-irqf: last_reason=5 crashes=3 precise_timer=1
+irqf-guard: driver exited (status 0), not restarting
+irqf-supervisor: [STOPPED] guard pid 16748595 ended: normal stop (exit 0)
+irqf-supervisor: final state=STOPPED guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 rc=0
+status: state=STOPPED guard_pid=16748595 driver_pid=0 guard_hb=111 guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 last_end=normal stop (exit 0)
+0x99 owners: 0
+IMSC after: 0xfe201400+0x038 = 0x00000000
+
+########## S3 driver killed while IDLE -> guard restarts it (NOT evidence); supervisor untouched
+killing driver pid 16887860 (SIGKILL)
+supervisor rc=0
+irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+irqf-supervisor: [RUNNING] guard started, pid 16887859 (start #1)
+irqf-guard: spawned pid 16887860
+irqf-guard: driver died (signal 9) in phase 2 -> driver fault
+irqf-guard: spawned pid 16953393
+devc-irqf: final state=STOPPING strikes=0 irqs=80 passes=161 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=81 u1_viol=0 rx_bytes=640 tx_bytes=648
+irqf-guard: driver exited (status 0), not restarting
+irqf-supervisor: [STOPPED] guard pid 16887859 ended: normal stop (exit 0)
+irqf-supervisor: final state=STOPPED guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 rc=0
+status: state=STOPPED guard_pid=16887859 driver_pid=0 guard_hb=298 guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 last_end=normal stop (exit 0)
+0x99 owners: 0
+record for /irqf.s3 (expect none: not evidence): ls: /data/IRQ-Fence/var/irqf_s3.rec: No such file or directory
+
+########## S4 driver hangs in SERVICE (-H 5) -> guard SIGABRT, evidence, latch; guard keeps beating, supervisor quiet
+supervisor rc=0
+irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+irqf-supervisor: [RUNNING] guard started, pid 17068083 (start #1)
+irqf-guard: spawned pid 17068084
+irqf-guard: HANG: no heartbeat for 1008 ms in phase 3; sending SIGABRT
+irqf-guard: driver died (signal 6) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 1
+irqf-guard: spawned pid 17076273
+irqf-guard: HANG: no heartbeat for 1008 ms in phase 3; sending SIGABRT
+irqf-guard: driver died (signal 6) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 2
+irqf-guard: spawned pid 17080369
+irqf-guard: HANG: no heartbeat for 1007 ms in phase 3; sending SIGABRT
+irqf-guard: driver died (signal 6) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 3 -> LATCHED
+irqf-guard: spawned pid 17084465
+devc-irqf: last_reason=5 crashes=3 precise_timer=1
+irqf-guard: driver exited (status 0), not restarting
+irqf-supervisor: [STOPPED] guard pid 17068083 ended: normal stop (exit 0)
+irqf-supervisor: final state=STOPPED guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 rc=0
+status: state=STOPPED guard_pid=17068083 driver_pid=0 guard_hb=305 guard_starts=1 guard_failures=0 guard_hangs=0 orphan_stops=0 orphan_kills=0 last_end=normal stop (exit 0)
+0x99 owners: 0
+
+########## S5+S10 guard SIGKILLed -> orphaned driver stopped, guard restarted, traffic resumes (healthy resume)
+guard 17190963 driver 17190964; SIGKILL guard
+old driver 17190964 alive: no; new guard 17297459 new driver 17297460; 0x99 owners: 1
+supervisor rc=0
+irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+irqf-supervisor: [RUNNING] guard started, pid 17190963 (start #1)
+irqf-guard: spawned pid 17190964
+irqf-supervisor: [RECOVERING] guard pid 17190963 ended: guard killed by a signal -> PROCESS evidence (latch record untouched)
+irqf-supervisor: stopping orphaned driver pid 17190964 (SIGTERM, orderly)
+devc-irqf: final state=STOPPING strikes=0 irqs=42 passes=84 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=42 u1_viol=0 rx_bytes=336 tx_bytes=336
+irqf-supervisor: orphaned driver 17190964 gone
+irqf-supervisor: [BACKOFF] guard failure 1 of 5 in this window; restart in 199 ms
+irqf-supervisor: [RUNNING] guard started, pid 17297459 (start #2)
+irqf-guard: spawned pid 17297460
+irqf-supervisor: [RUNNING] SIGTERM: stopping the guard (it stops the driver)
+devc-irqf: final state=STOPPING strikes=0 irqs=118 passes=236 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=118 u1_viol=0 rx_bytes=944 tx_bytes=944
+irqf-guard: driver exited (status 0), not restarting
+irqf-supervisor: [STOPPED] stopped by operator
+irqf-supervisor: final state=STOPPED guard_starts=2 guard_failures=1 guard_hangs=0 orphan_stops=1 orphan_kills=0 rc=0
+status: state=STOPPED guard_pid=17297459 driver_pid=0 guard_hb=387 guard_starts=2 guard_failures=1 guard_hangs=0 orphan_stops=1 orphan_kills=0 last_end=normal stop (exit 0)
+0x99 owners: 0
+
+########## S6 guard heartbeat lost (guard SIGSTOPped) -> HANG detected, guard killed, orphan stopped, restarted
+SIGSTOP guard 17539123
+new guard 17612851; 0x99 owners: 1
+supervisor rc=0
+irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+irqf-supervisor: [RUNNING] guard started, pid 17539123 (start #1)
+irqf-supervisor: GUARD HANG: no heartbeat for 1007 ms; SIGKILL guard 17539123
+irqf-supervisor: [RECOVERING] guard pid 17539123 ended: guard hang (heartbeat lost) -> PROCESS evidence (latch record untouched)
+irqf-supervisor: stopping orphaned driver pid 17539124 (SIGTERM, orderly)
+irqf-supervisor: orphaned driver 17539124 gone
+irqf-supervisor: [BACKOFF] guard failure 1 of 5 in this window; restart in 199 ms
+irqf-supervisor: [RUNNING] guard started, pid 17612851 (start #2)
+irqf-supervisor: [RUNNING] SIGTERM: stopping the guard (it stops the driver)
+irqf-supervisor: [STOPPED] stopped by operator
+irqf-supervisor: final state=STOPPED guard_starts=2 guard_failures=1 guard_hangs=1 orphan_stops=1 orphan_kills=0 rc=0
+status: state=STOPPED guard_pid=17612851 driver_pid=0 guard_hb=281 guard_starts=2 guard_failures=1 guard_hangs=1 orphan_stops=1 orphan_kills=0 last_end=normal stop (exit 0)
+0x99 owners: 0
+
+########## S7 repeated guard failures -> bounded back-off 200, 400, 800 ms
+[1] SIGKILL guard 17809459
+[2] SIGKILL guard 17883187
+[3] SIGKILL guard 17956915
+supervisor rc=0
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=40 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=40 u1_viol=0 rx_bytes=0 tx_bytes=0
+irqf-supervisor: [BACKOFF] guard failure 1 of 5 in this window; restart in 199 ms
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=76 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=76 u1_viol=0 rx_bytes=0 tx_bytes=0
+irqf-supervisor: [BACKOFF] guard failure 2 of 5 in this window; restart in 399 ms
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=72 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=72 u1_viol=0 rx_bytes=0 tx_bytes=0
+irqf-supervisor: [BACKOFF] guard failure 3 of 5 in this window; restart in 799 ms
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=43 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=43 u1_viol=0 rx_bytes=0 tx_bytes=0
+irqf-supervisor: final state=STOPPED guard_starts=4 guard_failures=3 guard_hangs=0 orphan_stops=3 orphan_kills=0 rc=0
+status: state=STOPPED guard_pid=18030643 driver_pid=0 guard_hb=562 guard_starts=4 guard_failures=3 guard_hangs=0 orphan_stops=3 orphan_kills=0 last_end=normal stop (exit 0)
+0x99 owners: 0
+
+########## S8 restart limit: -r 2, three guard failures -> GAVE_UP (rc 4), no loop, line released
+[1] SIGKILL guard 18165811
+[2] SIGKILL guard 18239539
+[3] SIGKILL guard 18313267
+supervisor rc=4
+irqf-supervisor: policy: max 2 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+irqf-supervisor: [RUNNING] guard started, pid 18165811 (start #1)
+irqf-supervisor: [RECOVERING] guard pid 18165811 ended: guard killed by a signal -> PROCESS evidence (latch record untouched)
+irqf-supervisor: stopping orphaned driver pid 18165812 (SIGTERM, orderly)
+irqf-supervisor: orphaned driver 18165812 gone
+irqf-supervisor: [BACKOFF] guard failure 1 of 2 in this window; restart in 199 ms
+irqf-supervisor: [RUNNING] guard started, pid 18239539 (start #2)
+irqf-supervisor: [RECOVERING] guard pid 18239539 ended: guard killed by a signal -> PROCESS evidence (latch record untouched)
+irqf-supervisor: stopping orphaned driver pid 18239540 (SIGTERM, orderly)
+irqf-supervisor: orphaned driver 18239540 gone
+irqf-supervisor: [BACKOFF] guard failure 2 of 2 in this window; restart in 399 ms
+irqf-supervisor: [RUNNING] guard started, pid 18313267 (start #3)
+irqf-supervisor: [RECOVERING] guard pid 18313267 ended: guard killed by a signal -> PROCESS evidence (latch record untouched)
+irqf-supervisor: stopping orphaned driver pid 18313268 (SIGTERM, orderly)
+irqf-supervisor: orphaned driver 18313268 gone
+irqf-supervisor: [GAVE_UP] guard failure budget exhausted: giving up (line left as the record says; operator action needed)
+irqf-supervisor: final state=GAVE_UP guard_starts=3 guard_failures=3 guard_hangs=0 orphan_stops=3 orphan_kills=0 rc=4
+status: state=GAVE_UP guard_pid=18313267 driver_pid=0 guard_hb=456 guard_starts=3 guard_failures=3 guard_hangs=0 orphan_stops=3 orphan_kills=0 last_end=guard killed by a signal
+0x99 owners: 0
+supervisor still running: no
+
+########## S9 latch preserved across a guard failure: LATCHED line, guard killed, restarted driver still LATCHED
+irqf-guard: device-evidence crashes = 3 -> LATCHED
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: transition t=+    1.136 ms -> LATCHED     strikes=0
+record before: 2543710494 32 /data/IRQ-Fence/var/irqf_s9.rec
+SIGKILL guard 18550835
+supervisor rc=0
+irqf-supervisor: policy: max 5 guard failures per 60 s, back-off 200..5000 ms, guard heartbeat timeout 1000 ms
+irqf-supervisor: [RUNNING] guard started, pid 18550835 (start #1)
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+irqf-supervisor: [RECOVERING] guard pid 18550835 ended: guard killed by a signal -> PROCESS evidence (latch record untouched)
+irqf-supervisor: stopping orphaned driver pid 18550836 (SIGTERM, orderly)
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=5 crashes=3 precise_timer=1
+irqf-supervisor: orphaned driver 18550836 gone
+irqf-supervisor: [BACKOFF] guard failure 1 of 5 in this window; restart in 199 ms
+irqf-supervisor: [RUNNING] guard started, pid 18624563 (start #2)
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+irqf-supervisor: [RUNNING] SIGTERM: stopping the guard (it stops the driver)
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=5 crashes=3 precise_timer=1
+irqf-supervisor: [STOPPED] stopped by operator
+irqf-supervisor: final state=STOPPED guard_starts=2 guard_failures=1 guard_hangs=0 orphan_stops=1 orphan_kills=0 rc=0
+record after:  2543710494 32 /data/IRQ-Fence/var/irqf_s9.rec
+status: state=STOPPED guard_pid=18624563 driver_pid=0 guard_hb=279 guard_starts=2 guard_failures=1 guard_hangs=0 orphan_stops=1 orphan_kills=0 last_end=normal stop (exit 0)
+0x99 owners: 0
+
+########## END
+0x99 owners at end: 0
+stray: 0
+[stderr] irqf-supervisor: no status region /irqf.nosuch
+[ssh exit 0]

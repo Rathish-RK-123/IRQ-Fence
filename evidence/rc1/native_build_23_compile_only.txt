@@ -1,0 +1,47 @@
+﻿# captured 2026-12-15T00:47:21.7595113+05:30
+# RC1 build 23: compile-only (no deploy) after the independent audit; full logs, exit codes checked
+# script:
+#   cd ~/irqf
+#   sh build/build_native.sh test > /tmp/b23t.txt 2>&1; echo "test-variant rc=$?"; cat /tmp/b23t.txt
+#   sh build/build_native.sh > /tmp/b23r.txt 2>&1; echo "release rc=$?"; cat /tmp/b23r.txt
+#   ./out/native/irqf-test-core; echo "irqf-test-core rc=$?"
+test-variant rc=0
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS=-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-test-core core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c tests/test_core.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/devc-irqf core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c qnx/irqf_drv.c qnx/irqf_dev.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-guard guard/irqf_guard.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_record.c telemetry/irqf_mirror.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-ledgerd qnx/irqf_ledgerd.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c
++ set +x
+total 858
+-rwxr-xr-x  1 qnxuser qnxuser 153272 2026-12-14 19:16 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser  60272 2026-12-14 19:16 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser  64144 2026-12-14 19:17 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser 150816 2026-12-14 19:16 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser   9768 2026-12-14 16:51 pl011-peek
+release rc=0
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS=-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-test-core core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c tests/test_core.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/devc-irqf core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c qnx/irqf_drv.c qnx/irqf_dev.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-guard guard/irqf_guard.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_record.c telemetry/irqf_mirror.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-ledgerd qnx/irqf_ledgerd.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c
++ set +x
+total 854
+-rwxr-xr-x  1 qnxuser qnxuser 151488 2026-12-14 19:17 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser  60272 2026-12-14 19:17 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser  64144 2026-12-14 19:17 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser 150816 2026-12-14 19:17 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser   9768 2026-12-14 16:51 pl011-peek
+IRQ-Fence host tests
+  bucket: 404 grants in 100 ms, worst 10 ms window 44 (bound 46)
+  stuck source quarantined at 1.810 ms after onset, passes=11 holds=8
+  stuck source, 1 ms timer tick: quarantined at 7.150 ms, passes=32 holds=8
+  mirror: absent/ok/bit-flip/truncated -> ABSENT/OK/CORRUPT/CORRUPT
+  seqlock stress: 1 writer + 3 readers, 716924 snapshots accepted, 0 torn/backwards
+  ring stress: 1 producer + 1 consumer, 8388608 bytes, 0 wrong
+270 passed, 0 failed
+irqf-test-core rc=0
+[ssh exit 0]

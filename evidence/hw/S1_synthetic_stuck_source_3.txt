@@ -1,0 +1,32 @@
+﻿# captured 2026-12-14T22:28:34.2395982+05:30
+# class: SYNTHETIC_FAULT_INJECTION (S1, run 3) with on-target transition trace; IRQF_TEST build, UART2 loopback, TX interrupt never cleared, 4 s
+# script:
+#   date #   sudo -n rm -f /data/IRQ-Fence/var/irqf_s1.rec /dev/shmem/irqf.s1 /dev/shmem/irqf.s1.tele #   sudo -n /data/IRQ-Fence/bin/devc-irqf-test -b fe201400 -i 153 -L -x -d 4 -n /irqf.s1 -m /data/IRQ-Fence/var/irqf_s1.rec 2>&1 #   echo exit=$? #   echo '### mirror record (root 0600)'; sudo -n od -A d -t x1 /data/IRQ-Fence/var/irqf_s1.rec #   echo '### system ok'; sudo -n pidin irqs | grep 0x7d
+Mon Dec 14 16:58:29 UTC 2026
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=ARMED [SYNTHETIC STUCK SOURCE]
+devc-irqf: trace: QUARANTINED 30.304 ms after first IRQ of this episode
+devc-irqf: trace: QUARANTINED 29.863 ms after first IRQ of this episode
+devc-irqf: trace: QUARANTINED 29.961 ms after first IRQ of this episode
+devc-irqf: trace: QUARANTINED 29.982 ms after first IRQ of this episode
+devc-irqf: trace: LATCHED 30.000 ms after first IRQ of this episode
+devc-irqf: final state=STOPPING strikes=5 irqs=152 passes=147 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+devc-irqf: transition t=+    1.063 ms -> ARMED       strikes=0
+devc-irqf: transition t=+   31.971 ms -> QUARANTINED strikes=1
+devc-irqf: transition t=+  109.431 ms -> PROBING     strikes=1
+devc-irqf: transition t=+  139.893 ms -> QUARANTINED strikes=2
+devc-irqf: transition t=+  317.430 ms -> PROBING     strikes=2
+devc-irqf: transition t=+  347.990 ms -> QUARANTINED strikes=3
+devc-irqf: transition t=+  725.417 ms -> PROBING     strikes=3
+devc-irqf: transition t=+  755.998 ms -> QUARANTINED strikes=4
+devc-irqf: transition t=+ 1533.420 ms -> PROBING     strikes=4
+devc-irqf: transition t=+ 1564.017 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 4000.399 ms -> STOPPING    strikes=5
+exit=0
+### mirror record (root 0600)
+0000000 49 52 51 46 01 00 01 01 04 00 00 00 05 00 00 00
+0000016 76 ae f8 bb 8c 08 00 00 66 61 00 00 00 00 00 00
+0000032
+### system ok
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+[ssh exit 0]

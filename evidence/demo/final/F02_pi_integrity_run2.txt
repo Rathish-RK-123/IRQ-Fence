@@ -1,0 +1,105 @@
+﻿# captured 2026-12-15T10:25:25.7288349+05:30
+# Final integrity verification on the Pi, run 2 (run 1 = F01: the script looked for MANIFEST.sha256 one folder too high; packages are in RCn/IRQ-Fence-RCn/)
+# script:
+#   cd ~/irqf && sh tests/hw/final_integrity_check.sh; echo "INTEGRITY_EXIT=$?"
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7440MB/8128MB BootTime:Jan 01 00:00:00 UTC 1970
+# QNX clang version 22.1.8
+
+########## I1 source-to-binary (rebuild into /tmp/irqf_verify, compare)
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS=-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o /tmp/irqf_verify/tst/irqf-test-core core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c core/irqf_stats.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c supervisor/irqf_sup_fsm.c tests/test_core.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o /tmp/irqf_verify/tst/devc-irqf core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c core/irqf_stats.c qnx/irqf_drv.c qnx/irqf_dev.c qnx/irqf_pty.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o /tmp/irqf_verify/tst/irqf-guard guard/irqf_guard.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_record.c telemetry/irqf_mirror.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o /tmp/irqf_verify/tst/irqf-ledgerd qnx/irqf_ledgerd.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o /tmp/irqf_verify/tst/irqf-supervisor supervisor/irqf_supervisor.c supervisor/irqf_sup_fsm.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o /tmp/irqf_verify/tst/pl011-peek tools/pl011_peek.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o /tmp/irqf_verify/tst/pl011-clkprobe tools/pl011_clkprobe.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o /tmp/irqf_verify/tst/irqf-timing tools/irqf_timing.c
++ set +x
+total 1282
+-rwxr-xr-x  1 qnxuser qnxuser 183536 1970-01-01 00:55 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser  62352 1970-01-01 00:55 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser  95456 1970-01-01 00:55 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser  38608 1970-01-01 00:55 irqf-supervisor
+-rwxr-xr-x  1 qnxuser qnxuser 219376 1970-01-01 00:55 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser  23528 1970-01-01 00:55 irqf-timing
+-rwxr-xr-x  1 qnxuser qnxuser  20288 1970-01-01 00:55 pl011-clkprobe
+-rwxr-xr-x  1 qnxuser qnxuser  13640 1970-01-01 00:55 pl011-peek
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS=-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o /tmp/irqf_verify/rel/irqf-test-core core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c core/irqf_stats.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c supervisor/irqf_sup_fsm.c tests/test_core.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o /tmp/irqf_verify/rel/devc-irqf core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c uart/pl011.c uart/irqf_ring.c core/irqf_stats.c qnx/irqf_drv.c qnx/irqf_dev.c qnx/irqf_pty.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o /tmp/irqf_verify/rel/irqf-guard guard/irqf_guard.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_record.c telemetry/irqf_mirror.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o /tmp/irqf_verify/rel/irqf-ledgerd qnx/irqf_ledgerd.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o /tmp/irqf_verify/rel/irqf-supervisor supervisor/irqf_supervisor.c supervisor/irqf_sup_fsm.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o /tmp/irqf_verify/rel/pl011-peek tools/pl011_peek.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o /tmp/irqf_verify/rel/pl011-clkprobe tools/pl011_clkprobe.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o /tmp/irqf_verify/rel/irqf-timing tools/irqf_timing.c
++ set +x
+total 1278
+-rwxr-xr-x  1 qnxuser qnxuser 181360 1970-01-01 00:55 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser  62352 1970-01-01 00:55 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser  95456 1970-01-01 00:55 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser  38608 1970-01-01 00:55 irqf-supervisor
+-rwxr-xr-x  1 qnxuser qnxuser 219376 1970-01-01 00:55 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser  23528 1970-01-01 00:55 irqf-timing
+-rwxr-xr-x  1 qnxuser qnxuser  20288 1970-01-01 00:55 pl011-clkprobe
+-rwxr-xr-x  1 qnxuser qnxuser  13640 1970-01-01 00:55 pl011-peek
+test-variant build rc=0  release build rc=0
+>>> I1a-build: PASS  both variants built with -Werror (rc 0 / 0)
+  IDENTICAL  devc-irqf  rebuilt 81a5faa72a133d89  deployed 81a5faa72a133d89
+  IDENTICAL  devc-irqf-test  rebuilt 894379911c9d7c8e  deployed 894379911c9d7c8e
+  IDENTICAL  irqf-guard  rebuilt e401d925d79d4c1c  deployed e401d925d79d4c1c
+  IDENTICAL  irqf-ledgerd  rebuilt 4ca8fa83a3de7e58  deployed 4ca8fa83a3de7e58
+  IDENTICAL  irqf-supervisor  rebuilt fc5738be0babb656  deployed fc5738be0babb656
+  IDENTICAL  irqf-test-core  rebuilt 05202a3989b5eea0  deployed 05202a3989b5eea0
+  IDENTICAL  irqf-timing  rebuilt 79bab55ff2e67c5c  deployed 79bab55ff2e67c5c
+  IDENTICAL  pl011-clkprobe  rebuilt 1326139ae4eca746  deployed 1326139ae4eca746
+  IDENTICAL  pl011-peek  rebuilt e319434f6c6de8cb  deployed e319434f6c6de8cb
+>>> I1b-rebuild-equals-deployed: PASS  9 of 9 rebuilt binaries byte-identical to /data/IRQ-Fence/bin
+
+########## I2 release packages on the Pi
+-- RC1 (layout: /data/IRQ-Fence/release/RC1/IRQ-Fence-RC1.zip and the extracted folder IRQ-Fence-RC1/)
+total 1680
+drwxr-xr-x  6 qnxuser qnxuser   4096 2026-12-14 19:59 IRQ-Fence-RC1
+-rw-r--r--  1 qnxuser qnxuser 856378 2026-12-14 19:59 IRQ-Fence-RC1.zip
+>>> I2-RC1-manifest: PASS  sha256sum -c rc=0, 167 OK, 0 not OK
+  zip 412679176c100034a7ef60dc1774d244309f49fc0630a9b2dbfdb77e1da6d406  /data/IRQ-Fence/release/RC1/IRQ-Fence-RC1.zip
+-- RC2 (layout: /data/IRQ-Fence/release/RC2/IRQ-Fence-RC2.zip and the extracted folder IRQ-Fence-RC2/)
+total 2196
+drwx------  6 qnxuser qnxuser    4096 2026-12-15 02:39 IRQ-Fence-RC2
+-rw-r--r--  1 qnxuser qnxuser 1120559 2026-12-15 02:39 IRQ-Fence-RC2.zip
+>>> I2-RC2-manifest: PASS  sha256sum -c rc=0, 222 OK, 0 not OK
+  zip 5328f9d3663d16e225da5ff0d24bb91acdf0892afbb678d687740aff00f625ba  /data/IRQ-Fence/release/RC2/IRQ-Fence-RC2.zip
+
+########## I3 deployed binaries == RC2 package bin/
+deployed: 9 files, package bin/: 9 files
+>>> I3-deployed-equals-RC2: PASS  0 differences
+
+########## I4 resources left behind
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+>>> I4a-vector153-free: PASS  0x99 owners: 0
+>>> I4b-console-attached: PASS  0x7d attached: 1
+>>> I4c-no-irqf-processes: PASS  IRQ-Fence processes: 0
+>>> I4d-no-irqf-shm: PASS  irqf shm objects: 0
+devc-pty count: 1  io-sock count: 1
+
+==================== INTEGRITY SUMMARY ====================
+
+PASS  I1a-build  both variants built with -Werror (rc 0 / 0)
+PASS  I1b-rebuild-equals-deployed  9 of 9 rebuilt binaries byte-identical to /data/IRQ-Fence/bin
+PASS  I2-RC1-manifest  sha256sum -c rc=0, 167 OK, 0 not OK
+PASS  I2-RC2-manifest  sha256sum -c rc=0, 222 OK, 0 not OK
+PASS  I3-deployed-equals-RC2  0 differences
+PASS  I4a-vector153-free  0x99 owners: 0
+PASS  I4b-console-attached  0x7d attached: 1
+PASS  I4c-no-irqf-processes  IRQ-Fence processes: 0
+PASS  I4d-no-irqf-shm  irqf shm objects: 0
+failures: 0
+INTEGRITY: ALL PASS
+INTEGRITY_EXIT=0
+[ssh exit 0]

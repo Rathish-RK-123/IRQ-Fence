@@ -1,0 +1,45 @@
+﻿# captured 2026-12-15T07:41:24.1739582+05:30
+# RC2 final: D14 regression on build 29
+# script:
+#   cd ~/irqf && sh tests/hw/rc2_d14_stranded_fifo.sh
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Tue Dec 15 02:11:11 UTC 2026
+81a5faa72a133d89b7fdce2650844c1ae745caafd46eef2c1fe356652ae3571b  /data/IRQ-Fence/bin/devc-irqf
+1326139ae4eca7460348ec101424008336f908cb0c62be90c627226c35b8afe6  /data/IRQ-Fence/bin/pl011-clkprobe
+e1e12f24af4cc08696dd184816fa4f6715375f0dc32a62206ac5733bfd059c6e  /data/IRQ-Fence/bin_prev/20261215T014646Z/devc-irqf
+0x99 owners: 0
+
+########## D14-0 transmitter clock probe (UARTCLK running?)
+before:   FR=0x090 CR=0x0381 LCRH=0x70 IMSC=0x000
+flushed:  FR=0x091 (BUSY clear)
+enabled:  FR=0x090 CR=0x0381
+after:    FR=0x080 tx_done=yes rx=yes byte=0xA5 (match)
+RESULT: CLOCKED  (1 frame = 10 bits: TX drained after 87.7 us, RX after 85.0 us; 86.8 us expected at 115200 if UARTCLK = 48 MHz)
+quiesced: FR=0x091 CR=0x0000 IMSC=0x000
+rc=0
+
+########## D14-1 strand 32 bytes in the disabled UART, then the OLD build 25 driver -> refuses (defect reproduced)
+before:   FR=0x091 CR=0x0000 LCRH=0x00 IMSC=0x000
+stranded: FR=0x039 (BUSY set, TXFF set) CR=0x0000
+devc-irqf: PL011 stayed BUSY; not enabling
+FR after old build: 0xfe201400+0x018 = 0x00000039
+
+########## D14-2 same stranded state, build 27 driver -> flushes, self-test ok, traffic flows
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.9 us
+devc-irqf: final state=STOPPING strikes=0 irqs=40 passes=81 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=41 u1_viol=0 rx_bytes=320 tx_bytes=328
+
+########## D14-3 strand again, test build with stuck-source storm (-x): recovery + probe self-tests during quarantine/probe cycles
+devc-irqf: PL011 loopback self-test ok: 1 byte in 84.2 us
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.325 ms after first IRQ; persisted 31.630 ms after first IRQ (irqs=152 passes=147 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=152 passes=147 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+
+########## D14-4 five consecutive starts (no stranding) -> self-test ok every time
+[1] devc-irqf: PL011 loopback self-test ok: 1 byte in 84.8 us
+[2] devc-irqf: PL011 loopback self-test ok: 1 byte in 84.6 us
+[3] devc-irqf: PL011 loopback self-test ok: 1 byte in 84.6 us
+[4] devc-irqf: PL011 loopback self-test ok: 1 byte in 85.0 us
+[5] devc-irqf: PL011 loopback self-test ok: 1 byte in 84.4 us
+
+########## END
+FR: 0xfe201400+0x018 = 0x00000090  0x99 owners: 0
+[ssh exit 0]
