@@ -1,0 +1,128 @@
+irqf-sample-driver[r46609-a]: registered handle 0x60bbd900 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x3160bbd8
+irqf-sample-driver[r46609-a]: serving /dev/irqf-sample/r46609-a (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-a]: integration service unavailable: line masked, device source off until the service is back
+irqf-sample-driver[r46609-a]: registered handle 0x1cc98502 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x291cc984
+irqf-sample-driver[r46609-a]: service is back: registered again
+irqf-sample-driver[r46609-a]: unregistered: ok
+irqf-sample-driver[r46609-a]: stopped: events=171 services=314 probes=0
+irqf-sample-driver[r46609-budget]: registered handle 0x60bbda01 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x3160bbd8
+irqf-sample-driver[r46609-budget]: serving /dev/irqf-sample/r46609-budget (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-budget]: unregistered: ok
+irqf-sample-driver[r46609-budget]: stopped: events=1231 services=1232 probes=0
+irqf-sample-driver[r46609-contract]: registered handle 0x1cc98700 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x291cc984
+irqf-sample-driver[r46609-contract]: serving /dev/irqf-sample/r46609-contract (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-contract]: unregistered: ok
+irqf-sample-driver[r46609-contract]: stopped: events=0 services=0 probes=0
+irqf-sample-driver[r46609-crash]: registered handle 0x60bbdd01 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x3160bbd8
+irqf-sample-driver[r46609-crash]: serving /dev/irqf-sample/r46609-crash (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-crash]: [INJECTED] process dies (SIGKILL) with a SERVICE directive outstanding
+irqf-sample-driver[r46609-crash]: registered handle 0x60bbde01 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x3160bbd8
+irqf-sample-driver[r46609-crash]: serving /dev/irqf-sample/r46609-crash (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-crash]: unregistered: ok
+irqf-sample-driver[r46609-crash]: stopped: events=1 services=1 probes=0
+irqf-sample-driver[r46609-fail]: registered handle 0x1cc98801 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x291cc984
+irqf-sample-driver[r46609-fail]: serving /dev/irqf-sample/r46609-fail (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-fail]: could not carry out directive bits 0x1: reported to the service
+irqf-sample-driver[r46609-fail]: unregistered: ok
+irqf-sample-driver[r46609-fail]: stopped: events=0 services=0 probes=0
+irqf-sample-driver[r46609-fail2]: registered handle 0x1cc98901 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x291cc984
+irqf-sample-driver[r46609-fail2]: serving /dev/irqf-sample/r46609-fail2 (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-fail2]: could not carry out directive bits 0x2: reported to the service
+irqf-sample-driver[r46609-fail2]: unregistered: ok
+irqf-sample-driver[r46609-fail2]: stopped: events=33 services=32 probes=0
+irqf-sample-driver[r46609-hb]: registered handle 0x1cc98601 mode DRIVER_MANAGED dcaps 0x7f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x291cc984
+irqf-sample-driver[r46609-hb]: serving /dev/irqf-sample/r46609-hb (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-hb]: [INJECTED] event thread hangs (no reports, no heartbeats) until 'resume'
+irqf-sample-driver[r46609-hb]: unregistered: ok
+irqf-sample-driver[r46609-hb]: stopped: events=39 services=40 probes=1
+irqf-sample-driver[r46609-idle]: registered handle 0x60bbd902 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x3160bbd8
+irqf-sample-driver[r46609-idle]: serving /dev/irqf-sample/r46609-idle (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-m1]: registered handle 0x60bbdf01 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x3160bbd8
+irqf-sample-driver[r46609-m1]: serving /dev/irqf-sample/r46609-m1 (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-m1]: unregistered: ok
+irqf-sample-driver[r46609-m1]: stopped: events=92 services=94 probes=0
+irqf-sample-driver[r46609-m2]: registered handle 0x60bbd903 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x3160bbd8
+irqf-sample-driver[r46609-m2]: serving /dev/irqf-sample/r46609-m2 (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-m2]: unregistered: ok
+irqf-sample-driver[r46609-m2]: stopped: events=35 services=34 probes=0
+irqf-sample-driver[r46609-m3]: registered handle 0x60bbd904 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x3160bbd8
+irqf-sample-driver[r46609-m3]: serving /dev/irqf-sample/r46609-m3 (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-m3]: unregistered: ok
+irqf-sample-driver[r46609-m3]: stopped: events=138 services=140 probes=0
+irqf-sample-driver[r46609-nonotify]: the service does not offer asynchronous notification: polling instead
+irqf-sample-driver[r46609-nonotify]: registered handle 0x61535500 mode DRIVER_MANAGED dcaps 0x1f scaps 0x9f state ARMED (none) directives 0x30 notify 0 service instance 0x6615354
+irqf-sample-driver[r46609-nonotify]: serving /dev/irqf-sample/r46609-nonotify (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-nonotify]: unregistered: ok
+irqf-sample-driver[r46609-nonotify]: stopped: events=86 services=85 probes=0
+irqf-sample-driver[r46609-q]: registered handle 0x60bbdb01 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x3160bbd8
+irqf-sample-driver[r46609-q]: serving /dev/irqf-sample/r46609-q (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-q]: unregistered: ok
+irqf-sample-driver[r46609-q]: stopped: events=31 services=31 probes=1
+irqf-sample-driver[r46609-q]: registered handle 0x60bbdc01 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x3160bbd8
+irqf-sample-driver[r46609-q]: serving /dev/irqf-sample/r46609-q (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-q]: unregistered: ok
+irqf-sample-driver[r46609-q]: stopped: events=0 services=0 probes=0
+irqf-sample-driver[r46609-r1]: registered handle 0x60bbe101 mode DRIVER_MANAGED dcaps 0x7f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x3160bbd8
+irqf-sample-driver[r46609-r1]: serving /dev/irqf-sample/r46609-r1 (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-r1]: integration service unavailable: line masked, device source off until the service is back
+irqf-sample-driver[r46609-r1]: registered handle 0x1cc98500 mode DRIVER_MANAGED dcaps 0x7f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x291cc984
+irqf-sample-driver[r46609-r1]: service is back: registered again
+irqf-sample-driver[r46609-r1]: unregistered: ok
+irqf-sample-driver[r46609-r1]: stopped: events=60 services=62 probes=0
+irqf-sample-driver[r46609-r2]: registered handle 0x60bbdb03 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x3160bbd8
+irqf-sample-driver[r46609-r2]: serving /dev/irqf-sample/r46609-r2 (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-r2]: integration service unavailable: line masked, device source off until the service is back
+irqf-sample-driver[r46609-r2]: registered handle 0x1cc98501 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state LATCHED (defer-limit) directives 0x0 notify 1 service instance 0x291cc984
+irqf-sample-driver[r46609-r2]: service is back: registered again
+irqf-sample-driver[r46609-r2]: unregistered: ok
+irqf-sample-driver[r46609-r2]: stopped: events=65 services=63 probes=2
+irqf-sample-driver[r46609-rep]: registered handle 0x1cc98a01 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x291cc984
+irqf-sample-driver[r46609-rep]: serving /dev/irqf-sample/r46609-rep (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-rep]: unregistered: ok
+irqf-sample-driver[r46609-rep]: stopped: events=0 services=0 probes=2
+irqf-sample-driver[r46609-slow]: registered handle 0x1cc98701 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x291cc984
+irqf-sample-driver[r46609-slow]: serving /dev/irqf-sample/r46609-slow (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[r46609-slow]: unregistered: ok
+irqf-sample-driver[r46609-slow]: stopped: events=6 services=6 probes=1
+irqf-svcd: serving /dev/name/local/irqf/rdi119746609, state /tmp/irqf-rdi-119746609, scaps 0xbf
+irqf-svcd: [r46609-q 0x60bbdb01] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [r46609-q 0x60bbdb01] RECOVERED state=ARMED reason=defer-limit detail=0x3
+irqf-svcd: [r46609-crash 0x60bbdd01] DRIVER_CRASH state=ARMED reason=none detail=0x0
+irqf-svcd: [r46609-crash 0x60bbdd01] QUARANTINED state=QUARANTINED reason=crashes detail=0x0
+irqf-svcd: [r46609-idle 0x60bbd902] DISCONNECT state=ARMED reason=none detail=0x0
+irqf-svcd: [r46609-m2 0x60bbd903] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [r46609-r2 0x60bbdb03] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [r46609-r2 0x60bbdb03] LATCHED state=LATCHED reason=defer-limit detail=0x0
+irqf-svcd: stopped: msgs=4903 notifies=431 notify_failed=0 disconnects=11
+irqf-svcd: serving /dev/name/local/irqf/rdi119746609, state /tmp/irqf-rdi-119746609, scaps 0xbf
+irqf-svcd: [r46609-r2 0x1cc98501] OPERATOR state=LATCHED reason=defer-limit detail=0x2
+irqf-svcd: [r46609-r2 0x1cc98501] RECOVERED state=ARMED reason=none detail=0x3
+irqf-svcd: [r46609-contract 0x1cc98700] CONTRACT state=ARMED reason=none detail=0x0
+irqf-svcd: [r46609-contract 0x1cc98700] QUARANTINED state=QUARANTINED reason=contract detail=0x0
+irqf-svcd: [r46609-ident 0x1cc98800] DISCONNECT state=ARMED reason=none detail=0x0
+irqf-svcd: [r46609-ident 0x1cc98900] DISCONNECT state=ARMED reason=none detail=0x0
+irqf-svcd: [r46609-ident 0x1cc98a00] DISCONNECT state=ARMED reason=none detail=0x0
+irqf-svcd: serving /dev/name/local/irqf/rdi119746609b, state /tmp/irqf-rdi-119746609, scaps 0x9f
+irqf-svcd: [r46609-nonotify 0x61535500] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: stopped: msgs=257 notifies=0 notify_failed=0 disconnects=3
+irqf-svcd: [r46609-hb 0x1cc98601] HEARTBEAT_MISSED state=ARMED reason=none detail=0x0
+irqf-svcd: [r46609-hb 0x1cc98601] QUARANTINED state=QUARANTINED reason=heartbeat detail=0x0
+irqf-svcd: [r46609-hb 0x1cc98601] RECOVERED state=ARMED reason=heartbeat detail=0x3
+irqf-svcd: [r46609-slow 0x1cc98701] SVC_TIMEOUT state=ARMED reason=none detail=0x8
+irqf-svcd: [r46609-slow 0x1cc98701] QUARANTINED state=QUARANTINED reason=svc-timeout detail=0x0
+irqf-svcd: [r46609-slow 0x1cc98701] LATE_REPORT state=QUARANTINED reason=svc-timeout detail=0x8
+irqf-svcd: [r46609-slow 0x1cc98701] RECOVERED state=ARMED reason=svc-timeout detail=0x3
+irqf-svcd: [r46609-fail 0x1cc98801] DRIVER_STORM state=ARMED reason=none detail=0x3
+irqf-svcd: [r46609-fail 0x1cc98801] QUARANTINED state=QUARANTINED reason=driver-storm detail=0x0
+irqf-svcd: [r46609-fail 0x1cc98801] DIRECTIVE_FAILED state=QUARANTINED reason=driver-storm detail=0x1
+irqf-svcd: [r46609-fail 0x1cc98801] LATCHED state=LATCHED reason=directive-failed detail=0x0
+irqf-svcd: [r46609-fail2 0x1cc98901] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [r46609-fail2 0x1cc98901] DIRECTIVE_FAILED state=QUARANTINED reason=defer-limit detail=0x2
+irqf-svcd: [r46609-fail2 0x1cc98901] LATCHED state=LATCHED reason=directive-failed detail=0x0
+irqf-svcd: [r46609-rep 0x1cc98a01] DRIVER_STORM state=ARMED reason=none detail=0x3
+irqf-svcd: [r46609-rep 0x1cc98a01] QUARANTINED state=QUARANTINED reason=driver-storm detail=0x0
+irqf-svcd: [r46609-rep 0x1cc98a01] RECOVERED state=ARMED reason=driver-storm detail=0x3
+irqf-svcd: [r46609-rep 0x1cc98a01] DEVICE_FAULT state=ARMED reason=driver-storm detail=0x1
+irqf-svcd: [r46609-rep 0x1cc98a01] QUARANTINED state=QUARANTINED reason=hal-error detail=0x0
+irqf-svcd: [r46609-rep 0x1cc98a01] RECOVERED state=ARMED reason=hal-error detail=0x3
+irqf-svcd: stopped: msgs=929 notifies=80 notify_failed=0 disconnects=16

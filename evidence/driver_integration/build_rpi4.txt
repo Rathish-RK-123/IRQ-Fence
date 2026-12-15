@@ -1,0 +1,65 @@
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS=-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-test-core core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c adapters/rpi4_pl011/pl011.c core/irqf_ring.c core/irqf_stats.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c supervisor/irqf_sup_fsm.c tests/test_core.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/devc-irqf core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c adapters/rpi4_pl011/pl011.c core/irqf_ring.c core/irqf_stats.c adapters/rpi4_pl011/irqf_drv.c adapters/rpi4_pl011/irqf_dev.c adapters/rpi4_pl011/irqf_pty.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-guard guard/irqf_guard.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_record.c telemetry/irqf_mirror.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-ledgerd qnx/irqf_ledgerd.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-supervisor supervisor/irqf_supervisor.c supervisor/irqf_sup_fsm.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/pl011-peek adapters/rpi4_pl011/tools/pl011_peek.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/pl011-clkprobe adapters/rpi4_pl011/tools/pl011_clkprobe.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/native/irqf-timing tools/irqf_timing.c
++ set +x
+total 1294
+-rwxr-xr-x  1 qnxuser qnxuser 185448 2026-12-15 12:44 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser  64104 2026-12-15 12:44 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser  95472 2026-12-15 12:44 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser  38624 2026-12-15 12:44 irqf-supervisor
+-rwxr-xr-x  1 qnxuser qnxuser 221216 2026-12-15 12:44 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser  23544 2026-12-15 12:44 irqf-timing
+-rwxr-xr-x  1 qnxuser qnxuser  20336 2026-12-15 12:44 pl011-clkprobe
+-rwxr-xr-x  1 qnxuser qnxuser  13688 2026-12-15 12:44 pl011-peek
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS=-std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-test-core core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c adapters/rpi4_pl011/pl011.c core/irqf_ring.c core/irqf_stats.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c supervisor/irqf_sup_fsm.c tests/test_core.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/devc-irqf core/irqf_bucket.c core/irqf_fsm.c telemetry/irqf_record.c telemetry/irqf_tele.c telemetry/irqf_mirror.c adapters/rpi4_pl011/pl011.c core/irqf_ring.c core/irqf_stats.c adapters/rpi4_pl011/irqf_drv.c adapters/rpi4_pl011/irqf_dev.c adapters/rpi4_pl011/irqf_pty.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-guard guard/irqf_guard.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_record.c telemetry/irqf_mirror.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-ledgerd qnx/irqf_ledgerd.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-supervisor supervisor/irqf_supervisor.c supervisor/irqf_sup_fsm.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/pl011-peek adapters/rpi4_pl011/tools/pl011_peek.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/pl011-clkprobe adapters/rpi4_pl011/tools/pl011_clkprobe.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/native/irqf-timing tools/irqf_timing.c
++ set +x
+total 1290
+-rwxr-xr-x  1 qnxuser qnxuser 183264 2026-12-15 12:44 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser  64104 2026-12-15 12:44 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser  95472 2026-12-15 12:44 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser  38624 2026-12-15 12:44 irqf-supervisor
+-rwxr-xr-x  1 qnxuser qnxuser 221216 2026-12-15 12:44 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser  23544 2026-12-15 12:44 irqf-timing
+-rwxr-xr-x  1 qnxuser qnxuser  20336 2026-12-15 12:44 pl011-clkprobe
+-rwxr-xr-x  1 qnxuser qnxuser  13688 2026-12-15 12:44 pl011-peek
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/rpi4/irqf-host-pl011 adapters/rpi4_pl011/irqf_host_pl011.c adapters/rpi4_pl011/pl011.c out/fw/libirqf_qnx.a out/fw/libirqf_core.a
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -DIRQF_TEST -o out/rpi4/irqf-host-pl011-test adapters/rpi4_pl011/irqf_host_pl011.c adapters/rpi4_pl011/pl011.c out/fw/libirqf_qnx.a out/fw/libirqf_core.a
++ SD=examples/qnx/irqf_sample_driver
++ SDB=examples/qnx/irqf_sample_driver/irqf_sample_driver.c adapters/rpi4_pl011/sample_backend_pl011.c adapters/rpi4_pl011/pl011.c core/irqf_ring.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -Iinclude -o out/rpi4/irqf-sample-driver-pl011 examples/qnx/irqf_sample_driver/irqf_sample_driver.c adapters/rpi4_pl011/sample_backend_pl011.c adapters/rpi4_pl011/pl011.c core/irqf_ring.c out/fw/libirqf_client.a
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -Iinclude -DIRQF_TEST -o out/rpi4/irqf-sample-driver-pl011-test examples/qnx/irqf_sample_driver/irqf_sample_driver.c adapters/rpi4_pl011/sample_backend_pl011.c adapters/rpi4_pl011/pl011.c core/irqf_ring.c out/fw/libirqf_client.a
++ set +x
+total 2794
+-rwxr-xr-x  1 qnxuser qnxuser 183264 2026-12-15 12:44 devc-irqf
+-rwxr-xr-x  1 qnxuser qnxuser 185448 2026-12-15 12:44 devc-irqf-test
+-rwxr-xr-x  1 qnxuser qnxuser  64104 2026-12-15 12:44 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser 151576 2026-12-15 12:44 irqf-host-pl011
+-rwxr-xr-x  1 qnxuser qnxuser 151560 2026-12-15 12:44 irqf-host-pl011-test
+-rwxr-xr-x  1 qnxuser qnxuser  95472 2026-12-15 12:44 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser 138600 2026-12-15 12:44 irqf-sample-driver-pl011
+-rwxr-xr-x  1 qnxuser qnxuser 138792 2026-12-15 12:44 irqf-sample-driver-pl011-test
+-rwxr-xr-x  1 qnxuser qnxuser  38624 2026-12-15 12:44 irqf-supervisor
+-rwxr-xr-x  1 qnxuser qnxuser 221216 2026-12-15 12:44 irqf-test-core
+-rwxr-xr-x  1 qnxuser qnxuser  23544 2026-12-15 12:44 irqf-timing
+-rwxr-xr-x  1 qnxuser qnxuser  20336 2026-12-15 12:44 pl011-clkprobe
+-rwxr-xr-x  1 qnxuser qnxuser  13688 2026-12-15 12:44 pl011-peek
+drwxr-xr-x  2 qnxuser qnxuser   4096 2026-12-15 12:44 test
+build_rpi4 rc=0

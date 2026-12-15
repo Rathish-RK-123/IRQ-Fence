@@ -1,0 +1,17 @@
+# irqf-svcd.conf - IRQ-Fence integration service settings (example).
+# Format: key = value, one per line; '#' starts a comment.
+# Only SERVICE settings belong here. Containment policy (tau, burst, k_defer,
+# hold window, backoff, strikes, heartbeat, service timeout ...) is chosen by
+# each driver in its registration (irqf_reg_req_t); irqf-svcd refuses policy
+# keys in this file rather than silently ignoring them.
+
+# Directory of the per-registration fault records (LATCHED state and strike
+# counts survive a service restart). Required. Must be writable by root.
+state_dir = /var/irqf/state
+
+# name_attach() path: drivers connect to /dev/name/local/<service_name>.
+service_name = irqf/svc
+
+# Optional per-CPU budget admission: number of CPUs and the cap per CPU in
+# parts per million of CPU time (200000 = 20 %). Remove to disable.
+# cpu_budget = 4:200000

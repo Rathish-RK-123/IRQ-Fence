@@ -1,0 +1,28 @@
+make_package: out/pkg/irqf-fw-api2 (24 files) and out/pkg/irqf-fw-api2.tar
+make_package rc=0
+total 1608
+drwxr-xr-x  8 qnxuser qnxuser   4096 2026-12-15 12:47 irqf-fw-api2
+-rw-r--r--  1 qnxuser qnxuser 819200 2026-12-15 12:47 irqf-fw-api2.tar
+393acf7753ae5e4e0d05a5843dbec9c03168200adf9c8e7c4ddf0ab9d31e1463  ./bin/irqf-caps
+971de378d9d4d9a31ac0dc889c49e8c9efea5b8c86680f6c2af5f68601c6969f  ./bin/irqf-sample-driver
+62cb9d23fb8fb0426ce7df4c9a87225cf5d862537d51178c5f597f2651238bec  ./bin/irqf-svcctl
+f0f9d12b8ea1c6ec02f9ab700c4000ac16d9186d1ff1d4268a1ad9f24b8aeb18  ./bin/irqf-svcd
+44addf8c6861d314dcec9594c1f72dccb7759f04cb6cab5033b454d3567c5c9e  ./bin/irqf-test-rdi
+50ad858ebe4433e378ab0be397781c4034a2bf7d14f94d36b0f50aa13c91149a  ./etc/irqf-svcd.conf.example
+c5e3ecc5b3b5cc89fb1c0d405f955e6c717dc499a213b2b7089e1142d6c42794  ./include/irqf/irqf_api.h
+5ea141cc5645a6657d9371e0d01d37d0c15ad4496e6d024826519051a2d6f0ab  ./include/irqf/irqf_client.h
+f23955fe813eda9b69e43a6c5fb444167ef3b9ef1dc99da86387bb5c56a0f40a  ./include/irqf/irqf_names.h
+1f0e650d2ffd9d9930efa95fa62406695cd2509274a2aa2ad415bc802b6e31a4  ./lib/libirqf_client.a
+152163d2be9b0466b351e4d38577ef0c235176106cecca9aa46d5a6531360441  ./lib/libirqf_client.so.2
+a49bbf346aa7286cbbbe2b573641760dec07656a54687b5dd120c94d1846c2c1  ./sbin/irqf-start.sh
+39268196a60181c5fa4f0b7ddbb35d61745f8d8c52713529a6e56db93fb4bb34  ./sbin/irqf-stop.sh
+8688072a9e888a0f4593ecb6d73e97a7338b41d7be08a516c2bdd505dbdb9319  ./share/irqf/doc/DRIVER_API_REFERENCE.md
+2f50e909935ae02a6b0604c9ccfffa0b1190072fe5947f4509ba73f64416ed78  ./share/irqf/doc/INSTALL.md
+1c8b2d86b075faa33b56c20587069238c004ffcf8ed10bf06f3f139dfd531bf8  ./share/irqf/doc/KNOWN_LIMITATIONS.md
+622a7c80742893c4983af97650da6adf5fc9207dcea0ce6265a17fb2dfec85a9  ./share/irqf/doc/PRODUCTION_READINESS.md
+1dafe9e0a275d0236d1614aa72a202459d243a7733249503ad5d1e659774709c  ./share/irqf/doc/REAL_DRIVER_INTEGRATION.md
+e103f6eb73617fd099cd08293ec0707d3d1294d94cb6f6bb8c3459ce60a81281  ./share/irqf/examples/irqf_sample_driver/Makefile
+475c7e6aad2aeebeb2b33b418f4bb46206c86fba210135de1b1d7528678cd4c1  ./share/irqf/examples/irqf_sample_driver/README.md
+924212c31404d198e18aa6d3b6d0bcd7050ac6fef35c9d961e6fd91ce7d58449  ./share/irqf/examples/irqf_sample_driver/irqf_sample_driver.c
+f8805e385de1a4901a82046f2dd6890ca53234a144c5d5a5602ff1424b6a55a9  ./share/irqf/examples/irqf_sample_driver/sample_backend.h
+fbce91a623d76bbe08df62eb71c6c717f16826de558160a4e45d871634eef40a  ./share/irqf/examples/irqf_sample_driver/sample_backend_synth.c

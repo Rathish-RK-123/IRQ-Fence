@@ -44,7 +44,15 @@ typedef enum {
     IRQF_R_PROBE_FAILED,
     IRQF_R_CRASHES,       /* crash_limit device-evidence crashes (I1) */
     IRQF_R_RECORD_CORRUPT,
-    IRQF_R_OPERATOR
+    IRQF_R_OPERATOR,
+    /* Driver-integration reasons (framework API 2). Appended: the RC2 values
+     * above are unchanged and the RC2 driver never produces these. */
+    IRQF_R_SVC_TIMEOUT,      /* a SERVICE/PROBE directive was not reported in time */
+    IRQF_R_HEARTBEAT,        /* the driver missed its liveness lease */
+    IRQF_R_DRIVER_STORM,     /* the driver itself reported a storm */
+    IRQF_R_DEVICE_TIMEOUT,   /* the driver reported that its device did not respond */
+    IRQF_R_DIRECTIVE_FAILED, /* the driver could not carry out a directive */
+    IRQF_R_CONTRACT          /* repeated integration-protocol violations */
 } irqf_reason_t;
 
 /* Action flags returned to the platform layer. Executed in this bit order. */

@@ -6,6 +6,7 @@
 #include <sys/neutrino.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "../../include/irqf/irqf_names.h"
 #include "../../telemetry/irqf_mirror.h"
 #include "irqf_proto.h"
 #include "irqf_qnx_compat.h"
@@ -58,6 +59,20 @@ static void st_notify(void *ctx, uint32_t handle)
     }
 }
 
+/* Fault history -> log. Every integration fault is logged; routine entries
+ * (registration, health, probing, heartbeat resumed) only with -v. */
+static void st_hist(void *ctx, uint32_t handle, const char *name, const irqf_hist_t *e)
+{
+    irqf_svcd_t *s = ctx;
+    s->hist_events++;
+    bool routine = e->kind == IRQF_H_REGISTERED || e->kind == IRQF_H_HEALTH || e->kind == IRQF_H_PROBING ||
+                   e->kind == IRQF_H_HEARTBEAT_RESUMED;
+    if (s->cfg.verbose || !routine) {
+        fprintf(stderr, "irqf-svcd: [%s 0x%x] %s state=%s reason=%s detail=0x%x\n", name, handle,
+                irqf_hist_str(e->kind), irqf_state_str(e->state), irqf_reason_str(e->reason), e->detail);
+    }
+}
+
 static void rearm(irqf_svcd_t *s)
 {
     uint64_t d = irqf_reg_next_deadline(&s->reg);
@@ -107,9 +122,12 @@ int irqf_svc_init(irqf_svcd_t *s, const irqf_svc_cfg_t *cfg)
         name_detach(s->att, 0);
         return -1;
     }
-    irqf_reg_env_t env = { st_load, st_save, st_notify, s };
+    irqf_reg_env_t env = { st_load, st_save, st_notify, s, st_hist };
     irqf_reg_init(&s->reg, cfg->scaps, &env, cfg->ncpu, cfg->cap_ppm, irqf_qnx_now_ns());
     s->reg.os_version = (uint32_t)_NTO_VERSION;
+    /* Instance number: handles of a previous instance become stale (restart). */
+    uint64_t cc = ClockCycles() ^ irqf_qnx_now_ns();
+    irqf_reg_seed(&s->reg, (uint32_t)(cc ^ (cc >> 32)) ^ ((uint32_t)getpid() << 8));
     if ((cfg->scaps & IRQF_SCAP_CPU_BUDGET) && !(s->reg.scaps & IRQF_SCAP_CPU_BUDGET)) {
         fprintf(stderr, "irqf-svcd: CPU budget requested without a valid ncpu/cap: not offered\n");
     }
@@ -139,6 +157,19 @@ static bool is_root(int scoid)
 {
     struct _client_info ci;
     return ConnectClientInfo(scoid, &ci, 0) != -1 && ci.cred.euid == 0;
+}
+
+/* Identity of the process behind a connection (API 2). */
+static void identity(int scoid, uint32_t *pid, uint32_t *uid)
+{
+    struct _client_info ci;
+    if (ConnectClientInfo(scoid, &ci, 0) != -1) {
+        *pid = (uint32_t)ci.pid;
+        *uid = (uint32_t)ci.cred.euid;
+    } else {
+        *pid = 0u;
+        *uid = IRQF_UID_UNKNOWN;
+    }
 }
 
 static uint32_t pending_of(const irqf_svcd_t *s, uint32_t h)
@@ -235,7 +266,9 @@ int irqf_svc_serve(irqf_svcd_t *s)
                 MsgError(rcvid, EINVAL);
                 break;
             }
-            st = irqf_reg_register(&s->reg, caller, &m.reg.req, now, &rr);
+            uint32_t pid, uid;
+            identity(info.scoid, &pid, &uid);
+            st = irqf_reg_register_id(&s->reg, caller, pid, uid, &m.reg.req, now, &rr);
             if (st == IRQF_OK) {
                 s->notify[irqf_reg_handle_idx(rr.handle)].armed = false;
             }
@@ -334,6 +367,21 @@ int irqf_svc_serve(irqf_svcd_t *s)
                 }
             }
             reply(rcvid, IRQF_OK, 0u, 0u, n ? list : NULL, n * sizeof list[0], n);
+            break;
+        }
+        case IRQF_OP_HEARTBEAT:
+            st = irqf_reg_heartbeat(&s->reg, caller, h, now);
+            reply(rcvid, st < 0 ? st : IRQF_OK, 0u, pending_of(s, h), NULL, 0u, 0u);
+            break;
+        case IRQF_OP_DIRECTIVE_FAILED:
+            st = irqf_reg_directive_failed(&s->reg, caller, h, now, m.h.b, m.h.c);
+            reply(rcvid, st < 0 ? st : IRQF_OK, st > 0 ? (uint32_t)st : 0u, pending_of(s, h), NULL, 0u, 0u);
+            break;
+        case IRQF_OP_HISTORY: {
+            irqf_hist_t hb[IRQF_HIST_MAX];
+            uint32_t n = 0u;
+            st = irqf_reg_history(&s->reg, h, hb, IRQF_HIST_MAX, &n);
+            reply(rcvid, st, 0u, 0u, (st == IRQF_OK && n) ? hb : NULL, n * sizeof hb[0], n);
             break;
         }
         default:

@@ -1,0 +1,35 @@
+# SDK headers used by API 2 / the sample driver, as shipped on the target (QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le)
+# include root: /usr/include
+QNX clang version 22.1.8
+aarch64-unknown-qnx
+macro values: 800 0x00000020u 0x00000008u 0x00000002u 0x2000U 14
+sys/neutrino.h:740:extern int ConnectClientInfo(int __scoid, struct _client_info *__info, int __ngroups);
+sys/neutrino.h:789:extern int MsgDeliverEvent(rcvid_t __rcvid, const struct sigevent *__event);
+sys/neutrino.h:793:extern int MsgRegisterEvent(struct sigevent *__event, int __coid);
+sys/neutrino.h:844:extern int InterruptAttachEvent(int __intr, const struct sigevent *__event, unsigned __flags);
+sys/neutrino.h:856:extern int InterruptDetach(int __id);
+sys/neutrino.h:961:extern int  InterruptMask(int __intr, int __id);
+sys/neutrino.h:962:extern int  InterruptUnmask(int __intr, int __id);
+sys/dispatch.h:100:int resmgr_attach(dispatch_t *dpp, resmgr_attr_t *attr, const char *path,
+sys/dispatch.h:138:name_attach_t *name_attach(dispatch_t *dpp, const char *path, unsigned flags);
+sys/dispatch.h:141:int name_open(const char *name, int flags);
+sys/dispatch.h:186:dispatch_t				*dispatch_create(void);
+sys/resmgr.h:220: * flags for resmgr_attach(). Many match PATHMGR_FLAG_*.
+sys/resmgr.h:265:extern ssize_t resmgr_msgread(resmgr_context_t *__ctp, void *__msg, size_t __size, size_t __offset);
+sys/iofunc.h:464:extern void iofunc_func_init(unsigned __nconnect, resmgr_connect_funcs_t *__connect, unsigned __nio, resmgr_io_funcs_t *__io);
+sys/iofunc.h:510:extern void iofunc_attr_init(iofunc_attr_t *__attr, mode_t __mode, iofunc_attr_t *__dattr, struct _client_info *__info);
+sys/iofunc.h:511:#define iofunc_attr_init(__attr, __mode, __dattr, __info)	(iofunc_attr_init_sized((__attr), (__mode), (__dattr), (__info), sizeof(iofunc_attr_t)))
+sys/iofunc.h:529:extern int iofunc_read_verify(resmgr_context_t *__ctp, io_read_t *__msg, iofunc_ocb_t *__ocb, int *__nonblock);
+sys/iofunc.h:532:extern int iofunc_write_verify(resmgr_context_t *__ctp, io_write_t *__msg, iofunc_ocb_t *__ocb, int *__nonblock);
+225:struct _client_info {
+226-    _Uint32t                    nd;
+227-    pid_t                       pid;
+228-    pid_t                       sid;
+229-    _Uint32t                    flags;
+230-    struct _cred_info           cred;
+231-};
+--
+738:extern int ConnectClientInfoExtraArgs(int __scoid, struct _client_info *__info_pp, int __ngroups, struct _client_able *__abilities, int __nable, unsigned *__type_id);
+739:extern int ConnectClientInfoExtraArgs_r(int __scoid, struct _client_info *__info_pp, int __ngroups, struct _client_able *__abilities, int __nable, unsigned *__type_id);
+740:extern int ConnectClientInfo(int __scoid, struct _client_info *__info, int __ngroups);
+741:extern int ConnectClientInfo_r(int __scoid, struct _client_info *__info, int __ngroups);

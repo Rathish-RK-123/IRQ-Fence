@@ -33,6 +33,8 @@
 #define IRQF_CALLER_OPERATOR UINT64_MAX
 #define IRQF_REG_QLEN        8u      /* queued asynchronous directive sets per registration */
 #define IRQF_SENTINEL_NS     50000000ull
+#define IRQF_PROTO_LIMIT     8u      /* consecutive protocol violations that quarantine (contract) */
+#define IRQF_LIVENESS_MIN_NS 1000000ull
 
 /* Record store, e.g. irqf_mirror files on QNX, memory in tests. */
 typedef enum { IRQF_STORE_ABSENT = 0, IRQF_STORE_OK = 1, IRQF_STORE_CORRUPT = -1 } irqf_store_st_t;
@@ -43,7 +45,17 @@ typedef struct {
     /* A registration got queued directives: wake its driver (may be NULL). */
     void            (*notify)(void *ctx, uint32_t handle);
     void *ctx;
+    /* A fault-history entry was recorded (may be NULL): logging only. */
+    void            (*hist)(void *ctx, uint32_t handle, const char *name, const irqf_hist_t *e);
 } irqf_reg_env_t;
+
+/* Lifetime of a registration name in this service instance (API 2). */
+typedef struct {
+    irqf_hist_t h[IRQF_HIST_MAX];
+    uint32_t n;
+    uint64_t heartbeats, hb_missed, svc_timeouts, directive_failures, disconnects,
+             recoveries, registrations, late_reports;
+} irqf_reg_life_t;
 
 typedef struct {
     bool     used;
@@ -65,6 +77,15 @@ typedef struct {
     uint32_t qh, qn;
     uint64_t svc_reports, svc_ns_total, svc_ns_max, over_cost, proto_violations,
              unadmitted, faults, dropped;
+    /* API 2: identity, liveness, contract, history */
+    uint32_t owner_pid, owner_uid;
+    uint64_t last_report_ns;   /* any report from the owner renews the lease */
+    bool     hb_late;          /* lease missed, not yet renewed */
+    uint64_t work_since_ns;    /* SERVICE/PROBE directive issued at */
+    bool     late_svc, late_probe;   /* timed out; a late report is expected */
+    uint32_t proto_run;        /* consecutive protocol violations */
+    irqf_state_t seen_state;   /* last state recorded in the history (DEFERRED ignored) */
+    irqf_reg_life_t life;      /* kept when a dead registration is adopted */
 } irqf_reg_slot_t;
 
 typedef struct {
@@ -75,6 +96,7 @@ typedef struct {
     irqf_reg_env_t env;
     uint64_t next_sentinel_ns;
     uint32_t os_version;
+    uint32_t instance;         /* irqf_reg_seed(): differs between service starts */
 } irqf_registry_t;
 
 /* scaps: IRQF_SCAP_* offered. CPU_BUDGET needs ncpu > 0 and cap_ppm > 0. */
@@ -86,7 +108,15 @@ void irqf_reg_init(irqf_registry_t *r, uint32_t scaps, const irqf_reg_env_t *env
  * out rep->directives. */
 int  irqf_reg_register(irqf_registry_t *r, uint64_t caller, const irqf_reg_req_t *req,
                        uint64_t now_ns, irqf_reg_rep_t *rep);
+/* Same, with the identity of the registering process (QNX: ConnectClientInfo).
+ * Identity rule: a registration left by a dead owner is adopted only by the
+ * same effective uid or by uid 0 (IRQF_E_PERM otherwise). IRQF_UID_UNKNOWN
+ * disables the rule (host tests). */
+int  irqf_reg_register_id(irqf_registry_t *r, uint64_t caller, uint32_t pid, uint32_t uid,
+                          const irqf_reg_req_t *req, uint64_t now_ns, irqf_reg_rep_t *rep);
 int  irqf_reg_unregister(irqf_registry_t *r, uint64_t caller, uint32_t handle);
+/* Make handles of a previous service instance stale (call once after init). */
+void irqf_reg_seed(irqf_registry_t *r, uint32_t seed);
 
 /* Driver reports. Each returns >= 0 (directive bits) or IRQF_E_*. */
 int  irqf_reg_event(irqf_registry_t *r, uint64_t caller, uint32_t handle, uint64_t now_ns);
@@ -103,6 +133,17 @@ int  irqf_reg_quarantine(irqf_registry_t *r, uint64_t caller, uint32_t handle,
 int  irqf_reg_recover(irqf_registry_t *r, uint64_t caller, uint32_t handle, uint64_t now_ns);
 /* Next queued asynchronous directive set (0 if none). */
 int  irqf_reg_poll(irqf_registry_t *r, uint64_t caller, uint32_t handle);
+/* API 2. Heartbeat: renews the lease (every report does). */
+int  irqf_reg_heartbeat(irqf_registry_t *r, uint64_t caller, uint32_t handle, uint64_t now_ns);
+/* API 2. The driver could not carry out 'dirs' (IRQF_D_* bits). A failed MASK
+ * or SOURCE_OFF means IRQ-Fence cannot contain the source: the registration
+ * LATCHES. A failed PROBE is a failed probe, a failed SERVICE a HAL error, a
+ * failed SOURCE_ON/UNMASK a quarantine. Returns follow-up directives. */
+int  irqf_reg_directive_failed(irqf_registry_t *r, uint64_t caller, uint32_t handle,
+                               uint64_t now_ns, uint32_t dirs, uint32_t code);
+/* API 2. Fault history, oldest first; any caller may read. */
+int  irqf_reg_history(const irqf_registry_t *r, uint32_t handle, irqf_hist_t *out,
+                      uint32_t max, uint32_t *n);
 
 /* Telemetry: any caller may read. */
 int  irqf_reg_tele(const irqf_registry_t *r, uint32_t handle, uint64_t now_ns, irqf_reg_tele_t *out);
@@ -116,9 +157,13 @@ void irqf_reg_info(const irqf_registry_t *r, irqf_svc_info_t *out);
  * (invariant I1): crashes++, and crash_limit of them latch. */
 void irqf_reg_owner_gone(irqf_registry_t *r, uint64_t owner, uint64_t now_ns);
 
-/* Timers: backoff/probe/token deadlines and the 50 ms sentinel. Call at or
- * after irqf_reg_next_deadline(). Directives produced here are queued and
- * env.notify() is called. */
+/* Timers: backoff/probe/token deadlines, the 50 ms sentinel and (API 2) the
+ * heartbeat lease and service timeout. Call at or after
+ * irqf_reg_next_deadline(). Directives produced here are queued and
+ * env.notify() is called. A missed lease or a timed-out directive
+ * quarantines (reason HEARTBEAT / SVC_TIMEOUT): the service cannot mask a line
+ * it does not own, so the queued MASK|SOURCE_OFF is carried out when (if) the
+ * driver runs again, and the registration stops being admitted meanwhile. */
 void     irqf_reg_tick(irqf_registry_t *r, uint64_t now_ns);
 uint64_t irqf_reg_next_deadline(const irqf_registry_t *r);
 

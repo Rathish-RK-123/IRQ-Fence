@@ -28,6 +28,10 @@ for f in $POSIX $QNXL $MOCK; do $CC $CFLAGS -c -o $OUT/qnx_$(basename $f .c).o $
 $AR rcs $OUT/libirqf_qnx.a $OUT/qnx_*.o
 $CC $CFLAGS -c -o $OUT/client_irqf_client.o $CLIENT
 $AR rcs $OUT/libirqf_client.a $OUT/client_irqf_client.o
+# shared client library for independently built drivers (API 2 -> soname .2)
+$CC $CFLAGS -fPIC -c -o $OUT/pic_irqf_client.o $CLIENT
+$CC -shared -Wl,-soname,libirqf_client.so.2 -o $OUT/libirqf_client.so.2 $OUT/pic_irqf_client.o
+ln -sf libirqf_client.so.2 $OUT/libirqf_client.so
 L="$OUT/libirqf_qnx.a $OUT/libirqf_core.a"
 # integration service, tools, generic host
 $CC $CFLAGS -o $OUT/irqf-svcd     fw/tools/irqf_svcd.c $L
@@ -35,6 +39,9 @@ $CC $CFLAGS -o $OUT/irqf-svcctl   fw/tools/irqf_svcctl.c $OUT/libirqf_client.a $
 $CC $CFLAGS -o $OUT/irqf-mockdrv  fw/tools/irqf_mockdrv.c fw/qnx/irqf_mock_driver.c $OUT/libirqf_client.a $L
 $CC $CFLAGS -o $OUT/irqf-caps     fw/tools/irqf_caps.c $L
 $CC $CFLAGS -o $OUT/irqf-host-mock fw/qnx/irqf_host_mock.c $L
+# independent sample driver: ONLY the public headers (include/) and libirqf_client
+SD=examples/qnx/irqf_sample_driver
+$CC $CFLAGS -Iinclude -o $OUT/irqf-sample-driver $SD/irqf_sample_driver.c $SD/sample_backend_synth.c $OUT/libirqf_client.a
 # generic supervision and diagnostics (unchanged sources, no device code)
 $CC $CFLAGS -o $OUT/irqf-guard      guard/irqf_guard.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_record.c telemetry/irqf_mirror.c
 $CC $CFLAGS -o $OUT/irqf-supervisor supervisor/irqf_supervisor.c supervisor/irqf_sup_fsm.c
@@ -45,10 +52,12 @@ $CC $CFLAGS -o $OUT/irqf-timing     tools/irqf_timing.c
 # tests
 $CC $CFLAGS -o $OUT/irqf-test-fw  tests/test_framework.c $L
 $CC $CFLAGS -o $OUT/irqf-test-qnx tests/qnx/test_qnx_fw.c fw/qnx/irqf_mock_driver.c $OUT/libirqf_client.a $L
+# real driver integration: public client API + separate irqf-svcd / irqf-sample-driver processes
+$CC $CFLAGS -Iinclude -o $OUT/irqf-test-rdi tests/qnx/test_real_driver_integration.c $OUT/libirqf_client.a
 set +x
 echo "== platform-independence check of the generic build"
 P=0
-for b in $OUT/irqf-* $OUT/*.a; do
+for b in $OUT/irqf-* $OUT/*.a $OUT/*.so.2; do
   if nm "$b" 2>/dev/null | grep -q -E 'pl011_|mmap_device_memory'; then echo "  HARDWARE SYMBOL in $b"; P=1; fi
 done
 [ $P -eq 0 ] && echo "  no PL011 / device-memory symbol in any generic binary or library: ok" || { echo GENERIC_BUILD_NOT_INDEPENDENT; exit 1; }

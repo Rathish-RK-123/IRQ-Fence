@@ -5,7 +5,8 @@ This is the contract between IRQ-Fence and a device driver. It covers two cases:
 - **B. A new device governed directly by IRQ-Fence** (OWNED). You write an `irqf_dev_ops_t` device module and run it in the generic host.
 
 Neither case changes anything in `core/` or `fw/`. Executable references:
-- `fw/qnx/irqf_mock_driver.c` for case A;
+- `examples/qnx/irqf_sample_driver/` for case A: an independent driver process that owns its interrupt, built from the public headers and `libirqf_client` only (`docs/REAL_DRIVER_INTEGRATION.md`; complete call reference: `docs/DRIVER_API_REFERENCE.md`);
+- `fw/qnx/irqf_mock_driver.c` for case A (minimal, used by the in-process tests);
 - `fw/qnx/irqf_host_mock.c` and `adapters/rpi4_pl011/irqf_host_pl011.c` for case B.
 
 > **QNX does not offer a universal way to watch another driver's interrupts.** IRQ-Fence learns about a driver-owned interrupt only from what the driver reports. A driver that does not integrate is not governed, and IRQ-Fence never attaches to its vector to find out.
@@ -14,7 +15,7 @@ Neither case changes anything in `core/` or `fw/`. Executable references:
 
 ## A. Driver keeps its interrupt (client API)
 
-Header: `include/irqf/irqf_client.h`. Types and constants: `include/irqf/irqf_api.h` (API version 1). Service: `irqf-svcd`, default name `irqf/svc`, which resolves to `/dev/name/local/irqf/svc`.
+Header: `include/irqf/irqf_client.h`. Types and constants: `include/irqf/irqf_api.h` (API version 2; a version-1 client is refused with `IRQF_E_VERSION`). Service: `irqf-svcd`, default name `irqf/svc`, which resolves to `/dev/name/local/irqf/svc`.
 
 ### A.1 Lifecycle
 
@@ -62,6 +63,8 @@ on MY_PULSE_IRQF:
 | `IRQF_D_UNMASK` | `InterruptUnmask()` exactly once | - |
 | `IRQF_D_ADVISORY` | OBSERVED only: information, nothing to do | - |
 
+`irqf_client_execute(c, h, d, &ops, dev, &stats)` (API 2) does all of this with the driver's own `irqf_drv_ops_t` operations: it runs the bits in order, measures and reports the service pass, reports PROBE results, reports failed operations (`irqf_client_directive_failed`) and follows the directive sets those reports return.
+
 An event that returns no SERVICE bit means the pass is **held**: the line stays masked. A later directive set (UNMASK from the token timer, PROBE after back-off, ...) arrives through `poll` or the notify pulse. A polling driver gets it on its next poll.
 
 At shutdown: `irqf_client_unregister()`, which persists strikes and the latch state, then `irqf_client_close()`.
@@ -84,8 +87,8 @@ The driver declares what it can do (`dcaps`) and what it requires (`want_scaps`)
 - A registration belongs to the **connection** (server connection id) that created it. Only that connection may report, poll, unregister or register for notification; others get `IRQF_E_PERM`.
 - Anyone may read telemetry (`tele`, `lookup`, `list`, `info`).
 - `quarantine` and `recover` are allowed for the owner and for root (operator).
-- A name held by a **live** owner cannot be registered again (`IRQF_E_EXIST`). After the owner disconnects, the registration stays (state DEAD, record kept). The next registration under the same name **adopts** it, with its strikes, crashes and latch.
-- Handles carry a generation. A handle from before an unregister or adoption is stale (`IRQF_E_NOENT`).
+- A name held by a **live** owner cannot be registered again (`IRQF_E_EXIST`). After the owner disconnects, the registration stays (state DEAD, record kept). The next registration under the same name **adopts** it, with its strikes, crashes, latch and fault history — but only if it comes from the **same effective uid or root** (API 2; otherwise `IRQF_E_PERM`). The service takes pid and euid from `ConnectClientInfo()`, not from the message.
+- Handles carry a generation and a per-start seed. A handle from before an unregister, an adoption or a service restart is stale (`IRQF_E_NOENT`).
 
 ### A.4 Concurrency contract
 - One `irqf_client_t` may be shared by several threads. Each call is one synchronous `MsgSendv`, and the service serialises them.
@@ -102,8 +105,11 @@ The driver declares what it can do (`dcaps`) and what it requires (`want_scaps`)
 | `irqf_client_fault(kind, latch)` | the driver detected a fault itself | strike (or immediate latch) with reason HAL/TIMEOUT/STORM |
 | `irqf_client_health(h, code)` | state changes | DEGRADED recorded; FAILED is a fault notification |
 | `irqf_client_tele` | any time | `irqf_reg_tele_t` snapshot |
+| `irqf_client_heartbeat` (API 2) | at least once per `heartbeat_ns` | renews the liveness lease (any report renews it too) |
+| `irqf_client_directive_failed(dirs, code)` (API 2) | an operation could not be carried out | MASK/SOURCE_OFF → LATCHED (containment impossible); PROBE → failed probe; SERVICE → HAL error |
+| `irqf_client_history` (API 2) | any time | the registration's fault history (16 entries) |
 
-A report without a matching directive (`service_done` with no SERVICE outstanding, `probe_done` with no PROBE outstanding) returns `IRQF_E_PROTO` and increments `proto_violations`.
+A report without a matching directive (`service_done` with no SERVICE outstanding, `probe_done` with no PROBE outstanding) returns `IRQF_E_PROTO` and increments `proto_violations`. Eight consecutive violations quarantine the registration (reason `contract`). A report that arrives after its directive timed out is accepted and counted in `late_reports`.
 
 ### A.6 Error contract and safe failure
 | Return | Meaning | Required driver behaviour |
@@ -116,7 +122,10 @@ A report without a matching directive (`service_done` with no SERVICE outstandin
 | `IRQF_E_PERM` / `IRQF_E_NOENT` / `IRQF_E_STATE` / `IRQF_E_PROTO` | caller, handle, state or sequence error | bug in the driver or operator action |
 
 ### A.7 What a death means
-If the driver process dies, the service receives `_PULSE_CODE_DISCONNECT` and marks the registration's health DEAD. A death while a SERVICE or PROBE directive was outstanding is **device evidence** (RC2 invariant I1): `crashes++`, and `crash_limit` (3) such deaths latch the registration. The next registration under that name starts LATCHED. A death while idle is not evidence. Measured: `death evidence: crashes=3 state=LATCHED` in `evidence/framework/framework_validation.txt`.
+If the driver process dies, the service receives `_PULSE_CODE_DISCONNECT` and marks the registration's health DEAD. A death while a SERVICE or PROBE directive was outstanding is **device evidence** (RC2 invariant I1): `crashes++`, and `crash_limit` (3) such deaths latch the registration. The next registration under that name starts LATCHED. A death while idle is not evidence. Measured: `death evidence: crashes=3 state=LATCHED` in `evidence/framework/framework_validation.txt`. API 2 records the two cases apart in the fault history (`DRIVER_CRASH` / `DISCONNECT`); on real hardware: `evidence/driver_integration/` H5.
+
+### A.7a Liveness (API 2)
+With `IRQF_SCAP_HEALTH` the driver may ask for a heartbeat lease (`heartbeat_ns`, needs `IRQF_DCAP_HEARTBEAT`) and a service timeout (`svc_timeout_ns`). A missed lease quarantines the registration (reason `heartbeat`, one strike per episode); a SERVICE directive outstanding longer than the timeout quarantines it (reason `svc-timeout`); a PROBE that times out is a failed probe. Send the heartbeat from the thread that services the device: the service can only see messages, so a heartbeat from another thread hides a hung interrupt thread. The service does not detect kernel or driver hangs by any other means.
 
 ### A.8 OBSERVED mode
 The driver services on its own authority and reports `event` and `service_done`. IRQ-Fence runs the same token-bucket detector and FSM bookkeeping and returns `IRQF_D_ADVISORY | MASK | SOURCE_OFF` when it would have quarantined. **Nothing is enforced.** The states shown (QUARANTINED, LATCHED) are advisory. Use OBSERVED for accounting and storm visibility where a driver cannot accept directives.

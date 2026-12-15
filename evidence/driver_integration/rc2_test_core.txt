@@ -1,0 +1,8 @@
+IRQ-Fence host tests
+  bucket: 404 grants in 100 ms, worst 10 ms window 44 (bound 46)
+  stuck source quarantined at 1.810 ms after onset, passes=11 holds=8
+  stuck source, 1 ms timer tick: quarantined at 7.150 ms, passes=32 holds=8
+  mirror: absent/ok/bit-flip/truncated -> ABSENT/OK/CORRUPT/CORRUPT
+  seqlock stress: 1 writer + 3 readers, 674495 snapshots accepted, 0 torn/backwards
+  ring stress: 1 producer + 1 consumer, 8388608 bytes, 0 wrong
+395 passed, 0 failed

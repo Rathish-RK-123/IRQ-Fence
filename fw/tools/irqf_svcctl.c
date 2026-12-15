@@ -1,12 +1,13 @@
 /*
  * irqf_svcctl.c - irqf-svcctl: operator/diagnostic client of irqf-svcd.
- *   irqf-svcctl [-n svc] info | list | tele NAME | quarantine NAME [latch] | recover NAME
+ *   irqf-svcctl [-n svc] info | list | tele NAME | history NAME | quarantine NAME [latch] | recover NAME
  * quarantine/recover of a registration you do not own needs root.
  */
 #include <stdio.h>
 #include <string.h>
 #include "../../core/irqf_fsm.h"
 #include "../../include/irqf/irqf_client.h"
+#include "../../include/irqf/irqf_names.h"
 
 static const char *mode_name(uint32_t m)
 {
@@ -21,15 +22,21 @@ static const char *health_name(uint32_t h)
 
 static void show(const irqf_reg_tele_t *t)
 {
-    printf("%-20s %-8s %-11s strikes=%u crashes=%u reason=%u health=%s events=%llu passes=%llu holds=%llu "
-           "quarantines=%llu probes=%llu svc_max_us=%.1f over_cost=%llu proto_viol=%llu unadmitted=%llu "
-           "faults=%llu pending=%u dropped=%llu\n",
-           t->name, mode_name(t->mode), irqf_state_name((irqf_state_t)t->state), t->strikes, t->crashes,
-           t->reason, health_name(t->health), (unsigned long long)t->events, (unsigned long long)t->passes,
+    printf("%-20s %-8s %-11s live=%u pid=%u strikes=%u crashes=%u reason=%s health=%s events=%llu passes=%llu "
+           "holds=%llu quarantines=%llu probes=%llu svc_max_us=%.1f over_cost=%llu proto_viol=%llu "
+           "unadmitted=%llu faults=%llu pending=%u dropped=%llu hb=%llu hb_missed=%llu svc_timeouts=%llu "
+           "dir_failed=%llu disconnects=%llu recoveries=%llu registrations=%llu\n",
+           t->name, mode_name(t->mode), irqf_state_name((irqf_state_t)t->state), t->live, t->owner_pid,
+           t->strikes, t->crashes, irqf_reason_str(t->reason), health_name(t->health),
+           (unsigned long long)t->events, (unsigned long long)t->passes,
            (unsigned long long)t->holds, (unsigned long long)t->quarantines, (unsigned long long)t->probes,
            (double)t->svc_ns_max / 1e3, (unsigned long long)t->over_cost,
            (unsigned long long)t->proto_violations, (unsigned long long)t->unadmitted,
-           (unsigned long long)t->faults, t->pending, (unsigned long long)t->dropped);
+           (unsigned long long)t->faults, t->pending, (unsigned long long)t->dropped,
+           (unsigned long long)t->heartbeats, (unsigned long long)t->hb_missed,
+           (unsigned long long)t->svc_timeouts, (unsigned long long)t->directive_failures,
+           (unsigned long long)t->disconnects, (unsigned long long)t->recoveries,
+           (unsigned long long)t->registrations);
 }
 
 int main(int argc, char **argv)
@@ -41,7 +48,7 @@ int main(int argc, char **argv)
         i = 3;
     }
     if (i >= argc) {
-        fprintf(stderr, "usage: irqf-svcctl [-n svc] info | list | tele NAME | quarantine NAME [latch] | recover NAME\n");
+        fprintf(stderr, "usage: irqf-svcctl [-n svc] info | list | tele NAME | history NAME | quarantine NAME [latch] | recover NAME\n");
         return 2;
     }
     irqf_client_t *c;
@@ -56,8 +63,9 @@ int main(int argc, char **argv)
         irqf_svc_info_t inf;
         e = irqf_client_info(c, &inf);
         if (e == IRQF_OK) {
-            printf("api %u scaps 0x%x registrations %u/%u built for _NTO_VERSION %u sentinel %u ms\n",
-                   inf.api_version, inf.scaps, inf.reg_used, inf.reg_max, inf.os_version, inf.sentinel_ms);
+            printf("api %u scaps 0x%x registrations %u/%u built for _NTO_VERSION %u sentinel %u ms instance 0x%x\n",
+                   inf.api_version, inf.scaps, inf.reg_used, inf.reg_max, inf.os_version, inf.sentinel_ms,
+                   inf.instance);
         }
     } else if (strcmp(cmd, "list") == 0) {
         irqf_reg_tele_t t[IRQF_REG_MAX];
@@ -78,6 +86,15 @@ int main(int argc, char **argv)
                 e = irqf_client_tele(c, h, &t);
                 if (e == IRQF_OK) {
                     show(&t);
+                }
+            } else if (strcmp(cmd, "history") == 0) {
+                irqf_hist_t hv[IRQF_HIST_MAX];
+                uint32_t n = 0u;
+                e = irqf_client_history(c, h, hv, IRQF_HIST_MAX, &n);
+                for (uint32_t k = 0; e == IRQF_OK && k < n; k++) {
+                    printf("%12.3f ms  %-18s state=%-11s reason=%-16s detail=0x%x\n", (double)hv[k].t_ns / 1e6,
+                           irqf_hist_str(hv[k].kind), irqf_state_str(hv[k].state),
+                           irqf_reason_str(hv[k].reason), hv[k].detail);
                 }
             } else if (strcmp(cmd, "quarantine") == 0) {
                 e = irqf_client_quarantine(c, h, i + 2 < argc && strcmp(argv[i + 2], "latch") == 0);

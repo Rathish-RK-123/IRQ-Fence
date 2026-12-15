@@ -13,6 +13,7 @@
 #include "../core/irqf_config.h"
 #include "../core/irqf_gov.h"
 #include "../core/irqf_registry.h"
+#include "../include/irqf/irqf_names.h"
 #include "../adapters/mock/irqf_mock_dev.h"
 
 static int g_fail, g_pass;
@@ -381,7 +382,7 @@ static uint64_t T;
 static void reg_reset(uint32_t scaps, uint32_t ncpu, uint32_t cap_ppm)
 {
     memset(&S, 0, sizeof S);
-    irqf_reg_env_t env = { ms_load, ms_save, ms_notify, NULL };
+    irqf_reg_env_t env = { ms_load, ms_save, ms_notify, NULL, NULL };
     T = MS(1);
     irqf_reg_init(&R, scaps, &env, ncpu, cap_ppm, T);
 }
@@ -541,7 +542,7 @@ static void test_reg_negotiation(void)
     CHECK(irqf_reg_register(&R, 2, &q, T, &rep) == IRQF_E_EXIST);
     /* a service built without NOTIFY does not grant it */
     irqf_registry_t r2;
-    irqf_reg_env_t env = { ms_load, ms_save, NULL, NULL };
+    irqf_reg_env_t env = { ms_load, ms_save, NULL, NULL, NULL };
     irqf_reg_init(&r2, ALL_SCAPS, &env, 0, 0, T);
     CHECK(!(r2.scaps & IRQF_SCAP_NOTIFY) && !(r2.scaps & IRQF_SCAP_CPU_BUDGET));
     irqf_svc_info_t info;
@@ -876,6 +877,242 @@ static void test_config(void)
     CHECK(irqf_conf_parse(&c, "", err, sizeof err) && c.cfg.tau_ns == US(250));
 }
 
+/* ======================================================================== */
+/* API 2: liveness, service timeout, directive failure, contract, history,   */
+/* identity, instance seed (portable registry, fake clock)                   */
+/* ======================================================================== */
+#define NN_DCAPS (FULL_DCAPS & ~(uint32_t)IRQF_DCAP_NOTIFY)   /* no sentinel passes */
+
+static bool hist_kinds(uint32_t h, const uint32_t *want, uint32_t n)
+{
+    irqf_hist_t hv[IRQF_HIST_MAX];
+    uint32_t k = 0u;
+    if (irqf_reg_history(&R, h, hv, IRQF_HIST_MAX, &k) != IRQF_OK || k < n) {
+        return false;
+    }
+    for (uint32_t i = 0; i < n; i++) {
+        if (hv[k - n + i].kind != want[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static void test_reg_api2_heartbeat(void)
+{
+    reg_reset(ALL_SCAPS & ~(uint32_t)IRQF_SCAP_CPU_BUDGET, 0, 0);
+    irqf_reg_rep_t rep;
+    irqf_reg_tele_t t;
+    irqf_reg_req_t q = req_of("hb", IRQF_MODE_DRIVER_MANAGED, NN_DCAPS);
+    q.heartbeat_ns = MS(100);
+    CHECK(irqf_reg_register(&R, 1, &q, T, &rep) == IRQF_E_INVAL);     /* lease without DCAP_HEARTBEAT */
+    q.dcaps |= IRQF_DCAP_HEARTBEAT;
+    q.heartbeat_ns = US(500);
+    CHECK(irqf_reg_register(&R, 1, &q, T, &rep) == IRQF_E_INVAL);     /* below 1 ms */
+    q.heartbeat_ns = MS(100);
+    CHECK(irqf_reg_register(&R, 1, &q, T, &rep) == IRQF_OK);
+    CHECK((rep.scaps & IRQF_SCAP_HEALTH) && (rep.dcaps & IRQF_DCAP_HEARTBEAT));
+    uint32_t h = rep.handle;
+    /* a declared heartbeat capability without a lease is simply not used */
+    irqf_reg_req_t q0 = req_of("hb0", IRQF_MODE_DRIVER_MANAGED, NN_DCAPS | IRQF_DCAP_HEARTBEAT);
+    CHECK(irqf_reg_register(&R, 9, &q0, T, &rep) == IRQF_OK && !(rep.dcaps & IRQF_DCAP_HEARTBEAT));
+    /* a service without HEALTH refuses liveness */
+    static irqf_registry_t r2;
+    irqf_reg_env_t env = { ms_load, ms_save, ms_notify, NULL, NULL };
+    irqf_reg_init(&r2, IRQF_SCAP_ACCOUNTING | IRQF_SCAP_ADMISSION | IRQF_SCAP_QUARANTINE, &env, 0, 0, T);
+    q.name[0] = 'H';
+    CHECK(irqf_reg_register(&r2, 1, &q, T, &rep) == IRQF_E_NOTSUP);
+    /* lease kept */
+    for (int i = 0; i < 10; i++) {
+        T += MS(50);
+        CHECK(irqf_reg_heartbeat(&R, 1, h, T) == 0);
+        irqf_reg_tick(&R, T);
+    }
+    CHECK(irqf_reg_heartbeat(&R, 2, h, T) == IRQF_E_PERM);
+    CHECK(irqf_reg_tele(&R, h, T, &t) == IRQF_OK && t.hb_missed == 0u && t.heartbeats == 10u && t.state == IRQF_ARMED);
+    /* any report renews the lease */
+    T += MS(80);
+    (void)irqf_reg_event(&R, 1, h, T);
+    T += MS(80);
+    irqf_reg_tick(&R, T);
+    CHECK(irqf_reg_tele(&R, h, T, &t) == IRQF_OK && t.hb_missed == 0u);
+    /* missed lease: one strike per episode, directives queued */
+    T += MS(150);
+    CHECK(irqf_reg_next_deadline(&R) <= T);
+    irqf_reg_tick(&R, T);
+    CHECK(irqf_reg_tele(&R, h, T, &t) == IRQF_OK && t.hb_missed == 1u && t.state == IRQF_QUARANTINED &&
+          t.reason == IRQF_R_HEARTBEAT && t.pending >= 1u && t.live == 1u);
+    /* the line is still kernel-masked from the event above: SOURCE_OFF, no second MASK */
+    CHECK((irqf_reg_poll(&R, 1, h) & IRQF_D_SOURCE_OFF) != 0);
+    T += MS(30);
+    irqf_reg_tick(&R, T);
+    CHECK(irqf_reg_tele(&R, h, T, &t) == IRQF_OK && t.hb_missed == 1u);
+    CHECK(irqf_reg_heartbeat(&R, 1, h, T) == 0);
+    static const uint32_t k[] = { IRQF_H_HEARTBEAT_MISSED, IRQF_H_QUARANTINED, IRQF_H_HEARTBEAT_RESUMED };
+    CHECK(hist_kinds(h, k, 3u));
+    irqf_hist_t hv[IRQF_HIST_MAX];
+    uint32_t n = 0u;
+    CHECK(irqf_reg_history(&R, h, hv, 2u, &n) == IRQF_OK && n == 2u && hv[1].kind == IRQF_H_HEARTBEAT_RESUMED);
+    CHECK(irqf_reg_history(&R, h, hv, IRQF_HIST_MAX, &n) == IRQF_OK && hv[0].kind == IRQF_H_REGISTERED &&
+          hv[1].reason == IRQF_R_NONE && hv[2].reason == IRQF_R_HEARTBEAT);
+    CHECK(irqf_reg_history(&R, 0xFFFFFFu, hv, IRQF_HIST_MAX, &n) == IRQF_E_NOENT);
+}
+
+static void test_reg_api2_timeout_and_failures(void)
+{
+    reg_reset(ALL_SCAPS & ~(uint32_t)IRQF_SCAP_CPU_BUDGET, 0, 0);
+    irqf_reg_rep_t rep;
+    irqf_reg_tele_t t;
+    irqf_reg_req_t q = req_of("to", IRQF_MODE_DRIVER_MANAGED, NN_DCAPS);
+    q.svc_timeout_ns = MS(50);
+    CHECK(irqf_reg_register(&R, 3, &q, T, &rep) == IRQF_OK);
+    uint32_t h = rep.handle;
+    T += MS(1);
+    int d = irqf_reg_event(&R, 3, h, T);
+    CHECK(d > 0 && (d & IRQF_D_SERVICE));
+    T += MS(60);
+    irqf_reg_tick(&R, T);
+    CHECK(irqf_reg_tele(&R, h, T, &t) == IRQF_OK && t.svc_timeouts == 1u && t.state == IRQF_QUARANTINED &&
+          t.reason == IRQF_R_SVC_TIMEOUT);
+    /* the late report is accounted, not a violation */
+    CHECK(irqf_reg_service_done(&R, 3, h, T, IRQF_SVC_RES_PRODUCTIVE, MS(60)) == 0);
+    CHECK(irqf_reg_tele(&R, h, T, &t) == IRQF_OK && t.late_reports == 1u && t.proto_violations == 0u);
+    CHECK(irqf_reg_service_done(&R, 3, h, T, IRQF_SVC_RES_PRODUCTIVE, 1u) == IRQF_E_PROTO);
+    /* an unanswered PROBE is a failed probe */
+    while (irqf_reg_poll(&R, 3, h) > 0) {
+    }
+    T += MS(100);
+    irqf_reg_tick(&R, T);
+    CHECK((irqf_reg_poll(&R, 3, h) & IRQF_D_PROBE) != 0);
+    uint32_t s0 = (irqf_reg_tele(&R, h, T, &t), t.strikes);
+    T += MS(60);
+    irqf_reg_tick(&R, T);
+    CHECK(irqf_reg_tele(&R, h, T, &t) == IRQF_OK && t.svc_timeouts == 2u && t.strikes == s0 + 1u &&
+          t.reason == IRQF_R_PROBE_FAILED);
+    CHECK(irqf_reg_probe_done(&R, 3, h, T, true) == 0);              /* late probe report */
+    CHECK(irqf_reg_tele(&R, h, T, &t) == IRQF_OK && t.late_reports == 2u);
+
+    /* directive failures */
+    q = req_of("df", IRQF_MODE_DRIVER_MANAGED, NN_DCAPS);
+    CHECK(irqf_reg_register(&R, 4, &q, T, &rep) == IRQF_OK);
+    h = rep.handle;
+    CHECK(irqf_reg_directive_failed(&R, 4, h, T, 0u, 0u) == IRQF_E_INVAL);
+    CHECK(irqf_reg_directive_failed(&R, 4, h, T, 1u << 9, 0u) == IRQF_E_INVAL);
+    CHECK(irqf_reg_directive_failed(&R, 5, h, T, IRQF_D_MASK, 0u) == IRQF_E_PERM);
+    d = irqf_reg_directive_failed(&R, 4, h, T, IRQF_D_UNMASK, 5u);    /* cannot re-enable: quarantine */
+    CHECK(d > 0 && (d & IRQF_D_MASK));
+    CHECK(irqf_reg_tele(&R, h, T, &t) == IRQF_OK && t.state == IRQF_QUARANTINED &&
+          t.reason == IRQF_R_DIRECTIVE_FAILED && t.directive_failures == 1u && t.health_code == 5u);
+    CHECK(irqf_reg_directive_failed(&R, 4, h, T, IRQF_D_MASK, 0u) == 0);   /* cannot contain: LATCH */
+    CHECK(irqf_reg_tele(&R, h, T, &t) == IRQF_OK && t.state == IRQF_LATCHED && t.reason == IRQF_R_DIRECTIVE_FAILED);
+    irqf_hist_t hv[IRQF_HIST_MAX];
+    uint32_t n = 0u;
+    CHECK(irqf_reg_history(&R, h, hv, IRQF_HIST_MAX, &n) == IRQF_OK && n >= 2u &&
+          hv[n - 2u].kind == IRQF_H_DIRECTIVE_FAILED && hv[n - 2u].detail == IRQF_D_MASK && hv[n - 1u].kind == IRQF_H_LATCHED);
+    /* a failed PROBE run is a failed probe; a failed SERVICE a HAL error */
+    q = req_of("df2", IRQF_MODE_DRIVER_MANAGED, NN_DCAPS);
+    CHECK(irqf_reg_register(&R, 6, &q, T, &rep) == IRQF_OK);
+    h = rep.handle;
+    T += MS(1);
+    d = irqf_reg_event(&R, 6, h, T);
+    CHECK(d & IRQF_D_SERVICE);
+    (void)irqf_reg_directive_failed(&R, 6, h, T, IRQF_D_SERVICE, 0u);
+    CHECK(irqf_reg_tele(&R, h, T, &t) == IRQF_OK && t.state == IRQF_QUARANTINED && t.reason == IRQF_R_HAL_ERROR);
+}
+
+static void test_reg_api2_contract_identity_seed(void)
+{
+    reg_reset(ALL_SCAPS & ~(uint32_t)IRQF_SCAP_CPU_BUDGET, 0, 0);
+    irqf_reg_rep_t rep;
+    irqf_reg_tele_t t;
+    irqf_reg_req_t q = req_of("ct", IRQF_MODE_DRIVER_MANAGED, NN_DCAPS);
+    CHECK(irqf_reg_register(&R, 7, &q, T, &rep) == IRQF_OK);
+    uint32_t h = rep.handle;
+    for (unsigned i = 1; i < IRQF_PROTO_LIMIT; i++) {
+        CHECK(irqf_reg_service_done(&R, 7, h, T, 0u, 1u) == IRQF_E_PROTO);
+    }
+    CHECK(irqf_reg_tele(&R, h, T, &t) == IRQF_OK && t.state == IRQF_ARMED);
+    CHECK(irqf_reg_probe_done(&R, 7, h, T, true) == IRQF_E_PROTO);     /* the 8th in a row */
+    CHECK(irqf_reg_tele(&R, h, T, &t) == IRQF_OK && t.state == IRQF_QUARANTINED && t.reason == IRQF_R_CONTRACT &&
+          t.proto_violations == IRQF_PROTO_LIMIT && t.pending >= 1u);
+    /* operator recover -> probe -> trial -> RECOVERED */
+    while (irqf_reg_poll(&R, 7, h) > 0) {
+    }
+    int d = irqf_reg_recover(&R, IRQF_CALLER_OPERATOR, h, T);
+    CHECK(d == 0 && (irqf_reg_poll(&R, 7, h) & IRQF_D_PROBE));
+    d = irqf_reg_probe_done(&R, 7, h, T, true);
+    CHECK(d > 0);
+    for (int i = 0; i < 10; i++) {
+        T += MS(30);
+        irqf_reg_tick(&R, T);
+        while (irqf_reg_poll(&R, 7, h) > 0) {
+        }
+    }
+    CHECK(irqf_reg_tele(&R, h, T, &t) == IRQF_OK && t.state == IRQF_ARMED && t.recoveries == 1u);
+    static const uint32_t k[] = { IRQF_H_OPERATOR, IRQF_H_PROBING, IRQF_H_RECOVERED };
+    CHECK(hist_kinds(h, k, 3u));
+
+    /* crash vs disconnect */
+    q = req_of("cr", IRQF_MODE_DRIVER_MANAGED, NN_DCAPS);
+    CHECK(irqf_reg_register(&R, 8, &q, T, &rep) == IRQF_OK);
+    uint32_t hc = rep.handle;
+    T += MS(1);
+    CHECK(irqf_reg_event(&R, 8, hc, T) & IRQF_D_SERVICE);
+    irqf_reg_owner_gone(&R, 8, T);
+    static const uint32_t kc[] = { IRQF_H_DRIVER_CRASH, IRQF_H_QUARANTINED };
+    CHECK(irqf_reg_tele(&R, hc, T, &t) == IRQF_OK && t.crashes == 1u && t.disconnects == 1u && hist_kinds(hc, kc, 2u));
+    q = req_of("dc", IRQF_MODE_DRIVER_MANAGED, NN_DCAPS);
+    CHECK(irqf_reg_register(&R, 9, &q, T, &rep) == IRQF_OK);
+    uint32_t hd = rep.handle;
+    irqf_reg_owner_gone(&R, 9, T);
+    static const uint32_t kd[] = { IRQF_H_DISCONNECT };
+    CHECK(irqf_reg_tele(&R, hd, T, &t) == IRQF_OK && t.crashes == 0u && t.live == 0u && hist_kinds(hd, kd, 1u));
+
+    /* identity: a dead registration is adopted by the same uid or root only */
+    q = req_of("id", IRQF_MODE_DRIVER_MANAGED, NN_DCAPS);
+    CHECK(irqf_reg_register_id(&R, 20, 100u, 1000u, &q, T, &rep) == IRQF_OK);
+    CHECK(irqf_reg_tele(&R, rep.handle, T, &t) == IRQF_OK && t.owner_pid == 100u && t.owner_uid == 1000u);
+    irqf_reg_owner_gone(&R, 20, T);
+    CHECK(irqf_reg_register_id(&R, 21, 101u, 1001u, &q, T, &rep) == IRQF_E_PERM);
+    CHECK(irqf_reg_register_id(&R, 22, 102u, 1000u, &q, T, &rep) == IRQF_OK);
+    CHECK(irqf_reg_tele(&R, rep.handle, T, &t) == IRQF_OK && t.registrations == 2u && t.owner_pid == 102u);
+    irqf_reg_owner_gone(&R, 22, T);
+    CHECK(irqf_reg_register_id(&R, 23, 103u, 0u, &q, T, &rep) == IRQF_OK);    /* root */
+
+    /* instance seed: handles of another instance are stale */
+    static irqf_registry_t a, b;
+    irqf_reg_env_t env = { NULL, NULL, NULL, NULL, NULL };
+    irqf_reg_init(&a, ALL_SCAPS, &env, 0, 0, T);
+    irqf_reg_init(&b, ALL_SCAPS, &env, 0, 0, T);
+    irqf_reg_seed(&a, 0x1234u);
+    irqf_reg_seed(&b, 0x9999u);
+    q = req_of("same", IRQF_MODE_DRIVER_MANAGED, NN_DCAPS);
+    irqf_reg_rep_t ra, rb;
+    CHECK(irqf_reg_register(&a, 1, &q, T, &ra) == IRQF_OK && irqf_reg_register(&b, 1, &q, T, &rb) == IRQF_OK);
+    CHECK(ra.handle != rb.handle && irqf_reg_tele(&b, ra.handle, T, &t) == IRQF_E_NOENT);
+    irqf_svc_info_t inf;
+    irqf_reg_info(&a, &inf);
+    CHECK(inf.instance == 0x1234u);
+
+    /* fault reasons are kept apart */
+    q = req_of("fr", IRQF_MODE_DRIVER_MANAGED, NN_DCAPS);
+    CHECK(irqf_reg_register(&R, 30, &q, T, &rep) == IRQF_OK);
+    (void)irqf_reg_fault(&R, 30, rep.handle, T, IRQF_FAULT_STORM, false);
+    CHECK(irqf_reg_tele(&R, rep.handle, T, &t) == IRQF_OK && t.reason == IRQF_R_DRIVER_STORM);
+    static const uint32_t ks[] = { IRQF_H_DRIVER_STORM, IRQF_H_QUARANTINED };
+    CHECK(hist_kinds(rep.handle, ks, 2u));
+    q = req_of("fr2", IRQF_MODE_DRIVER_MANAGED, NN_DCAPS);
+    CHECK(irqf_reg_register(&R, 31, &q, T, &rep) == IRQF_OK);
+    (void)irqf_reg_fault(&R, 31, rep.handle, T, IRQF_FAULT_TIMEOUT, false);
+    CHECK(irqf_reg_tele(&R, rep.handle, T, &t) == IRQF_OK && t.reason == IRQF_R_DEVICE_TIMEOUT);
+    static const uint32_t kt[] = { IRQF_H_DEVICE_FAULT, IRQF_H_QUARANTINED };
+    CHECK(hist_kinds(rep.handle, kt, 2u));
+    CHECK(strcmp(irqf_reason_str(IRQF_R_CONTRACT), "contract") == 0 &&
+          strcmp(irqf_reason_str(IRQF_R_DEFER_LIMIT), "defer-limit") == 0 &&
+          strcmp(irqf_hist_str(IRQF_H_LATE_REPORT), "LATE_REPORT") == 0 &&
+          strcmp(irqf_state_str(IRQF_LATCHED), "LATCHED") == 0);
+}
+
 int main(void)
 {
     test_gov_refuses_missing_ops();
@@ -896,6 +1133,9 @@ int main(void)
     test_reg_observed_and_queue();
     test_fsm_extensions();
     test_config();
+    test_reg_api2_heartbeat();
+    test_reg_api2_timeout_and_failures();
+    test_reg_api2_contract_identity_seed();
     printf("framework: %d passed, %d failed (portable; simulated events only)\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

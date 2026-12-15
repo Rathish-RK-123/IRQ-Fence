@@ -1,0 +1,106 @@
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Tue Dec 15 12:27:04 UTC 2026
+0x99 owners at start: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+irqf-svcd pid 87547954: interrupts owned by it: 0
+
+########## H0 refusals of the hardware backend (no attach happens)
+PASS  H0a: no base -> refused (rc 3)
+PASS  H0b: UART0 (console) -> refused
+PASS  H0c: storm=1 in a release build -> refused
+
+########## H1 [RHI] the driver owns vector 153; real receive interrupts are reported and accounted
+owner of 0x99: 		1           0x99    0 -NX-- =PULSE 0x40000001:15 0:0
+PASS  H1a: driver registered DRIVER_MANAGED, HARDWARE source
+PASS  H1b: vector 153 attached by the DRIVER process (pid 87658548)
+PASS  H1c: irqf-svcd owns no interrupt
+driver: events=8 reported=8 rx_bytes=128 hw_deliveries=8 kernel_unmask_calls=56
+service: hwsd87461935         managed  ARMED       live=1 pid=87658548 strikes=0 crashes=0 reason=none health=ok events=8 passes=56 holds=0 quarantines=0 probes=0 svc_max_us=7.6 over_cost=0 proto_viol=0 unadmitted=0 faults=0 pending=0 dropped=0 hb=0 hb_missed=0 svc_timeouts=0 dir_failed=0 disconnects=0 recoveries=0 registrations=1
+PASS  H1d: real interrupts delivered (events=8 > 0) and 128 looped-back bytes received (rx=128)
+PASS  H1e: every event reported and accounted: driver 8 == service 8
+PASS  H1f: state ARMED
+
+########## H2 [RHI] ownership: while the driver owns 153, the generic IRQ-Fence host is refused (never takes it over)
+  [h2] irqf-host-pl011: InterruptAttachEvent(153) refused: Resource busy (the line is owned by another driver: IRQ-Fence never takes it over)
+PASS  H2a: irqf-host-pl011 refused with EBUSY (rc 1)
+PASS  H2b: the driver still owns 0x99
+PASS  H2c: driver SIGTERM: unregistered, line detached
+IMSC after stop: 0xfe201400+0x038 = 0x00000000
+
+########## H3 [SFI on RHI] stuck TX cause on the real line: quarantine by the driver's own mask/IMSC, then recovery
+PASS  H3a: test-build driver ARMED
+PASS  H3b: token bucket detected the storm: QUARANTINED
+driver: events=30 holds=7 masks=4 source_offs=1 line_masked=1 source_enabled=0 imsc_shadow=0x0 hw_deliveries=30 kernel_mask_calls=4 kernel_unmask_calls=34 
+IMSC (register): 0xfe201400+0x038 = 0x00000000
+PASS  H3c: contained by the driver: line masked, UART causes off (source_enabled=0)
+FAIL  H3d: no event reported during quarantine (30 -> 63)
+PASS  H3e: storm removed: backoff, PROBE (real PL011 setup + loopback self-test), trial, ARMED
+FAIL  H3f: real receive interrupts served again after recovery
+history:
+  16005235.895 ms  REGISTERED         state=ARMED       reason=none             detail=0x0
+  16005430.299 ms  QUARANTINED        state=QUARANTINED reason=defer-limit      detail=0x0
+  16005931.157 ms  PROBING            state=PROBING     reason=defer-limit      detail=0x0
+  16005939.255 ms  QUARANTINED        state=QUARANTINED reason=defer-limit      detail=0x0
+  16006940.186 ms  PROBING            state=PROBING     reason=defer-limit      detail=0x0
+  16007041.019 ms  RECOVERED          state=ARMED       reason=defer-limit      detail=0x3
+
+########## H4 [SFI on RHI] LATCHED survives a service restart; operator recover through the driver's own probe
+PASS  H4a: two strikes: LATCHED
+PASS  H4b: service stopped: the driver keeps its line masked and its source off
+PASS  H4c: service restarted: the driver re-registered, still LATCHED (fault record)
+PASS  H4d: operator recover -> ARMED
+PASS  H4e: line unmasked and source on again
+
+########## H5 [RHI] driver crash on the real line: the service records DRIVER_CRASH; the kernel releases the line
+sh: line 1: /dev/irqf-sample/hwsd87461935: No such file or directory
+PASS  H5a: driver process gone
+service: hwsd87461935         managed  ARMED       live=0 pid=92291124 strikes=0 crashes=0 reason=none health=dead events=0 passes=4 holds=0 quarantines=0 probes=0 svc_max_us=4609.9 over_cost=0 proto_viol=0 unadmitted=0 faults=0 pending=0 dropped=0 hb=0 hb_missed=0 svc_timeouts=0 dir_failed=0 disconnects=1 recoveries=0 registrations=1
+sh: svc: cannot execute - No such file or directory
+FAIL  H5b: service: live=0, crashes=1, history DRIVER_CRASH
+PASS  H5c: vector 153 released by the kernel
+IMSC after the abrupt death (no cleanup ran): 0xfe201400+0x038 = 0x00000450
+PASS  H5d: a new driver process re-attaches the line, adopts the registration, ARMED
+IMSC after a clean stop: 0xfe201400+0x038 = 0x00000000
+
+########## END
+  [drv] sample_backend_pl011: base=0xfe201400 vector=153 id=1 loopback=1
+  [drv] irqf-sample-driver[hwsd87461935]: registered handle 0x8ee82100 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x988ee820
+  [drv] irqf-sample-driver[hwsd87461935]: serving /dev/irqf-sample/hwsd87461935 (backend pl011: HARDWARE interrupt: ARM PL011 UART (Raspberry Pi 4 reference adapter))
+  [drv] irqf-sample-driver[hwsd87461935]: unregistered: ok
+  [drv] irqf-sample-driver[hwsd87461935]: stopped: events=8 services=61 probes=0
+  [drv] sample_backend_pl011: base=0xfe201400 vector=153 id=1 loopback=1
+  [drv] irqf-sample-driver[hwsd87461935]: registered handle 0x8ee82200 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0x988ee820
+  [drv] irqf-sample-driver[hwsd87461935]: serving /dev/irqf-sample/hwsd87461935 (backend pl011: HARDWARE interrupt: ARM PL011 UART (Raspberry Pi 4 reference adapter))
+  [drv] irqf-sample-driver[hwsd87461935]: unregistered: ok
+  [drv] irqf-sample-driver[hwsd87461935]: stopped: events=64 services=78 probes=2
+  [drv] sample_backend_pl011: base=0xfe201400 vector=153 id=1 loopback=1
+  [drv] irqf-sample-driver[hwsd87461935]: registered handle 0x8ee82300 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state LATCHED (crashes) directives 0x0 notify 1 service instance 0x988ee820
+  [drv] irqf-sample-driver[hwsd87461935]: serving /dev/irqf-sample/hwsd87461935 (backend pl011: HARDWARE interrupt: ARM PL011 UART (Raspberry Pi 4 reference adapter))
+  [drv] irqf-sample-driver[hwsd87461935]: integration service unavailable: line masked, device source off until the service is back
+  [drv] irqf-sample-driver[hwsd87461935]: registered handle 0xfd67d300 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state LATCHED (crashes) directives 0x0 notify 1 service instance 0xaefd67d2
+  [drv] irqf-sample-driver[hwsd87461935]: service is back: registered again
+  [drv] irqf-sample-driver[hwsd87461935]: unregistered: ok
+  [drv] irqf-sample-driver[hwsd87461935]: stopped: events=0 services=4 probes=1
+  [drv] sample_backend_pl011: base=0xfe201400 vector=153 id=1 loopback=1
+  [drv] irqf-sample-driver[hwsd87461935]: registered handle 0xfd67d400 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0xaefd67d2
+  [drv] irqf-sample-driver[hwsd87461935]: serving /dev/irqf-sample/hwsd87461935 (backend pl011: HARDWARE interrupt: ARM PL011 UART (Raspberry Pi 4 reference adapter))
+  [drv] irqf-sample-driver[hwsd87461935]: [INJECTED] process dies (SIGKILL) with a SERVICE directive outstanding
+  [drv] sample_backend_pl011: base=0xfe201400 vector=153 id=1 loopback=1
+  [drv] irqf-sample-driver[hwsd87461935]: registered handle 0xfd67d500 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0xaefd67d2
+  [drv] irqf-sample-driver[hwsd87461935]: serving /dev/irqf-sample/hwsd87461935 (backend pl011: HARDWARE interrupt: ARM PL011 UART (Raspberry Pi 4 reference adapter))
+  [drv] irqf-sample-driver[hwsd87461935]: unregistered: ok
+  [drv] irqf-sample-driver[hwsd87461935]: stopped: events=0 services=3 probes=0
+  [svcd] irqf-svcd: serving /dev/name/local/irqf/hwsd87461935, state /tmp/irqf-hwsd-87461935, scaps 0xbf
+  [svcd] irqf-svcd: [hwsd87461935 0x8ee82200] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+  [svcd] irqf-svcd: [hwsd87461935 0x8ee82200] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+  [svcd] irqf-svcd: [hwsd87461935 0x8ee82200] RECOVERED state=ARMED reason=defer-limit detail=0x3
+  [svcd] irqf-svcd: stopped: msgs=577 notifies=85 notify_failed=0 disconnects=4
+  [svcd] irqf-svcd: serving /dev/name/local/irqf/hwsd87461935, state /tmp/irqf-hwsd-87461935, scaps 0xbf
+  [svcd] irqf-svcd: [hwsd87461935 0xfd67d300] OPERATOR state=LATCHED reason=crashes detail=0x2
+  [svcd] irqf-svcd: [hwsd87461935 0xfd67d300] RECOVERED state=ARMED reason=none detail=0x3
+  [svcd] irqf-svcd: [hwsd87461935 0xfd67d400] DISCONNECT state=ARMED reason=none detail=0x0
+  [svcd] irqf-svcd: stopped: msgs=69 notifies=12 notify_failed=0 disconnects=5
+0x99 owners at end: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+stray: 0
+hardware sample-driver integration: 24 passed, 3 failed

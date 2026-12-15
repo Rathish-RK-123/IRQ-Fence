@@ -1,0 +1,14 @@
+irqf-svcd pid 120291379: fd lines 8;  pid tid name prio STATE code data stack
+ **heap** @32fd68d000 ( 0) 20K
+after 30 driver lifetimes (20 clean SIGTERM, 10 SIGKILL): fd lines 8;  pid tid name prio STATE code data stack
+ **heap** @32fd68d000 ( 0) 20K
+registrations listed:
+lk112836655          managed  ARMED       live=0 pid=122667061 strikes=0 crashes=0 reason=none health=dead events=0 passes=2 holds=0 quarantines=0 probes=0 svc_max_us=22.4 over_cost=0 proto_viol=0 unadmitted=0 faults=0 pending=0 dropped=0 hb=3 hb_missed=0 svc_timeouts=0 dir_failed=0 disconnects=1 recoveries=0 registrations=1
+1 registration(s)
+api 2 scaps 0xbf registrations 1/32 built for _NTO_VERSION 800 sentinel 50 ms instance 0x80aabad8
+17214008.441 ms  REGISTERED         state=ARMED       reason=none             detail=0x0
+17214115.473 ms  DISCONNECT         state=ARMED       reason=none             detail=0x0
+result: fd lines before 8 after 8 -> no descriptor leak
+irqf-svcd: [lk112836655 0xaabaf300] DISCONNECT state=ARMED reason=none detail=0x0
+irqf-svcd: [lk112836655 0xaabaf600] DISCONNECT state=ARMED reason=none detail=0x0
+irqf-svcd: stopped: msgs=387 notifies=62 notify_failed=0 disconnects=33

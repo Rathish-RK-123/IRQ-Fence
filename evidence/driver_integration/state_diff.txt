@@ -1,0 +1,15 @@
+--- /tmp/irqf_ev/state_before.txt	2026-12-15 12:43:24.000000000 +0000
++++ /tmp/irqf_ev/state_after.txt	2026-12-15 12:52:13.000000000 +0000
+@@ -1,4 +1,4 @@
+-# before Tue Dec 15 12:43:24 UTC 2026
++# after Tue Dec 15 12:52:13 UTC 2026
+ irq 0x99 owners: 0
+ irq 0x7d (console): 1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+ names /dev/name/local/irqf: 
+@@ -5,5 +5,5 @@
+ /dev/irqf-sample: 
+-shm irqf*: 2
++shm irqf*: 1
+ /tmp irqf-*: 0
+ irqf processes: 0
+ deployed RC2 binaries (/data/IRQ-Fence/bin):

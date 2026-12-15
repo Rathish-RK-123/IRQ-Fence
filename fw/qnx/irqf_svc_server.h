@@ -32,7 +32,7 @@ typedef struct {
     timer_t tid;
     irqf_registry_t reg;
     struct { bool armed; rcvid_t rcvid; struct sigevent ev; } notify[IRQF_REG_MAX];
-    uint64_t msgs, notifies_sent, notify_failed, disconnects;
+    uint64_t msgs, notifies_sent, notify_failed, disconnects, hist_events;
 } irqf_svcd_t;
 
 /* name_attach + timer. 0 or -1 (message printed). */

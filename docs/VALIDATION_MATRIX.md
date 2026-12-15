@@ -1,6 +1,6 @@
 # Validation matrix (framework branch)
 
-Target: Raspberry Pi 4B, **QNX 8.0.0**, QNX clang 22.1.8 (native), 2026-12-15. Evidence: `evidence/framework/` (index in its README).
+Target: Raspberry Pi 4B, **QNX 8.0.0**, QNX clang 22.1.8 (native), 2026-12-15. Evidence: `evidence/framework/` and, for the real-driver integration (API 2), `evidence/driver_integration/` (index in each README).
 
 **Classes.**
 - **SIM:** simulated interrupt events. The mock device runs on a synthetic line, through real QNX pulses, timers, scheduling, message passing and shared memory.
@@ -13,8 +13,11 @@ A SIM result proves the governance logic and the QNX mechanisms. **It does not v
 
 | Suite | Command | Class | Result |
 |---|---|---|---|
-| Portable framework tests (strict ISO C11, no QNX headers) | `sh build/build_portable.sh` | SIM (pure logic) | **448 passed, 0 failed** |
-| Same sources, QNX build | `out/fw/irqf-test-fw` | SIM | **448 passed, 0 failed** |
+| Portable framework tests (strict ISO C11, no QNX headers) | `sh build/build_portable.sh` | SIM (pure logic) | **534 passed, 0 failed** (API 2; 448 at commit 0970952) |
+| Same sources, QNX build | `out/fw/irqf-test-fw` | SIM | **534 passed, 0 failed** |
+| Real-driver integration (separate `irqf-svcd` + independent sample-driver processes, T01–T20) | `sudo out/fw/irqf-test-rdi -b out/fw` | SIM (synthetic event source) + API + PROCESS | **160 passed, 0 failed** |
+| Sample driver owning the real PL011 line | `sh adapters/rpi4_pl011/tests/hw/sample_driver_pl011_hw.sh` | HW + SFI | **all H0–H5 checks pass** (`evidence/driver_integration/`) |
+| Deployment package (install, build from it, start, test, stop) | `sh tests/qnx/package_install_test.sh` | SIM | **all P1–P6 checks pass** |
 | QNX integration suite | `sudo out/fw/irqf-test-qnx` | SIM on real QNX APIs | **95 passed, 0 failed** (final sources: 1 run in the validation script + 5 repeats, all 95/95; `qnx_suite_repeat.txt`) |
 | RC2 unit suite, branch build | `out/rpi4/irqf-test-core` | logic + PL011 HAL | **395 passed, 0 failed** |
 | RC2 hardware regression, branch binaries | `IRQF_BIN=out/rpi4 sh adapters/rpi4_pl011/tests/hw/regression_rc1.sh` | HW + SFI | all groups (T1, R1–R3, S1, S1L, S2–S4, H1, H2, I2, U1, C1, V1, TM) give the RC2 results; exit 0 |
@@ -41,6 +44,9 @@ A SIM result proves the governance logic and the QNX mechanisms. **It does not v
 | Crash evidence | `test_reg_owner_death`, `t_death_evidence` (3 driver processes die in SERVICE → LATCHED), H6 (unchanged guard + host), RC2 S3/H1/H2 | SIM + SFI | pass |
 | Interrupt ownership | HW G4: generic host refused (EBUSY) while `devc-irqf` owns vector 153, and the reverse; OWNED registration refused by the service | HW | pass |
 | New device without core change | `test_gov_new_device_module` (a device module written in the test, not in the core) | SIM | pass |
+| Independent driver process (API 2) | `irqf-test-rdi` T01–T16: registration, negotiation, events, service time, budget, quarantine delivery and execution, recovery, crash/disconnect, multiple and concurrent drivers, service restart, invalid and unauthorized requests (3 uids), NOTIFY refused → polling, clean shutdown | SIM + PROCESS | pass |
+| Liveness and fault classification (API 2) | `test_reg_api2_*`; `irqf-test-rdi` T17 heartbeat/hang, T18 service timeout, T19 directive failure → LATCHED, T20 driver storm vs device fault vs bucket storm | SIM + PROCESS | pass |
+| Driver-owned real interrupt | `sample_driver_pl011_hw.sh` H1 (events 1:1), H2 (EBUSY both directions), H3 (stuck cause quarantined by the driver's own mask, recovery through the real probe), H4 (LATCHED across a service restart), H5 (crash → `DRIVER_CRASH`, line released) | HW + SFI | pass |
 
 ## 3. Acceptance criteria
 
@@ -62,7 +68,9 @@ A SIM result proves the governance logic and the QNX mechanisms. **It does not v
 ## 4. Not validated
 
 - **Any real device other than the Pi's PL011**, and any external interrupt source. All storms are synthetic.
-- **A real third-party QNX driver** integrating through `irqf-svcd`. Only the mock driver did.
+- **A real third-party QNX driver** integrating through `irqf-svcd`. Only drivers written in this project did: the mock driver and the independent sample driver (which owned the real PL011 line on the Pi).
+- **Hang detection beyond the heartbeat lease**: arbitrary kernel or driver hangs are not detected.
+- **Boot-time start** of the package (no boot configuration was changed).
 - **QNX releases other than 8.0.0; x86_64; other BSPs.**
 - **Kernel interrupt-entry latency** (no trace decoder); all times are user-space.
 - **Reboot / power-cut persistence** of the per-registration records (controlled test not run, same as RC2).

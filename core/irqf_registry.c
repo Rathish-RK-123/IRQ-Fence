@@ -85,6 +85,46 @@ static uint32_t to_directives(const irqf_reg_slot_t *s, uint32_t f)
     return d;
 }
 
+/* ---- API 2: fault history ---------------------------------------------- */
+static void hist_add(irqf_registry_t *r, irqf_reg_slot_t *s, uint64_t now, uint32_t kind, uint32_t detail)
+{
+    irqf_hist_t *e = &s->life.h[s->life.n % IRQF_HIST_MAX];
+    e->t_ns = now;
+    e->kind = kind;
+    e->reason = (uint32_t)s->fsm.last_reason;
+    e->state = (uint32_t)s->fsm.state;
+    e->detail = detail;
+    s->life.n++;
+    if (r->env.hist != NULL) {
+        r->env.hist(r->env.ctx, handle_of(r, s), s->req.name, e);
+    }
+}
+
+/* Record state changes that matter to an operator (DEFERRED is a normal,
+ * transient admission hold and is not recorded). */
+static void note_state(irqf_registry_t *r, irqf_reg_slot_t *s, uint64_t now)
+{
+    irqf_state_t st = s->fsm.state;
+    if (st == IRQF_DEFERRED || st == s->seen_state) {
+        return;
+    }
+    irqf_state_t was = s->seen_state;
+    s->seen_state = st;
+    switch (st) {
+    case IRQF_QUARANTINED: hist_add(r, s, now, IRQF_H_QUARANTINED, 0u); break;
+    case IRQF_LATCHED:     hist_add(r, s, now, IRQF_H_LATCHED, 0u); break;
+    case IRQF_PROBING:     hist_add(r, s, now, IRQF_H_PROBING, 0u); break;
+    case IRQF_ARMED:
+        if (was == IRQF_QUARANTINED || was == IRQF_LATCHED || was == IRQF_PROBING) {
+            s->life.recoveries++;
+            hist_add(r, s, now, IRQF_H_RECOVERED, (uint32_t)was);
+        }
+        break;
+    default:
+        break;
+    }
+}
+
 static void persist(irqf_registry_t *r, irqf_reg_slot_t *s, uint64_t now)
 {
     irqf_rec_t rec;
@@ -121,6 +161,10 @@ static uint32_t apply(irqf_registry_t *r, irqf_reg_slot_t *s, irqf_act_t a, uint
         d |= dd;
         break;
     }
+    if (d & (IRQF_D_SERVICE | IRQF_D_PROBE)) {
+        s->work_since_ns = now;       /* service-timeout reference (API 2) */
+    }
+    note_state(r, s, now);
     return d;
 }
 
@@ -140,14 +184,25 @@ static void enqueue(irqf_registry_t *r, irqf_reg_slot_t *s, uint32_t d)
     }
 }
 
+/* API 2: a driver-reported storm and a device timeout have reasons of their
+ * own, so they are never confused with a storm the token bucket detected
+ * (DEFER_LIMIT) or with a failed probe. */
 static irqf_reason_t fault_reason(uint32_t kind)
 {
     switch (kind) {
-    case IRQF_FAULT_STORM:    return IRQF_R_DEFER_LIMIT;
+    case IRQF_FAULT_STORM:    return IRQF_R_DRIVER_STORM;
     case IRQF_FAULT_OPERATOR: return IRQF_R_OPERATOR;
-    case IRQF_FAULT_TIMEOUT:  return IRQF_R_PROBE_FAILED;
+    case IRQF_FAULT_TIMEOUT:  return IRQF_R_DEVICE_TIMEOUT;
     default:                  return IRQF_R_HAL_ERROR;
     }
+}
+
+static uint32_t fault_hist_kind(uint64_t caller, uint32_t kind)
+{
+    if (caller == IRQF_CALLER_OPERATOR || kind == IRQF_FAULT_OPERATOR) {
+        return IRQF_H_OPERATOR;
+    }
+    return kind == IRQF_FAULT_STORM ? IRQF_H_DRIVER_STORM : IRQF_H_DEVICE_FAULT;
 }
 
 /* OBSERVED mode: advisory strike (nothing is enforced). */
@@ -168,7 +223,56 @@ static uint32_t obs_strike(irqf_registry_t *r, irqf_reg_slot_t *s, uint64_t now,
         s->obs_until_ns = now + f->cfg.backoff_min_ns;
     }
     persist(r, s, now);
+    note_state(r, s, now);
     return IRQF_D_ADVISORY | IRQF_D_MASK | IRQF_D_SOURCE_OFF;
+}
+
+/* Integration-level fault the service detected itself (API 2): record the
+ * cause, then quarantine (or latch). The directives are queued: the driver
+ * did not ask, and it may not be running. */
+static void contain(irqf_registry_t *r, irqf_reg_slot_t *s, uint64_t now, uint32_t kind,
+                    irqf_reason_t why, bool latch, uint32_t detail)
+{
+    hist_add(r, s, now, kind, detail);
+    uint32_t d;
+    if (s->mode == IRQF_MODE_OBSERVED) {
+        d = obs_strike(r, s, now, why, latch);
+    } else {
+        s->probe_pending = false;
+        d = apply(r, s, irqf_fsm_on_fault(&s->fsm, now, why, latch), now);
+    }
+    enqueue(r, s, d);
+}
+
+/* Any report from the owner renews its liveness lease. */
+static void touch(irqf_registry_t *r, irqf_reg_slot_t *s, uint64_t now)
+{
+    s->last_report_ns = now;
+    if (s->hb_late) {
+        s->hb_late = false;
+        hist_add(r, s, now, IRQF_H_HEARTBEAT_RESUMED, 0u);
+    }
+}
+
+/* own() + lease renewal, for every report of the owner. */
+static int own_t(irqf_registry_t *r, uint64_t caller, uint32_t h, uint64_t now, irqf_reg_slot_t **out)
+{
+    int e = own(r, caller, h, out);
+    if (e == IRQF_OK) {
+        touch(r, *out, now);
+    }
+    return e;
+}
+
+/* A report that breaks the protocol; IRQF_PROTO_LIMIT in a row quarantine. */
+static int violation(irqf_registry_t *r, irqf_reg_slot_t *s, uint64_t now)
+{
+    s->proto_violations++;
+    if (++s->proto_run >= IRQF_PROTO_LIMIT) {
+        s->proto_run = 0u;
+        contain(r, s, now, IRQF_H_CONTRACT, IRQF_R_CONTRACT, false, 0u);
+    }
+    return IRQF_E_PROTO;
 }
 
 /* ---- public ------------------------------------------------------------- */
@@ -210,6 +314,22 @@ static void make_cfg(const irqf_reg_req_t *q, irqf_cfg_t *c)
 int irqf_reg_register(irqf_registry_t *r, uint64_t caller, const irqf_reg_req_t *req,
                       uint64_t now_ns, irqf_reg_rep_t *rep)
 {
+    return irqf_reg_register_id(r, caller, 0u, IRQF_UID_UNKNOWN, req, now_ns, rep);
+}
+
+void irqf_reg_seed(irqf_registry_t *r, uint32_t seed)
+{
+    r->instance = seed != 0u ? seed : 1u;
+    for (uint32_t i = 0; i < IRQF_REG_MAX; i++) {
+        if (!r->s[i].used) {
+            r->s[i].gen = seed & 0xFFFFFFu;  /* first handle of this instance: gen seed+1 */
+        }
+    }
+}
+
+int irqf_reg_register_id(irqf_registry_t *r, uint64_t caller, uint32_t pid, uint32_t uid,
+                         const irqf_reg_req_t *req, uint64_t now_ns, irqf_reg_rep_t *rep)
+{
     memset(rep, 0, sizeof *rep);
 #define FAIL(e) do { rep->status = (e); return (e); } while (0)
     if (req->api_version != IRQF_API_VERSION) {
@@ -247,6 +367,18 @@ int irqf_reg_register(irqf_registry_t *r, uint64_t caller, const irqf_reg_req_t 
         (req->want_scaps & (IRQF_SCAP_ADMISSION | IRQF_SCAP_QUARANTINE)) != 0u) {
         FAIL(IRQF_E_NOTSUP);          /* enforcement wanted but not possible */
     }
+    /* Liveness (API 2): offered only with IRQF_SCAP_HEALTH; a lease needs a
+     * driver that declares it can keep one. */
+    if (req->heartbeat_ns != 0u || req->svc_timeout_ns != 0u) {
+        if (!(r->scaps & IRQF_SCAP_HEALTH)) {
+            FAIL(IRQF_E_NOTSUP);
+        }
+        if ((req->heartbeat_ns != 0u && req->heartbeat_ns < IRQF_LIVENESS_MIN_NS) ||
+            (req->svc_timeout_ns != 0u && req->svc_timeout_ns < IRQF_LIVENESS_MIN_NS) ||
+            (req->heartbeat_ns != 0u && !(req->dcaps & IRQF_DCAP_HEARTBEAT))) {
+            FAIL(IRQF_E_INVAL);
+        }
+    }
     irqf_cfg_t cfg;
     make_cfg(req, &cfg);
     if (cfg.tau_ns == 0u || cfg.burst == 0u || cfg.k_defer == 0u || cfg.max_strikes == 0u ||
@@ -262,6 +394,9 @@ int irqf_reg_register(irqf_registry_t *r, uint64_t caller, const irqf_reg_req_t 
         s = &r->s[irqf_reg_handle_idx(h0)];
         if (s->live) {
             FAIL(IRQF_E_EXIST);
+        }
+        if (s->owner_uid != IRQF_UID_UNKNOWN && uid != IRQF_UID_UNKNOWN && uid != 0u && uid != s->owner_uid) {
+            FAIL(IRQF_E_PERM);        /* identity: only the same user (or root) takes over a dead registration */
         }
         adopt = true;
     }
@@ -320,21 +455,30 @@ int irqf_reg_register(irqf_registry_t *r, uint64_t caller, const irqf_reg_req_t 
     uint32_t gen = (s->gen + 1u) & 0xFFFFFFu;
     irqf_region_t keep_rec = s->rec;
     uint64_t keep_dropped = s->dropped;
+    irqf_reg_life_t keep_life = s->life;
     memset(s, 0, sizeof *s);
     s->used = true;
     s->live = true;
     s->gen = gen == 0u ? 1u : gen;
     s->owner = caller;
+    s->owner_pid = pid;
+    s->owner_uid = uid;
     s->req = *req;
     s->req.name[IRQF_NAME_MAX - 1u] = '\0';
     s->mode = mode;
     s->dcaps = req->dcaps;
+    if (req->heartbeat_ns == 0u) {
+        s->dcaps &= ~(uint32_t)IRQF_DCAP_HEARTBEAT;   /* declared but no lease asked: not used */
+    }
     s->ledger_id = lid;
+    s->last_report_ns = now_ns;
     if (adopt) {
         s->rec = keep_rec;
         s->dropped = keep_dropped;
+        s->life = keep_life;
     }
-    s->scaps = r->scaps & (IRQF_SCAP_ACCOUNTING | IRQF_SCAP_TELEMETRY | IRQF_SCAP_LATCH);
+    s->life.registrations++;
+    s->scaps = r->scaps & (IRQF_SCAP_ACCOUNTING | IRQF_SCAP_TELEMETRY | IRQF_SCAP_LATCH | IRQF_SCAP_HEALTH);
     if (mode == IRQF_MODE_DRIVER_MANAGED) {
         s->scaps |= r->scaps & (IRQF_SCAP_ADMISSION | IRQF_SCAP_QUARANTINE);
     }
@@ -350,6 +494,8 @@ int irqf_reg_register(irqf_registry_t *r, uint64_t caller, const irqf_reg_req_t 
         s->fsm.last_reason = why;
     }
     (void)irqf_bucket_init(&s->obs_bucket, cfg.tau_ns, cfg.burst, now_ns);
+    s->seen_state = s->fsm.state;
+    hist_add(r, s, now_ns, IRQF_H_REGISTERED, adopt ? 1u : 0u);
     uint32_t d = 0u;
     if (mode == IRQF_MODE_DRIVER_MANAGED) {
         d = apply(r, s, a, now_ns);
@@ -392,7 +538,7 @@ int irqf_reg_unregister(irqf_registry_t *r, uint64_t caller, uint32_t handle)
 int irqf_reg_event(irqf_registry_t *r, uint64_t caller, uint32_t handle, uint64_t now_ns)
 {
     irqf_reg_slot_t *s;
-    int e = own(r, caller, handle, &s);
+    int e = own_t(r, caller, handle, now_ns, &s);
     if (e != IRQF_OK) {
         return e;
     }
@@ -422,7 +568,7 @@ int irqf_reg_service_done(irqf_registry_t *r, uint64_t caller, uint32_t handle,
                           uint64_t now_ns, uint32_t result, uint64_t dur_ns)
 {
     irqf_reg_slot_t *s;
-    int e = own(r, caller, handle, &s);
+    int e = own_t(r, caller, handle, now_ns, &s);
     if (e != IRQF_OK) {
         return e;
     }
@@ -444,9 +590,15 @@ int irqf_reg_service_done(irqf_registry_t *r, uint64_t caller, uint32_t handle,
         return 0;
     }
     if (!s->fsm.in_service) {
-        s->proto_violations++;
-        return IRQF_E_PROTO;          /* no SERVICE directive outstanding */
+        if (s->late_svc) {            /* its directive timed out: accounted, not a violation */
+            s->late_svc = false;
+            s->life.late_reports++;
+            hist_add(r, s, now_ns, IRQF_H_LATE_REPORT, IRQF_D_SERVICE);
+            return 0;
+        }
+        return violation(r, s, now_ns);   /* no SERVICE directive outstanding */
     }
+    s->proto_run = 0u;
     return (int)apply(r, s, irqf_fsm_on_serviced(&s->fsm, now_ns, (irqf_svc_t)result), now_ns);
 }
 
@@ -454,14 +606,20 @@ int irqf_reg_probe_done(irqf_registry_t *r, uint64_t caller, uint32_t handle,
                         uint64_t now_ns, bool ok)
 {
     irqf_reg_slot_t *s;
-    int e = own(r, caller, handle, &s);
+    int e = own_t(r, caller, handle, now_ns, &s);
     if (e != IRQF_OK) {
         return e;
     }
     if (s->mode != IRQF_MODE_DRIVER_MANAGED || !s->probe_pending) {
-        s->proto_violations++;
-        return IRQF_E_PROTO;
+        if (s->late_probe) {
+            s->late_probe = false;
+            s->life.late_reports++;
+            hist_add(r, s, now_ns, IRQF_H_LATE_REPORT, IRQF_D_PROBE);
+            return 0;
+        }
+        return violation(r, s, now_ns);
     }
+    s->proto_run = 0u;
     s->probe_pending = false;
     return (int)apply(r, s, irqf_fsm_on_probe(&s->fsm, now_ns, ok), now_ns);
 }
@@ -475,7 +633,7 @@ int irqf_reg_fault(irqf_registry_t *r, uint64_t caller, uint32_t handle,
         s = slot_of(r, handle);
         e = s != NULL ? IRQF_OK : IRQF_E_NOENT;
     } else {
-        e = own(r, caller, handle, &s);
+        e = own_t(r, caller, handle, now_ns, &s);
     }
     if (e != IRQF_OK) {
         return e;
@@ -484,6 +642,7 @@ int irqf_reg_fault(irqf_registry_t *r, uint64_t caller, uint32_t handle,
         return IRQF_E_INVAL;
     }
     s->faults++;
+    hist_add(r, s, now_ns, fault_hist_kind(caller, kind), kind == IRQF_FAULT_OPERATOR ? 1u : kind);
     if (s->mode == IRQF_MODE_OBSERVED) {
         return (int)obs_strike(r, s, now_ns, fault_reason(kind), latch);
     }
@@ -500,12 +659,15 @@ int irqf_reg_health(irqf_registry_t *r, uint64_t caller, uint32_t handle,
                     uint64_t now_ns, uint32_t health, uint32_t code)
 {
     irqf_reg_slot_t *s;
-    int e = own(r, caller, handle, &s);
+    int e = own_t(r, caller, handle, now_ns, &s);
     if (e != IRQF_OK) {
         return e;
     }
     if (health > IRQF_HEALTH_FAILED) {
         return IRQF_E_INVAL;          /* DEAD is set by the service only */
+    }
+    if (health != s->health) {
+        hist_add(r, s, now_ns, IRQF_H_HEALTH, health);
     }
     s->health = health;
     s->health_code = code;
@@ -539,6 +701,7 @@ int irqf_reg_recover(irqf_registry_t *r, uint64_t caller, uint32_t handle, uint6
     }
     if (s->mode == IRQF_MODE_OBSERVED) {
         if (s->fsm.state == IRQF_QUARANTINED || s->fsm.state == IRQF_LATCHED) {
+            hist_add(r, s, now_ns, IRQF_H_OPERATOR, 2u);
             bool was_latched = s->fsm.state == IRQF_LATCHED;
             s->fsm.state = IRQF_ARMED;
             if (was_latched) {
@@ -547,12 +710,15 @@ int irqf_reg_recover(irqf_registry_t *r, uint64_t caller, uint32_t handle, uint6
                 s->fsm.last_reason = IRQF_R_NONE;
             }
             persist(r, s, now_ns);
+            note_state(r, s, now_ns);
         }
         return IRQF_D_ADVISORY;
     }
     if (s->fsm.state != IRQF_QUARANTINED && s->fsm.state != IRQF_LATCHED) {
         return IRQF_E_STATE;
     }
+    hist_add(r, s, now_ns, IRQF_H_OPERATOR, 2u);
+    s->probe_pending = false;         /* a recover supersedes an unanswered probe */
     uint32_t d = apply(r, s, irqf_fsm_on_recover(&s->fsm, now_ns), now_ns);
     if (caller == IRQF_CALLER_OPERATOR) {
         enqueue(r, s, d);
@@ -575,6 +741,68 @@ int irqf_reg_poll(irqf_registry_t *r, uint64_t caller, uint32_t handle)
     s->qh = (s->qh + 1u) % IRQF_REG_QLEN;
     s->qn--;
     return (int)d;
+}
+
+int irqf_reg_heartbeat(irqf_registry_t *r, uint64_t caller, uint32_t handle, uint64_t now_ns)
+{
+    irqf_reg_slot_t *s;
+    int e = own_t(r, caller, handle, now_ns, &s);
+    if (e != IRQF_OK) {
+        return e;
+    }
+    s->life.heartbeats++;
+    return 0;
+}
+
+int irqf_reg_directive_failed(irqf_registry_t *r, uint64_t caller, uint32_t handle,
+                              uint64_t now_ns, uint32_t dirs, uint32_t code)
+{
+    irqf_reg_slot_t *s;
+    int e = own_t(r, caller, handle, now_ns, &s);
+    if (e != IRQF_OK) {
+        return e;
+    }
+    if (dirs == 0u || (dirs & ~(uint32_t)IRQF_D_ALL) != 0u) {
+        return IRQF_E_INVAL;
+    }
+    s->life.directive_failures++;
+    s->health_code = code;
+    hist_add(r, s, now_ns, IRQF_H_DIRECTIVE_FAILED, dirs);
+    if (s->mode == IRQF_MODE_OBSERVED) {
+        return 0;                     /* nothing was directed, nothing enforced */
+    }
+    irqf_act_t a;
+    if (dirs & (IRQF_D_MASK | IRQF_D_SOURCE_OFF)) {
+        /* The source cannot be contained by its owner: latch (fail safe). */
+        s->probe_pending = false;
+        a = irqf_fsm_on_fault(&s->fsm, now_ns, IRQF_R_DIRECTIVE_FAILED, true);
+    } else if ((dirs & IRQF_D_PROBE) && s->probe_pending) {
+        s->probe_pending = false;
+        a = irqf_fsm_on_probe(&s->fsm, now_ns, false);
+    } else if ((dirs & IRQF_D_SERVICE) && s->fsm.in_service) {
+        a = irqf_fsm_on_serviced(&s->fsm, now_ns, IRQF_SVC_HAL_ERROR);
+    } else {
+        s->probe_pending = false;
+        a = irqf_fsm_on_fault(&s->fsm, now_ns, IRQF_R_DIRECTIVE_FAILED, false);
+    }
+    return (int)apply(r, s, a, now_ns);
+}
+
+int irqf_reg_history(const irqf_registry_t *r, uint32_t handle, irqf_hist_t *out,
+                     uint32_t max, uint32_t *n)
+{
+    const irqf_reg_slot_t *s = cslot_of(r, handle);
+    if (s == NULL) {
+        return IRQF_E_NOENT;
+    }
+    uint32_t have = s->life.n < IRQF_HIST_MAX ? s->life.n : IRQF_HIST_MAX;
+    uint32_t k = have < max ? have : max;
+    uint32_t first = s->life.n - k;  /* the newest k entries, oldest first */
+    for (uint32_t i = 0; i < k; i++) {
+        out[i] = s->life.h[(first + i) % IRQF_HIST_MAX];
+    }
+    *n = k;
+    return IRQF_OK;
 }
 
 int irqf_reg_tele(const irqf_registry_t *r, uint32_t handle, uint64_t now_ns, irqf_reg_tele_t *o)
@@ -610,6 +838,20 @@ int irqf_reg_tele(const irqf_registry_t *r, uint32_t handle, uint64_t now_ns, ir
     o->faults = s->faults;
     o->dropped = s->dropped;
     o->t_ns = now_ns;
+    o->live = s->live ? 1u : 0u;
+    o->owner_pid = s->owner_pid;
+    o->owner_uid = s->owner_uid;
+    o->hist_n = s->life.n;
+    o->heartbeats = s->life.heartbeats;
+    o->hb_missed = s->life.hb_missed;
+    o->svc_timeouts = s->life.svc_timeouts;
+    o->directive_failures = s->life.directive_failures;
+    o->disconnects = s->life.disconnects;
+    o->recoveries = s->life.recoveries;
+    o->registrations = s->life.registrations;
+    o->late_reports = s->life.late_reports;
+    o->hb_age_ns = (s->live && s->req.heartbeat_ns != 0u && now_ns > s->last_report_ns) ?
+                   now_ns - s->last_report_ns : 0u;
     return IRQF_OK;
 }
 
@@ -636,6 +878,7 @@ void irqf_reg_info(const irqf_registry_t *r, irqf_svc_info_t *o)
     }
     o->os_version = r->os_version;
     o->sentinel_ms = (uint32_t)(IRQF_SENTINEL_NS / 1000000ull);
+    o->instance = r->instance;
 }
 
 void irqf_reg_owner_gone(irqf_registry_t *r, uint64_t owner, uint64_t now_ns)
@@ -645,6 +888,12 @@ void irqf_reg_owner_gone(irqf_registry_t *r, uint64_t owner, uint64_t now_ns)
         if (!s->used || !s->live || s->owner != owner) {
             continue;
         }
+        /* The service sees only the connection go away. Holding SERVICE or
+         * PROBE at that moment is device evidence (a crash while touching the
+         * device); otherwise it is recorded as a disconnect. */
+        bool crash = s->mode == IRQF_MODE_DRIVER_MANAGED && (s->fsm.in_service || s->probe_pending);
+        s->life.disconnects++;
+        hist_add(r, s, now_ns, crash ? IRQF_H_DRIVER_CRASH : IRQF_H_DISCONNECT, 0u);
         s->live = false;
         s->qn = 0u;
         s->qh = 0u;
@@ -665,7 +914,11 @@ void irqf_reg_owner_gone(irqf_registry_t *r, uint64_t owner, uint64_t now_ns)
             (void)a;
         }
         s->fsm.deadline_ns = 0u;      /* no timers for a registration without a driver */
+        s->hb_late = false;
+        s->late_svc = false;
+        s->late_probe = false;
         persist(r, s, now_ns);
+        note_state(r, s, now_ns);
     }
 }
 
@@ -682,8 +935,44 @@ uint64_t irqf_reg_next_deadline(const irqf_registry_t *r)
         if (x != 0u && x < d) {
             d = x;
         }
+        if (s->req.heartbeat_ns != 0u && !s->hb_late) {
+            x = s->last_report_ns + s->req.heartbeat_ns;
+            if (x < d) {
+                d = x;
+            }
+        }
+        if (s->req.svc_timeout_ns != 0u && (s->fsm.in_service || s->probe_pending)) {
+            x = s->work_since_ns + s->req.svc_timeout_ns;
+            if (x < d) {
+                d = x;
+            }
+        }
     }
     return d;
+}
+
+/* API 2 liveness checks of one live registration. */
+static void liveness(irqf_registry_t *r, irqf_reg_slot_t *s, uint64_t now)
+{
+    if (s->req.svc_timeout_ns != 0u && (s->fsm.in_service || s->probe_pending) &&
+        now - s->work_since_ns >= s->req.svc_timeout_ns) {
+        s->life.svc_timeouts++;
+        if (s->probe_pending) {
+            /* An unanswered probe is a failed probe: strike, backoff or latch. */
+            s->late_probe = true;
+            s->probe_pending = false;
+            hist_add(r, s, now, IRQF_H_SVC_TIMEOUT, IRQF_D_PROBE);
+            enqueue(r, s, apply(r, s, irqf_fsm_on_probe(&s->fsm, now, false), now));
+        } else {
+            s->late_svc = true;
+            contain(r, s, now, IRQF_H_SVC_TIMEOUT, IRQF_R_SVC_TIMEOUT, false, IRQF_D_SERVICE);
+        }
+    }
+    if (s->req.heartbeat_ns != 0u && !s->hb_late && now - s->last_report_ns >= s->req.heartbeat_ns) {
+        s->hb_late = true;
+        s->life.hb_missed++;
+        contain(r, s, now, IRQF_H_HEARTBEAT_MISSED, IRQF_R_HEARTBEAT, false, 0u);
+    }
 }
 
 void irqf_reg_tick(irqf_registry_t *r, uint64_t now_ns)
@@ -697,10 +986,12 @@ void irqf_reg_tick(irqf_registry_t *r, uint64_t now_ns)
         if (!s->used || !s->live) {
             continue;
         }
+        liveness(r, s, now_ns);
         if (s->mode == IRQF_MODE_OBSERVED) {
             if (s->fsm.state == IRQF_QUARANTINED && now_ns >= s->obs_until_ns) {
                 s->fsm.state = IRQF_ARMED;          /* advisory quarantine over */
                 s->fsm.last_transition_ns = now_ns;
+                note_state(r, s, now_ns);
                 enqueue(r, s, IRQF_D_ADVISORY | IRQF_D_SOURCE_ON | IRQF_D_UNMASK);
             }
             continue;

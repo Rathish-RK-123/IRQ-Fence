@@ -1,0 +1,116 @@
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Tue Dec 15 12:43:24 UTC 2026
+QNX clang version 22.1.8
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+# CFLAGS= -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror
++ rm -f out/fw/*.o out/fw/*.a
++ basename core/irqf_bucket.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/core_irqf_bucket.o core/irqf_bucket.c
++ basename core/irqf_fsm.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/core_irqf_fsm.o core/irqf_fsm.c
++ basename core/irqf_gov.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/core_irqf_gov.o core/irqf_gov.c
++ basename core/irqf_registry.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/core_irqf_registry.o core/irqf_registry.c
++ basename core/irqf_config.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/core_irqf_config.o core/irqf_config.c
++ basename core/irqf_ring.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/core_irqf_ring.o core/irqf_ring.c
++ basename core/irqf_stats.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/core_irqf_stats.o core/irqf_stats.c
++ basename telemetry/irqf_record.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/core_irqf_record.o telemetry/irqf_record.c
++ basename telemetry/irqf_tele.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/core_irqf_tele.o telemetry/irqf_tele.c
++ basename ledger/irqf_ledger.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/core_irqf_ledger.o ledger/irqf_ledger.c
++ basename ledger/irqf_ledger_proto.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/core_irqf_ledger_proto.o ledger/irqf_ledger_proto.c
++ basename supervisor/irqf_sup_fsm.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/core_irqf_sup_fsm.o supervisor/irqf_sup_fsm.c
++ ar rcs out/fw/libirqf_core.a out/fw/core_irqf_bucket.o out/fw/core_irqf_config.o out/fw/core_irqf_fsm.o out/fw/core_irqf_gov.o out/fw/core_irqf_ledger.o out/fw/core_irqf_ledger_proto.o out/fw/core_irqf_record.o out/fw/core_irqf_registry.o out/fw/core_irqf_ring.o out/fw/core_irqf_stats.o out/fw/core_irqf_sup_fsm.o out/fw/core_irqf_tele.o
++ basename telemetry/irqf_mirror.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/qnx_irqf_mirror.o telemetry/irqf_mirror.c
++ basename ledger/irqf_ledger_store.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/qnx_irqf_ledger_store.o ledger/irqf_ledger_store.c
++ basename fw/qnx/irqf_qnx_compat.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/qnx_irqf_qnx_compat.o fw/qnx/irqf_qnx_compat.c
++ basename fw/qnx/irqf_qnx_line.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/qnx_irqf_qnx_line.o fw/qnx/irqf_qnx_line.c
++ basename fw/qnx/irqf_host.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/qnx_irqf_host.o fw/qnx/irqf_host.c
++ basename fw/qnx/irqf_svc_server.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/qnx_irqf_svc_server.o fw/qnx/irqf_svc_server.c
++ basename adapters/mock/irqf_mock_dev.c .c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/qnx_irqf_mock_dev.o adapters/mock/irqf_mock_dev.c
++ ar rcs out/fw/libirqf_qnx.a out/fw/qnx_irqf_host.o out/fw/qnx_irqf_ledger_store.o out/fw/qnx_irqf_mirror.o out/fw/qnx_irqf_mock_dev.o out/fw/qnx_irqf_qnx_compat.o out/fw/qnx_irqf_qnx_line.o out/fw/qnx_irqf_svc_server.o
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -c -o out/fw/client_irqf_client.o fw/client/irqf_client.c
++ ar rcs out/fw/libirqf_client.a out/fw/client_irqf_client.o
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -fPIC -c -o out/fw/pic_irqf_client.o fw/client/irqf_client.c
++ cc -shared -Wl,-soname,libirqf_client.so.2 -o out/fw/libirqf_client.so.2 out/fw/pic_irqf_client.o
++ ln -sf libirqf_client.so.2 out/fw/libirqf_client.so
++ L=out/fw/libirqf_qnx.a out/fw/libirqf_core.a
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/fw/irqf-svcd fw/tools/irqf_svcd.c out/fw/libirqf_qnx.a out/fw/libirqf_core.a
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/fw/irqf-svcctl fw/tools/irqf_svcctl.c out/fw/libirqf_client.a out/fw/libirqf_qnx.a out/fw/libirqf_core.a
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/fw/irqf-mockdrv fw/tools/irqf_mockdrv.c fw/qnx/irqf_mock_driver.c out/fw/libirqf_client.a out/fw/libirqf_qnx.a out/fw/libirqf_core.a
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/fw/irqf-caps fw/tools/irqf_caps.c out/fw/libirqf_qnx.a out/fw/libirqf_core.a
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/fw/irqf-host-mock fw/qnx/irqf_host_mock.c out/fw/libirqf_qnx.a out/fw/libirqf_core.a
++ SD=examples/qnx/irqf_sample_driver
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -Iinclude -o out/fw/irqf-sample-driver examples/qnx/irqf_sample_driver/irqf_sample_driver.c examples/qnx/irqf_sample_driver/sample_backend_synth.c out/fw/libirqf_client.a
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/fw/irqf-guard guard/irqf_guard.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_record.c telemetry/irqf_mirror.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/fw/irqf-supervisor supervisor/irqf_supervisor.c supervisor/irqf_sup_fsm.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/fw/irqf-ledgerd qnx/irqf_ledgerd.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c ledger/irqf_ledger_store.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/fw/irqf-tele tools/irqf_tele_dump.c core/irqf_fsm.c core/irqf_bucket.c telemetry/irqf_tele.c telemetry/irqf_record.c telemetry/irqf_mirror.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/fw/irqf-sigdfl tools/irqf_sigdfl.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/fw/irqf-timing tools/irqf_timing.c
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/fw/irqf-test-fw tests/test_framework.c out/fw/libirqf_qnx.a out/fw/libirqf_core.a
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -o out/fw/irqf-test-qnx tests/qnx/test_qnx_fw.c fw/qnx/irqf_mock_driver.c out/fw/libirqf_client.a out/fw/libirqf_qnx.a out/fw/libirqf_core.a
++ cc -std=c11 -D_QNX_SOURCE -O2 -g -Wall -Wextra -Werror -Iinclude -o out/fw/irqf-test-rdi tests/qnx/test_real_driver_integration.c out/fw/libirqf_client.a
++ set +x
+== platform-independence check of the generic build
+  no PL011 / device-memory symbol in any generic binary or library: ok
+total 5330
+-rwxr-xr-x  1 qnxuser qnxuser  33408 2026-12-15 12:43 irqf-caps
+-rwxr-xr-x  1 qnxuser qnxuser  64104 2026-12-15 12:43 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser 140520 2026-12-15 12:43 irqf-host-mock
+-rwxr-xr-x  1 qnxuser qnxuser  95472 2026-12-15 12:43 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser 119400 2026-12-15 12:43 irqf-mockdrv
+-rwxr-xr-x  1 qnxuser qnxuser 121304 2026-12-15 12:43 irqf-sample-driver
+-rwxr-xr-x  1 qnxuser qnxuser  13248 2026-12-15 12:43 irqf-sigdfl
+-rwxr-xr-x  1 qnxuser qnxuser  38624 2026-12-15 12:43 irqf-supervisor
+-rwxr-xr-x  1 qnxuser qnxuser  74600 2026-12-15 12:43 irqf-svcctl
+-rwxr-xr-x  1 qnxuser qnxuser 188096 2026-12-15 12:43 irqf-svcd
+-rwxr-xr-x  1 qnxuser qnxuser  63144 2026-12-15 12:43 irqf-tele
+-rwxr-xr-x  1 qnxuser qnxuser 262072 2026-12-15 12:43 irqf-test-fw
+-rwxr-xr-x  1 qnxuser qnxuser 272976 2026-12-15 12:44 irqf-test-qnx
+-rwxr-xr-x  1 qnxuser qnxuser 161400 2026-12-15 12:44 irqf-test-rdi
+-rwxr-xr-x  1 qnxuser qnxuser  23544 2026-12-15 12:43 irqf-timing
+-rw-r--r--  1 qnxuser qnxuser  44068 2026-12-15 12:43 libirqf_client.a
+lrwxrwxrwx  1 qnxuser qnxuser     19 2026-12-15 12:43 libirqf_client.so -> libirqf_client.so.2
+-rwxr-xr-x  1 qnxuser qnxuser  40024 2026-12-15 12:43 libirqf_client.so.2
+-rw-r--r--  1 qnxuser qnxuser 237880 2026-12-15 12:43 libirqf_core.a
+-rw-r--r--  1 qnxuser qnxuser 207224 2026-12-15 12:43 libirqf_qnx.a
+build_framework rc=0
+total 5330
+-rwxr-xr-x  1 qnxuser qnxuser  33408 2026-12-15 12:43 irqf-caps
+-rwxr-xr-x  1 qnxuser qnxuser  64104 2026-12-15 12:43 irqf-guard
+-rwxr-xr-x  1 qnxuser qnxuser 140520 2026-12-15 12:43 irqf-host-mock
+-rwxr-xr-x  1 qnxuser qnxuser  95472 2026-12-15 12:43 irqf-ledgerd
+-rwxr-xr-x  1 qnxuser qnxuser 119400 2026-12-15 12:43 irqf-mockdrv
+-rwxr-xr-x  1 qnxuser qnxuser 121304 2026-12-15 12:43 irqf-sample-driver
+-rwxr-xr-x  1 qnxuser qnxuser  13248 2026-12-15 12:43 irqf-sigdfl
+-rwxr-xr-x  1 qnxuser qnxuser  38624 2026-12-15 12:43 irqf-supervisor
+-rwxr-xr-x  1 qnxuser qnxuser  74600 2026-12-15 12:43 irqf-svcctl
+-rwxr-xr-x  1 qnxuser qnxuser 188096 2026-12-15 12:43 irqf-svcd
+-rwxr-xr-x  1 qnxuser qnxuser  63144 2026-12-15 12:43 irqf-tele
+-rwxr-xr-x  1 qnxuser qnxuser 262072 2026-12-15 12:43 irqf-test-fw
+-rwxr-xr-x  1 qnxuser qnxuser 272976 2026-12-15 12:44 irqf-test-qnx
+-rwxr-xr-x  1 qnxuser qnxuser 161400 2026-12-15 12:44 irqf-test-rdi
+-rwxr-xr-x  1 qnxuser qnxuser  23544 2026-12-15 12:43 irqf-timing
+-rw-r--r--  1 qnxuser qnxuser  44068 2026-12-15 12:43 libirqf_client.a
+lrwxrwxrwx  1 qnxuser qnxuser     19 2026-12-15 12:43 libirqf_client.so -> libirqf_client.so.2
+-rwxr-xr-x  1 qnxuser qnxuser  40024 2026-12-15 12:43 libirqf_client.so.2
+-rw-r--r--  1 qnxuser qnxuser 237880 2026-12-15 12:43 libirqf_core.a
+-rw-r--r--  1 qnxuser qnxuser 207224 2026-12-15 12:43 libirqf_qnx.a
+ 0x000000000000000e (SONAME)             Library soname: [libirqf_client.so.2]

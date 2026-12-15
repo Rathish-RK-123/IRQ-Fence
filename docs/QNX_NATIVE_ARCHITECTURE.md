@@ -107,7 +107,9 @@ All are documented QNX Neutrino 8.0 interfaces. The SDK that the framework was c
 | Persistence | POSIX `open`, `write`, `fsync`, `rename` | `telemetry/irqf_mirror.c` |
 | Supervision | `posix_spawn`, `waitpid` (guard/supervisor, unchanged) | `guard/`, `supervisor/` |
 | Resource manager | `/dev/irqf/ledger` (`irqf_ledgerd`, unchanged RC2) | `qnx/irqf_ledgerd.c` |
-| Device memory (Pi adapter only) | `mmap_device_memory` | `adapters/rpi4_pl011/irqf_host_pl011.c` |
+| Device memory (Pi adapter only) | `mmap_device_memory` | `adapters/rpi4_pl011/irqf_host_pl011.c`, `sample_backend_pl011.c` |
+| Caller identity (API 2) | `ConnectClientInfo` → pid, effective uid of the registering process | service |
+| Sample driver (outside the framework) | `dispatch_create`, `resmgr_attach`, `iofunc_*`, `resmgr_msgread`; its own `InterruptAttachEvent` in its backend | `examples/qnx/irqf_sample_driver/` |
 
 Interfaces that are **not** used, with the reason:
 - **HAM:** not present on the target image. The guard and supervisor are the supervision mechanism.
@@ -120,7 +122,10 @@ Interfaces that are **not** used, with the reason:
 | Binary | Role | Privilege |
 |---|---|---|
 | `irqf-svcd` | integration service (registry over message passing), `/dev/name/local/<name>` | PATHSPACE for `name_attach` (root by default). Owns no interrupt |
-| `irqf-svcctl` | operator/diagnostic client: info, list, tele, quarantine, recover | none to read; root to quarantine or recover someone else's registration |
+| `irqf-svcctl` | operator/diagnostic client: info, list, tele, history, quarantine, recover | none to read; root to quarantine or recover someone else's registration |
+| `irqf-sample-driver` | independent sample driver (public API only), synthetic event source; with the Pi adapter also `irqf-sample-driver-pl011` (real line) | root (resource manager; hardware backend: I/O privilege) |
+| `libirqf_client.so.2` | shared client library (soname `libirqf_client.so.2`) | n/a |
+| `irqf-test-rdi` | real-driver integration suite (service + driver processes) | root |
 | `irqf-host-mock` | generic OWNED host + software device on a synthetic line | none (no I/O privilege needed) |
 | `irqf-mockdrv` | mock DRIVER_MANAGED/OBSERVED driver (reference client) | none |
 | `irqf-caps` | capability report and requirement check | none |
@@ -148,3 +153,11 @@ The Raspberry Pi 4 reference adapter builds separately (`adapters/rpi4_pl011/bui
 | Driver dies holding a SERVICE or PROBE directive | crash evidence; 3 such deaths → LATCHED; the record persists for the next registration under that name |
 | Corrupt fault record | LATCHED (reason `record-corrupt`); the record is replaced with a valid LATCHED one |
 | Directive queue overflow (driver not polling) | `dropped` counter; never blocks the service |
+| Driver stops reporting within its heartbeat lease (API 2) | `HEARTBEAT_MISSED`, quarantine (reason `heartbeat`), one strike per episode |
+| SERVICE directive outstanding beyond `svc_timeout_ns` (API 2) | `SVC_TIMEOUT`, quarantine (reason `svc-timeout`); a late report is counted, not punished |
+| Driver cannot carry out MASK or SOURCE_OFF (API 2) | `DIRECTIVE_FAILED`, LATCHED (containment impossible) |
+| Repeated reports without a directive (API 2) | 8 in a row: `CONTRACT`, quarantine |
+| Service restarts (API 2) | new `instance`; old handles stale; drivers reconnect and re-register; fault records restore LATCHED |
+| Registration of a dead name by another user (API 2) | `IRQF_E_PERM` (same euid or root only) |
+
+Every one of these is recorded in the registration's fault history (`irqf_client_history`, `irqf-svcctl history`), with crash, disconnect, service timeout, missed heartbeat, driver-reported storm and device fault kept apart (`docs/DRIVER_API_REFERENCE.md` §7).

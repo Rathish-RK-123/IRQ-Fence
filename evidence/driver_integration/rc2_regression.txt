@@ -1,0 +1,220 @@
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+CPU:AARCH64 Release:8.0.0  FreeMem:7423MB/8128MB BootTime:Dec 15 08:00:24 UTC 2026
+Tue Dec 15 12:50:20 UTC 2026
+# deployed binaries (sha256):
+629e946e85e958f792368f6cdbd2ed6ef3c15b5575e7ac76ec8c5bbe0a2d5540  /data/home/qnxuser/irqf-native/out/rpi4/devc-irqf
+3b2a775e4396d7ce2e3de21e75716f34fd9e98ca9cd3c7023b842f3b0e97b706  /data/home/qnxuser/irqf-native/out/rpi4/devc-irqf-test
+e2d9ad00477c3510aa5338721b9d704e5821880d6f3ee496b4e77ad127a817c7  /data/home/qnxuser/irqf-native/out/rpi4/irqf-guard
+91ecbcbf46dbe910453c25dfeea70b766fab6dcbb65679ccd6417fd016c86493  /data/home/qnxuser/irqf-native/out/rpi4/irqf-host-pl011
+023aba746c986b514c20e00713bee966452e187554ed08b906f61c0f1ced1f6c  /data/home/qnxuser/irqf-native/out/rpi4/irqf-host-pl011-test
+55e3aa4a33db1a9b2c704a50c6c7ad6c8b29f428f226556b356d6750c03eda99  /data/home/qnxuser/irqf-native/out/rpi4/irqf-ledgerd
+8e864ba2d81e127addb7701b4e47f7a5fb870fa410240cb612c09b9229cdd940  /data/home/qnxuser/irqf-native/out/rpi4/irqf-sample-driver-pl011
+c36cb04744764f8ff8e7ef99e67c3fcae4a2e49e95bf26606539060318a67aa1  /data/home/qnxuser/irqf-native/out/rpi4/irqf-sample-driver-pl011-test
+39cc2da0d918a59d8e1f6994278ae21302f86d1f6d687d4c893ec54dd7392f60  /data/home/qnxuser/irqf-native/out/rpi4/irqf-supervisor
+5c0e9b760ecec4f502538bf1b8395e56c9b342888980b000ac1efb75ba0fb34b  /data/home/qnxuser/irqf-native/out/rpi4/irqf-test-core
+757b42f47da70ea6473b134fc331a7770e18e1d5d88d29a2f25573ae6ea99fa5  /data/home/qnxuser/irqf-native/out/rpi4/irqf-timing
+bd5d77f8af7c9fab14452805f9d82b09163db7094832d8c72666a0a360280cfc  /data/home/qnxuser/irqf-native/out/rpi4/pl011-clkprobe
+f6e580b5dca1a12e2743db47c8dea3954819061e05a52763d7a84366a31b8ad7  /data/home/qnxuser/irqf-native/out/rpi4/pl011-peek
+sha256sum: can't read '/data/home/qnxuser/irqf-native/out/rpi4/test': Is a directory
+0x99 owners at start: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+
+########## T1 [QTS] portable core suite on the target
+  seqlock stress: 1 writer + 3 readers, 638298 snapshots accepted, 0 torn/backwards
+  ring stress: 1 producer + 1 consumer, 8388608 bytes, 0 wrong
+395 passed, 0 failed
+
+########## R1 [RHI] start/attach/stop, no traffic, 3 s
+attached: 		1           0x99    0 -NX-- =PULSE 0x40000001:20 0:0
+rc=0
+devc-irqf: SCHED_FIFO prio 20
+devc-irqf: abilities SPAWN, FORK, PATHSPACE denied and locked
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=61 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=61 u1_viol=0 rx_bytes=0 tx_bytes=0
+after stop 0x99 owners: 0
+
+########## R2 [RHI][RUA] legitimate traffic 8 B / 50 ms, 10 s
+devc-irqf: final state=STOPPING strikes=0 irqs=200 passes=401 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=201 u1_viol=0 rx_bytes=1600 tx_bytes=1608
+devc-irqf: service pass cost (E3, measured): n=401 mean=1.76 us max=34.22 us
+devc-irqf: unmask->IRQ re-delivery: n=200 mean=972.4 us min=966.9 us max=1002.1 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,198,2,0
+devc-irqf: stat service pass (registers + FSM work)            n=401 min=0.2 mean=1.8 p50=1.2 p95=3.3 p99=31.4 max=34.2 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=200 min=966.9 mean=972.4 p50=971.7 p95=974.8 p99=1000.0 max=1002.1 us
+
+########## R3 [RHI][RUA] legitimate traffic 32 B / 50 ms, 10 s
+devc-irqf: final state=STOPPING strikes=0 irqs=400 passes=601 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=201 u1_viol=0 rx_bytes=6400 tx_bytes=6432
+devc-irqf: service pass cost (E3, measured): n=601 mean=2.49 us max=5.50 us
+devc-irqf: unmask->IRQ re-delivery: n=400 mean=1383.2 us min=1371.8 us max=1387.9 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,0,0,400,0
+devc-irqf: stat service pass (registers + FSM work)            n=601 min=0.2 mean=2.5 p50=2.7 p95=5.3 p99=5.4 max=5.5 us
+devc-irqf: stat unmask -> next IRQ pulse (re-delivery)         n=400 min=1371.8 mean=1383.2 p50=1384.3 p95=1385.8 p99=1386.4 max=1387.9 us
+
+########## S1 [SFI on RHI] synthetic stuck source: quarantine, backoff, probe, latch (3 trials)
+[trial 1] devc-irqf: trace: LATCHED: contained (mask+source off) 6.363 ms after first IRQ; persisted 40.541 ms after first IRQ (irqs=151 passes=146 holds=40)
+[trial 1] devc-irqf: final state=STOPPING strikes=5 irqs=151 passes=146 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+[trial 1] devc-irqf: timer lateness: n=39 mean=695.7 us max=961.3 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+[trial 1] devc-irqf: latch record persistence (shm + mirror fsync): n=5 mean=29.89 ms max=34.47 ms
+[trial 1] devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=32.3 mean=695.7 p50=740.2 p95=957.2 p99=961.3 max=961.3 us
+[trial 1] devc-irqf: stat latch record persistence (shm + mirror fsync)  n=5 min=26620.2 mean=29892.4 p50=27164.1 p95=34472.1 p99=34472.1 max=34472.1 us
+[trial 2] devc-irqf: trace: LATCHED: contained (mask+source off) 6.329 ms after first IRQ; persisted 31.635 ms after first IRQ (irqs=152 passes=147 holds=40)
+[trial 2] devc-irqf: final state=STOPPING strikes=5 irqs=152 passes=147 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+[trial 2] devc-irqf: timer lateness: n=39 mean=706.8 us max=977.0 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+[trial 2] devc-irqf: latch record persistence (shm + mirror fsync): n=5 mean=27.57 ms max=36.75 ms
+[trial 2] devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=51.4 mean=706.8 p50=746.3 p95=976.3 p99=977.0 max=977.0 us
+[trial 2] devc-irqf: stat latch record persistence (shm + mirror fsync)  n=5 min=25224.1 mean=27571.3 p50=25301.9 p95=36753.7 p99=36753.7 max=36753.7 us
+[trial 3] devc-irqf: trace: LATCHED: contained (mask+source off) 6.370 ms after first IRQ; persisted 33.581 ms after first IRQ (irqs=153 passes=148 holds=40)
+[trial 3] devc-irqf: final state=STOPPING strikes=5 irqs=153 passes=148 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+[trial 3] devc-irqf: timer lateness: n=39 mean=700.6 us max=963.3 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+[trial 3] devc-irqf: latch record persistence (shm + mirror fsync): n=5 mean=29.02 ms max=36.87 ms
+[trial 3] devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=31.2 mean=700.6 p50=745.4 p95=944.5 p99=963.3 max=963.3 us
+[trial 3] devc-irqf: stat latch record persistence (shm + mirror fsync)  n=5 min=26883.3 mean=29024.1 p50=27096.4 p95=36867.4 p99=36867.4 max=36867.4 us
+devc-irqf: transition t=+    1.474 ms -> ARMED       strikes=0
+devc-irqf: transition t=+   45.712 ms -> QUARANTINED strikes=1
+devc-irqf: transition t=+  109.887 ms -> PROBING     strikes=1
+devc-irqf: transition t=+  142.047 ms -> QUARANTINED strikes=2
+devc-irqf: transition t=+  317.889 ms -> PROBING     strikes=2
+devc-irqf: transition t=+  352.939 ms -> QUARANTINED strikes=3
+devc-irqf: transition t=+  725.897 ms -> PROBING     strikes=3
+devc-irqf: transition t=+  758.132 ms -> QUARANTINED strikes=4
+devc-irqf: transition t=+ 1533.889 ms -> PROBING     strikes=4
+devc-irqf: transition t=+ 1566.137 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 3048.803 ms -> STOPPING    strikes=5
+
+########## S1L [SFI] stuck source under 4-core CPU load (defect D13 regression), FIFO default, 3 trials
+[load 1] devc-irqf: SCHED_FIFO prio 20
+[load 1] devc-irqf: trace: LATCHED: contained (mask+source off) 6.348 ms after first IRQ; persisted 34.503 ms after first IRQ (irqs=151 passes=146 holds=40)
+[load 1] devc-irqf: final state=STOPPING strikes=5 irqs=151 passes=146 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+[load 1] devc-irqf: timer lateness: n=39 mean=687.0 us max=960.5 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+[load 1] devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=29.8 mean=687.0 p50=745.9 p95=949.0 p99=960.5 max=960.5 us
+[load 2] devc-irqf: SCHED_FIFO prio 20
+[load 2] devc-irqf: trace: LATCHED: contained (mask+source off) 6.357 ms after first IRQ; persisted 34.455 ms after first IRQ (irqs=150 passes=145 holds=40)
+[load 2] devc-irqf: final state=STOPPING strikes=5 irqs=150 passes=145 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+[load 2] devc-irqf: timer lateness: n=39 mean=680.1 us max=963.7 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,5,34,0,0
+[load 2] devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=23.7 mean=680.1 p50=745.3 p95=944.7 p99=963.7 max=963.7 us
+[load 3] devc-irqf: SCHED_FIFO prio 20
+[load 3] devc-irqf: trace: LATCHED: contained (mask+source off) 6.348 ms after first IRQ; persisted 34.575 ms after first IRQ (irqs=155 passes=150 holds=40)
+[load 3] devc-irqf: final state=STOPPING strikes=5 irqs=155 passes=150 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+[load 3] devc-irqf: timer lateness: n=39 mean=713.7 us max=1017.0 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,3,35,1,0
+[load 3] devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=29.6 mean=713.7 p50=744.6 p95=960.8 p99=1017.0 max=1017.0 us
+-- for comparison: opt-in sporadic (-S 11, low priority above the hogs)
+devc-irqf: SCHED_SPORADIC prio 20/11, 2 ms per 10 ms (-S)
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.333 ms after first IRQ; persisted 34.364 ms after first IRQ (irqs=152 passes=147 holds=40)
+devc-irqf: final state=STOPPING strikes=5 irqs=152 passes=147 holds=40 quarantines=5 probes=4 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=120 tx_bytes=120
+devc-irqf: timer lateness: n=39 mean=686.5 us max=965.7 us hist[<10us,<100us,<1ms,<2ms,>=2ms]=0,4,35,0,0
+devc-irqf: stat timer lateness (receipt - deadline)            n=39 min=21.4 mean=686.5 p50=738.2 p95=948.4 p99=965.7 max=965.7 us
+
+########## S2 [SFI] latch survives restart: mirror only (shm deleted), then operator RESET (SIGHUP)
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=40 holds=0 quarantines=0 probes=1 stale=0 early=0 unproductive=0 sentinel=40 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: transition t=+    0.789 ms -> LATCHED     strikes=5
+devc-irqf: transition t=+ 1032.025 ms -> PROBING     strikes=0
+devc-irqf: transition t=+ 1095.974 ms -> ARMED       strikes=0
+devc-irqf: transition t=+ 3048.983 ms -> STOPPING    strikes=0
+
+########## S3 [SFI] guard: 3 crashes in SERVICE -> LATCHED; L3 crash quiesce
+irqf-guard: spawned pid 132988980
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 1
+irqf-guard: spawned pid 132993076
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 2
+irqf-guard: spawned pid 132997172
+irqf-guard: driver died (signal 11) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 3 -> LATCHED
+irqf-guard: spawned pid 133001268
+devc-irqf: last_reason=5 crashes=3 precise_timer=1
+irqf-guard: driver exited (status 0), not restarting
+IMSC after crashes: 0xfe201400+0x038 = 0x00000000
+
+########## S4 [SFI] corrupt mirror + blank shm -> fail safe LATCHED (reason 6)
+devc-irqf: latch record CORRUPT (/data/IRQ-Fence/var/irqf_r8.rec); starting LATCHED
+devc-irqf: base=0xfe201400 irq=153 tau=250us B=4 state=LATCHED
+devc-irqf: final state=STOPPING strikes=0 irqs=0 passes=0 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=0 u1_viol=0 rx_bytes=0 tx_bytes=0
+devc-irqf: last_reason=6 crashes=0 precise_timer=1
+
+########## H1 [SFI] guard heartbeat: hang inside SERVICE (-H 5) -> SIGABRT, evidence, LATCHED after 3
+irqf-guard: spawned pid 133120052
+irqf-guard: HANG: no heartbeat for 1007 ms in phase 3; sending SIGABRT
+irqf-guard: driver died (signal 6) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 1
+irqf-guard: spawned pid 133124148
+irqf-guard: HANG: no heartbeat for 1007 ms in phase 3; sending SIGABRT
+irqf-guard: driver died (signal 6) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 2
+irqf-guard: spawned pid 133128244
+irqf-guard: HANG: no heartbeat for 1008 ms in phase 3; sending SIGABRT
+irqf-guard: driver died (signal 6) in phase 3 -> DEVICE EVIDENCE
+irqf-guard: device-evidence crashes = 3 -> LATCHED
+irqf-guard: spawned pid 133132340
+devc-irqf: last_reason=5 crashes=3 precise_timer=1
+irqf-guard: driver exited (status 0), not restarting
+IMSC after hang kills: 0xfe201400+0x038 = 0x00000000
+
+########## H2 [SFI] false-latch prevention: driver SIGSTOPped while IDLE -> killed, restarted, NOT evidence
+guard rc=0
+irqf-guard: spawned pid 133193780
+irqf-guard: HANG: no heartbeat for 1007 ms in phase 2; sending SIGABRT
+irqf-guard: HANG: driver ignored SIGABRT; sending SIGKILL (UART source may stay enabled, KNOWN_LIMITATIONS L-25)
+irqf-guard: driver died (signal 9) in phase 2 -> driver fault
+irqf-guard: spawned pid 133234738
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+irqf-guard: driver exited (status 0), not restarting
+record written for /irqf.ra (expect none): ls: /data/IRQ-Fence/var/irqf_ra.rec: No such file or directory
+
+########## I2 [RHI][QTS] ledger admission (ledgerd as uid 1000) before attach; second driver refused
+cpu1 util_ppm=160000 cap_ppm=200000
+id=11 cpu=1 class=A cost_ns=40000 tau_ns=250000 tau_min_ns=250000 tau_max_ns=250000 owner=133308469
+devc-irqf: ledger /dev/irqf/ledger refused or unavailable (Resource busy): not starting
+devc-irqf: ledger: last: ok admit id=11 util_ppm=160000 (cpu 1, 40000 ns per 250000 ns)
+devc-irqf: final state=STOPPING strikes=0 irqs=60 passes=121 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=61 u1_viol=0 rx_bytes=480 tx_bytes=488
+after exit:
+cpu1 util_ppm=0 cap_ppm=200000
+ledgerd identity:       1000       1000
+irqf-ledgerd: state /data/IRQ-Fence/var/ledger: slot A ok seq 30, slot B ok seq 29 -> using A
+irqf-ledgerd: restored 0 admission(s), dropped 0 stale
+irqf-ledgerd: serving /dev/irqf/ledger ncpu=4 cap_ppm=200000 mode=600 abilities dropped
+irqf-ledgerd: now uid 1000 gid 1000
+irqf-ledgerd: descriptor closed, released 1 admission(s)
+
+########## U1 [RHI][RUA] least privilege: driver as uid 1000 with traffic; then storm containment as uid 1000
+identity:       1000       1000
+devc-irqf: now uid 1000 gid 1000; kept IO, INTERRUPT, HIGH_RESOLUTION_TIMER
+devc-irqf: final state=STOPPING strikes=0 irqs=80 passes=161 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=81 u1_viol=0 rx_bytes=640 tx_bytes=648
+devc-irqf: last_reason=0 crashes=0 precise_timer=1
+devc-irqf: now uid 1000 gid 1000; kept IO, INTERRUPT, HIGH_RESOLUTION_TIMER
+devc-irqf: trace: LATCHED: contained (mask+source off) 6.327 ms after first IRQ; persisted 31.679 ms after first IRQ (irqs=152 passes=147 holds=40)
+devc-irqf: last_reason=1 crashes=0 precise_timer=1
+-rw-------  1 qnxuser qnxuser 32 2026-12-15 12:52 /data/IRQ-Fence/var/irqf_re.rec
+
+########## C1 [RUA] client data path /dev/ser9: blocking read woken by write; 2930-byte round trip; signal unblock
+crw-------  1 root root 0,   1 2026-12-15 12:52 /dev/ser9
+blocked before data: yes
+read back: [hello-irqfence]
+BULK_IDENTICAL 2930 bytes
+unblocked reader rc=130 (130 = SIGINT)
+stty: Not a terminal device
+devc-irqf: serving /dev/ser9 (raw byte device, not io-char)
+devc-irqf: final state=STOPPING strikes=0 irqs=322 passes=413 holds=0 quarantines=0 probes=0 stale=0 early=0 unproductive=0 sentinel=91 u1_viol=0 rx_bytes=2945 tx_bytes=2945
+devc-irqf: data path: rx_drops=0 rx_errors=0 reads=185 writes=2 wakeups=185 unblocks=1 tx_pending=0 rx_pending=0
+node after stop: ls: /dev/ser9: No such file or directory
+
+########## V1 [QTS] option validation (each refused, rc 2)
+[-C 40] rc=2: devc-irqf: -C 40: expected an integer in [0, 3]
+[-t 0] rc=2: devc-irqf: -t 0: expected an integer in [1, 1000000]
+[-B 0] rc=2: devc-irqf: -B 0: expected an integer in [1, 64]
+[-c 0] rc=2: devc-irqf: -c 0: expected an integer in [1, 10000000000]
+[-S 5] rc=2: devc-irqf: -S 5: expected an integer in [11, 253]
+[-S 25] rc=2: devc-irqf: -S low priority must be below -p (20)
+[-l /dev/irqf/ledger] rc=2: devc-irqf: -l needs -C cpu (the admission is per CPU)
+[-u 0:0] rc=2: devc-irqf: -u needs uid:gid, both > 0 (never root)
+
+########## TM [QTS] timer characterisation (ClockPeriod read only)
+ClockPeriod (read only): 1000000 ns, fract 0
+clock_getres(CLOCK_MONOTONIC): 1000000 ns
+one-shot timer, TIMER_PRECISE:     n=2000 min=701.3 mean=749.7 p50=747.5 p99=768.8 max=773.7 us
+one-shot timer, tick (no flag):    n=2000 min=107.7 mean=749.5 p50=748.9 p99=766.4 max=770.4 us
+clock_nanosleep oversleep:         n=2000 min=101.9 mean=749.6 p50=748.5 p99=757.9 max=759.1 us
+
+########## END
+0x99 owners at end: 0
+		1           0x7d    0 ----- =PULSE 0x40000001:25 0x2:0
+stray test processes: 0
+CPU:AARCH64 Release:8.0.0  FreeMem:7423MB/8128MB BootTime:Dec 15 08:00:24 UTC 2026

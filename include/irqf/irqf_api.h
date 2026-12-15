@@ -1,6 +1,11 @@
 /*
  * irqf_api.h - IRQ-Fence framework: public, portable types of the driver
- * integration API (API version 1).
+ * integration API (API version 2).
+ *
+ * Version 2 (this branch) adds: a heartbeat lease and a service timeout
+ * (IRQF_SCAP_HEALTH), the directive-failure report, a per-registration fault
+ * history, the registering process identity, and a service instance number
+ * (restart detection). A version-1 client is refused with IRQF_E_VERSION.
  *
  * Pure C11. No QNX, BSP or hardware dependency: the same definitions are used
  * by the portable registry (core/irqf_registry.c), by the QNX integration
@@ -25,7 +30,7 @@
 
 #include <stdint.h>
 
-#define IRQF_API_VERSION    1u
+#define IRQF_API_VERSION    2u
 #define IRQF_NAME_MAX       32u   /* registration name incl. NUL: [A-Za-z0-9_.-] */
 #define IRQF_REG_MAX        32u   /* registrations per integration service */
 
@@ -42,7 +47,8 @@ typedef enum {
 #define IRQF_DCAP_SVC_REPORT  (1u << 3) /* reports every service pass (outcome, duration) */
 #define IRQF_DCAP_ADMISSION   (1u << 4) /* waits for a SERVICE directive before servicing */
 #define IRQF_DCAP_NOTIFY      (1u << 5) /* accepts asynchronous directives (registered event) */
-#define IRQF_DCAP_KNOWN       0x3Fu
+#define IRQF_DCAP_HEARTBEAT   (1u << 6) /* reports at least once per req.heartbeat_ns (liveness lease) */
+#define IRQF_DCAP_KNOWN       0x7Fu
 
 /* ---- service capabilities: what the integration service offers --------- */
 #define IRQF_SCAP_ACCOUNTING  (1u << 0) /* event, pass and service-time accounting */
@@ -52,7 +58,8 @@ typedef enum {
 #define IRQF_SCAP_TELEMETRY   (1u << 4) /* snapshot + seqlock shared-memory block */
 #define IRQF_SCAP_NOTIFY      (1u << 5) /* asynchronous directive delivery */
 #define IRQF_SCAP_CPU_BUDGET  (1u << 6) /* per-CPU utilisation admission (ledger) */
-#define IRQF_SCAP_KNOWN       0x7Fu
+#define IRQF_SCAP_HEALTH      (1u << 7) /* heartbeat lease, service timeout, fault history */
+#define IRQF_SCAP_KNOWN       0xFFu
 
 /* ---- registration flags -------------------------------------------------- */
 #define IRQF_RF_ALLOW_DEGRADE (1u << 0) /* accept OBSERVED if DRIVER_MANAGED is not possible */
@@ -66,6 +73,7 @@ typedef enum {
 #define IRQF_D_SOURCE_ON   (1u << 4) /* switch the device's interrupt causes on */
 #define IRQF_D_UNMASK      (1u << 5) /* unmask your interrupt line (exactly once) */
 #define IRQF_D_ADVISORY    (1u << 15)/* OBSERVED mode: information only, nothing enforced */
+#define IRQF_D_ALL         0x3Fu     /* the executable directive bits */
 
 /* ---- service-pass outcome (same values as irqf_svc_t in core/irqf_fsm.h) - */
 #define IRQF_SVC_RES_PRODUCTIVE 0u
@@ -87,6 +95,41 @@ typedef enum {
     IRQF_FAULT_STORM     = 3,   /* the driver itself detected an interrupt storm */
     IRQF_FAULT_OPERATOR  = 4    /* operator request (quarantine) */
 } irqf_fault_t;
+
+/* ---- fault history (API 2) ------------------------------------------------
+ * Each entry says WHAT happened. The kinds are kept apart on purpose: a driver
+ * process that died is not a service timeout, a storm the driver reported is
+ * not one the token bucket detected, and a device fault is the driver's own
+ * diagnosis of its hardware. The service only records what it can see: the
+ * messages a driver sends and the loss of its connection. */
+typedef enum {
+    IRQF_H_QUARANTINED       = 1,  /* entered QUARANTINED (reason: irqf_reason_t) */
+    IRQF_H_LATCHED           = 2,  /* entered LATCHED */
+    IRQF_H_PROBING           = 3,  /* probe passed, re-enable trial started */
+    IRQF_H_RECOVERED         = 4,  /* back to ARMED after quarantine / latch / trial */
+    IRQF_H_DRIVER_CRASH      = 5,  /* connection lost with SERVICE/PROBE outstanding (I1 evidence) */
+    IRQF_H_DISCONNECT        = 6,  /* connection lost while idle, without unregistering */
+    IRQF_H_SVC_TIMEOUT       = 7,  /* SERVICE/PROBE outstanding longer than svc_timeout_ns */
+    IRQF_H_HEARTBEAT_MISSED  = 8,  /* no report within heartbeat_ns */
+    IRQF_H_HEARTBEAT_RESUMED = 9,  /* reports resumed after a missed lease */
+    IRQF_H_DRIVER_STORM      = 10, /* the driver reported a storm it detected (IRQF_FAULT_STORM) */
+    IRQF_H_DEVICE_FAULT      = 11, /* the driver reported a device fault (HAL / TIMEOUT / FAILED health) */
+    IRQF_H_DIRECTIVE_FAILED  = 12, /* the driver could not carry out a directive (detail = bits) */
+    IRQF_H_CONTRACT          = 13, /* repeated protocol violations: quarantined */
+    IRQF_H_OPERATOR          = 14, /* operator quarantine (detail 1) or recover (detail 2) */
+    IRQF_H_REGISTERED        = 15, /* registration (detail 1 = a dead registration was adopted) */
+    IRQF_H_HEALTH            = 16, /* driver-reported health change (detail = health) */
+    IRQF_H_LATE_REPORT       = 17  /* a report arrived after its directive timed out (detail = op) */
+} irqf_hist_kind_t;
+
+#define IRQF_HIST_MAX 16u          /* entries kept per registration (ring) */
+typedef struct {
+    uint64_t t_ns;                 /* CLOCK_MONOTONIC of the service */
+    uint32_t kind;                 /* irqf_hist_kind_t */
+    uint32_t reason;               /* irqf_reason_t at that moment */
+    uint32_t state;                /* irqf_state_t after the event */
+    uint32_t detail;               /* kind-specific */
+} irqf_hist_t;
 
 /* ---- error codes (negative return values) -------------------------------- */
 #define IRQF_OK            0
@@ -124,6 +167,11 @@ typedef struct {
     uint64_t backoff_min_ns;
     uint64_t backoff_max_ns;
     uint64_t probe_ns;
+    /* liveness (API 2; 0 = not used; both need IRQF_SCAP_HEALTH). Any report
+     * from the owner renews the lease, so it should come from the thread that
+     * services the device, not from a separate "I am alive" thread. */
+    uint64_t heartbeat_ns;         /* lease length; needs IRQF_DCAP_HEARTBEAT, >= 1 ms */
+    uint64_t svc_timeout_ns;       /* longest a SERVICE/PROBE directive may stay unreported, >= 1 ms */
 } irqf_reg_req_t;
 
 typedef struct {
@@ -164,7 +212,23 @@ typedef struct {
     uint64_t faults;               /* fault notifications received */
     uint64_t dropped;              /* asynchronous directive sets that overflowed */
     uint64_t t_ns;                 /* snapshot time */
+    /* API 2 */
+    uint32_t live;                 /* 1 = the registering connection is open */
+    uint32_t owner_pid;            /* registering process (0 = unknown) */
+    uint32_t owner_uid;            /* its effective uid (IRQF_UID_UNKNOWN = unknown) */
+    uint32_t hist_n;               /* history entries recorded so far (ring keeps IRQF_HIST_MAX) */
+    uint64_t heartbeats;           /* explicit heartbeat messages */
+    uint64_t hb_missed;            /* leases missed */
+    uint64_t svc_timeouts;
+    uint64_t directive_failures;
+    uint64_t disconnects;          /* connection losses (crash or exit without unregistering) */
+    uint64_t recoveries;           /* returns to ARMED */
+    uint64_t registrations;        /* registrations under this name since the slot was created */
+    uint64_t late_reports;         /* reports after their directive timed out */
+    uint64_t hb_age_ns;            /* time since the last report (0 = no lease) */
 } irqf_reg_tele_t;
+
+#define IRQF_UID_UNKNOWN 0xFFFFFFFFu
 
 /* ---- service description ------------------------------------------------- */
 typedef struct {
@@ -174,6 +238,7 @@ typedef struct {
     uint32_t reg_used;
     uint32_t os_version;           /* QNX: _NTO_VERSION the service was built for; 0 elsewhere */
     uint32_t sentinel_ms;
+    uint32_t instance;             /* API 2: changes on every service start (restart detection) */
 } irqf_svc_info_t;
 
 #endif

@@ -17,6 +17,8 @@ An SDP host build may use `CC=qcc CCFLAGS=-Vgcc_ntoaarch64le sh build/build_fram
 
 ## 2. Deployment package
 
+**Packaged form (API 2):** `sh build/make_package.sh` assembles `out/pkg/irqf-fw-api2/` and `.tar` — service, `irqf-svcctl`, `irqf-caps`, `libirqf_client.a`/`.so.2`, public headers, configuration example, `irqf-start.sh`/`irqf-stop.sh`, the sample driver (binary and sources with a Makefile that builds from the package), `irqf-test-rdi`, documentation and `SHA256SUMS`. Installation and verification: `deploy/generic/INSTALL.md`; automated check: `tests/qnx/package_install_test.sh`. The table below lists the complete set of framework binaries for a manual installation.
+
 | Path on target (suggested) | From `out/fw` | Purpose |
 |---|---|---|
 | `<prefix>/bin/irqf-svcd` | yes | integration service for drivers that own their interrupts |
@@ -46,9 +48,10 @@ irqf-svcd -f /etc/irqf.conf                     # from a configuration file
 It needs the PATHSPACE ability for `name_attach` (root by default). It maps no device memory and attaches no interrupt. SIGTERM or SIGINT stops it. Check that it is up:
 
 ```sh
-irqf-svcctl info          # api 1, scaps, registrations n/32, _NTO_VERSION
+irqf-svcctl info          # api 2, scaps, registrations n/32, _NTO_VERSION, instance
 irqf-svcctl list          # every registration with state, strikes, counters
-irqf-svcctl tele disk0
+irqf-svcctl tele disk0    # incl. live, owner pid/uid, heartbeats, timeouts, directive failures
+irqf-svcctl history disk0 # fault history: crash / disconnect / timeout / heartbeat / storm / device fault
 irqf-svcctl quarantine disk0 [latch]  # root or owner
 irqf-svcctl recover disk0             # root or owner; needs a live owner to carry out the probe
 ```
@@ -97,6 +100,13 @@ sh tests/qnx/run_framework_validation.sh > validation.txt 2>&1
 
 It builds everything, runs the portable suite, the capability checks, the QNX integration suite (as root), host and service scenarios, and cleans up. **All interrupts in it are simulated**: it proves the QNX mechanisms and the governance logic, not any real device.
 
+The real-driver integration suite runs the service and independent sample-driver processes (T01–T20, synthetic event source):
+
+```sh
+sudo out/fw/irqf-test-rdi -b out/fw          # or, installed: sudo <prefix>/bin/irqf-test-rdi -b <prefix>/bin
+sh tests/qnx/package_install_test.sh         # package: install, build from it, start, test, stop, remove
+```
+
 ## 7. Optional: Raspberry Pi 4 reference adapter
 
 Only for a Raspberry Pi 4 (BCM2711) with PL011 UART2 free:
@@ -105,6 +115,7 @@ Only for a Raspberry Pi 4 (BCM2711) with PL011 UART2 free:
 sh adapters/rpi4_pl011/build/build_rpi4.sh          # -> out/rpi4 (never deploys)
 sudo irqf-host-pl011 -b fe201400 -i 153 -L -n /irqf.u2 -m /data/irqf/u2.rec
 sh adapters/rpi4_pl011/tests/hw/host_pl011_hw.sh    # hardware check, internal loopback only
+sh adapters/rpi4_pl011/tests/hw/sample_driver_pl011_hw.sh   # the sample driver owning the real line
 ```
 
 Neither base nor vector has a default, and UART0 is refused. The RC2 driver `devc-irqf`, its demo and its regression suite are in the same adapter directory; see `adapters/rpi4_pl011/README.md`.

@@ -1,0 +1,209 @@
+irqf-test-rdi: service irqf/rdi119935025, state /tmp/irqf-rdi-119935025, drivers /dev/irqf-sample/r35025-*, binaries out/fw
+labels: [SYNTHETIC] software event source (no hardware interrupt), [API] client/protocol, [PROCESS] lifecycle
+
+== T01 driver registration [SYNTHETIC]
+  PASS  irqf-svcd started as a separate process (pid 119939122)
+  PASS  public client library connects (irqf_client_open)
+  PASS  service info: api 2, scaps 0xbf (HEALTH offered), instance 0xdf7b8944
+  PASS  irqf-sample-driver 'a' started (pid 119939123), its resource manager is serving
+  PASS  registration visible in the service: mode DRIVER_MANAGED live 1
+  PASS  identity recorded by the service: owner pid 119939123 (driver 119939123), uid 0
+  PASS  driver reports registered=1 mode=DRIVER_MANAGED
+  PASS  state ARMED after the driver carried out SOURCE_ON|UNMASK
+  PASS  history: REGISTERED
+
+== T02 capability negotiation [API]
+  PASS  driver declared MASK_LINE|SOURCE_CTL|PROBE|SVC_REPORT|ADMISSION|NOTIFY: granted dcaps 0x3f
+  PASS  granted scaps 0xbf
+  PASS  unknown driver capability bit -> NOTSUP
+  PASS  DRIVER_MANAGED without a way to contain (no MASK_LINE/SOURCE_CTL) -> NOTSUP, not pretended
+  PASS  same with ALLOW_DEGRADE -> granted OBSERVED
+  PASS  degraded registration unregistered
+  PASS  OWNED through the service -> NOTSUP (never takes an interrupt)
+  PASS  OBSERVED asking for enforcement -> NOTSUP
+  PASS  heartbeat lease without DCAP_HEARTBEAT -> INVAL
+  PASS  heartbeat lease below 1 ms -> INVAL
+
+== T03 normal interrupt-event reporting [SYNTHETIC]
+  PASS  telemetry read
+  PASS  driver received 169 synthetic interrupt events at 200 Hz
+  PASS  every delivered event was reported: delivered 169, received 169, reported 169
+  PASS  service accounted exactly the reported events: 169 == 169
+  PASS  no quarantine under normal load (state ARMED)
+
+== T04 service-time accounting [SYNTHETIC]
+  PASS  telemetry read
+  PASS  service reports 170 == passes 170 == driver service passes 170
+  PASS  mean reported service time 20.7 us >= the synthetic 20 us service routine
+  PASS  reported total 3.525 ms covers the driver's own measured 3.469 ms; max 21.7 us
+
+== T05 token-budget exhaustion (admission) [SYNTHETIC]
+  PASS  driver 'budget' (k_defer 100000: never quarantines) ARMED
+  PASS  storm: 1231 events, 1231 passes, 307 holds (events held for lack of a token)
+  PASS  admitted passes 1231 (and events 1231) <= token budget 1264 for 313 ms at tau 250 us, burst 4
+  PASS  the driver saw held events (no SERVICE granted, line left masked): 308
+  PASS  back to ARMED after the storm
+  PASS  driver 'budget' stopped cleanly
+
+== T06 quarantine directive delivery [SYNTHETIC]
+  PASS  driver 'q' (backoff 1 s) ARMED
+  PASS  token bucket detected the storm: QUARANTINED
+  PASS  reason defer-limit (k_defer holds within the hold window)
+  PASS  SOURCE_OFF directive reached the driver and was executed (source_offs 1); the held event had left the line masked, so no MASK was needed (masks 0)
+  PASS  history: QUARANTINED
+
+== T07 driver execution of quarantine [SYNTHETIC]
+  PASS  the driver's OWN line is masked and its device source is off
+  PASS  contained: no event delivered or reported during 400 ms of quarantine (stuck cause still active)
+
+== T08 recovery and re-registration [SYNTHETIC][PROCESS]
+  PASS  backoff -> PROBE directive -> driver probe ok -> PROBING trial -> ARMED
+  PASS  the driver ran its own probe (1)
+  PASS  history: PROBING, RECOVERED
+  PASS  line unmasked and source on again
+     history r35025-q: REGISTERED(none) QUARANTINED(defer-limit) PROBING(defer-limit) RECOVERED(defer-limit)
+  PASS  SIGTERM: driver unregistered and exited 0
+  PASS  registration removed (no stale registration)
+  PASS  re-registration of the same name accepted
+  PASS  strikes 1 restored from the fault record (were 1)
+  PASS  driver 'q' stopped cleanly
+
+== T09 driver crash and disconnect [SYNTHETIC][PROCESS]
+  PASS  driver 'crash' ARMED
+  PASS  driver process died abruptly inside its service routine (SIGKILL, no cleanup)
+  PASS  service saw the connection go: live 0 health DEAD
+  PASS  counted as device evidence: crashes 1 disconnects 1
+  PASS  history: DRIVER_CRASH (SERVICE outstanding)
+  PASS  driver 'idle' ARMED (no interrupts)
+  PASS  idle driver killed: live 0, NOT a crash (crashes 0)
+  PASS  history: DISCONNECT, not DRIVER_CRASH
+  PASS  a new driver process takes over the dead registration
+  PASS  crash count kept (1), registrations 2
+  PASS  history: REGISTERED (adopted)
+  PASS  driver 'crash' stopped cleanly
+
+== T10 multiple independent drivers [SYNTHETIC]
+  PASS  three drivers registered and ARMED
+  PASS  storm on m2 -> m2 QUARANTINED
+  PASS  m1 and m3 stay ARMED
+  PASS  m1/m3 keep being served during m2's quarantine (+83, +125 events in 500 ms)
+  PASS  no strike on the healthy drivers
+  PASS  all three stopped cleanly
+
+== T11 concurrent registrations [API]
+  PASS  16 threads registered 16 distinct names at once: 16 ok, handles unique
+  PASS  8 threads race for ONE name: 1 won, 7 refused EXIST
+  PASS  all 17 registrations unregistered by their owners
+
+== T12 service restart [SYNTHETIC][PROCESS]
+  PASS  drivers r1 (heartbeat 200 ms) and r2 ARMED
+  PASS  r2 stormed to LATCHED (max_strikes 2)
+  PASS  irqf-svcd stopped (SIGTERM, exit 0)
+  PASS  both drivers noticed the loss of the service
+  PASS  fail-safe: each driver masked its own line and switched its source off
+  PASS  irqf-svcd restarted with the same state directory
+  PASS  test client reconnected
+  PASS  both drivers reconnected and registered again on their own
+  PASS  new service instance 0xf6ded9b0 (was 0xdf7b8944)
+  PASS  r1 ARMED again and its events are accounted by the new instance
+  PASS  r2 is still LATCHED after the restart (fault record) and its line stays masked
+  PASS  a handle of the previous instance is stale (unknown or stale handle)
+  PASS  operator (root) recover of r2: ok
+  PASS  r2 recovered to ARMED through the driver's own probe and unmask
+  PASS  r1, r2 stopped cleanly
+
+== T13 invalid client requests [API]
+  PASS  raw connection to the service
+  PASS  foreign message type -> EINVAL
+  PASS  unknown operation -> IRQF_E_INVAL
+  PASS  truncated REGISTER -> EINVAL
+  PASS  message shorter than the header -> refused
+  PASS  API version 1 client -> IRQF_E_VERSION
+  PASS  invalid registration name -> INVAL
+  PASS  empty name -> INVAL
+  PASS  event on an unknown handle -> NOENT
+  PASS  test registers 'proto' itself
+  PASS  service_done without a SERVICE directive -> PROTO
+  PASS  probe_done without a PROBE directive -> PROTO
+  PASS  directive_failed with no / unknown bits -> INVAL
+  PASS  double unregister -> NOENT
+  PASS  driver 'contract' ARMED
+  PASS  8 consecutive protocol violations -> QUARANTINED
+  PASS  reason contract, proto_violations 8
+  PASS  history: CONTRACT; the driver executed the queued MASK
+  PASS  driver 'contract' stopped cleanly
+
+== T14 unauthorized control requests [API][PROCESS]
+  PASS  uid 61001: quarantine/recover/unregister/event/service_done/heartbeat/directive_failed on another driver's registration -> PERM; telemetry readable; driver commands EACCES (code 0)
+  PASS  victim registration untouched (live, ARMED)
+  PASS  uid 61002 registers 'ident' and dies without unregistering
+  PASS  uid 61003 may not take over the dead registration -> PERM
+  PASS  the same uid 61002 may (restart of its own driver)
+  PASS  root may
+
+== T15 unsupported capability negotiation [API][SYNTHETIC]
+  PASS  CPU budget not offered by this service -> NOTSUP
+  PASS  second service irqf/rdi119935025b without asynchronous notification (-N)
+  PASS  connected to it
+  PASS  asking for NOTIFY there -> NOTSUP
+  PASS  sample driver negotiated down: registered without notification (polls instead)
+  PASS  polling driver is governed: 46 events, ARMED
+  PASS  quarantine still enforced through polled directives
+  PASS  driver stopped cleanly
+  PASS  second service stopped cleanly
+
+== T17 heartbeat lease: driver hang detected [SYNTHETIC][PROCESS]
+  PASS  driver 'hb' with a 100 ms lease ARMED
+  PASS  lease kept: 10 heartbeats, 0 missed
+  PASS  event thread hung: HEARTBEAT_MISSED detected
+  PASS  QUARANTINED, reason heartbeat, connection still open (a hang, not a crash)
+  PASS  driver resumed: HEARTBEAT_RESUMED
+  PASS  queued directives executed, probe ok, ARMED again
+     history r35025-hb: REGISTERED(none) HEARTBEAT_MISSED(none) QUARANTINED(heartbeat) HEARTBEAT_RESUMED(heartbeat) PROBING(heartbeat) RECOVERED(heartbeat)
+  PASS  driver 'hb' stopped cleanly
+
+== T18 service timeout [SYNTHETIC]
+  PASS  driver 'slow' with a 50 ms service timeout ARMED
+  PASS  SERVICE outstanding > 50 ms: SVC_TIMEOUT
+  PASS  quarantined, reason svc-timeout
+  PASS  the late report is accounted (LATE_REPORT), not a protocol violation
+  PASS  late_reports 2, proto_violations 0
+  PASS  recovered to ARMED
+  PASS  driver 'slow' stopped cleanly
+
+== T19 directive failure reported -> fail-safe latch [SYNTHETIC]
+  PASS  driver 'fail' ARMED (line unmasked, idle)
+  PASS  the driver could not MASK its line: LATCHED (cannot contain)
+  PASS  reason directive-failed, history DIRECTIVE_FAILED bits 0x1
+  PASS  the driver reported the failure (1)
+  PASS  SOURCE_OFF still carried out (best-effort containment)
+  PASS  driver 'fail' stopped cleanly
+  PASS  driver 'fail2' ARMED
+  PASS  the driver could not switch its source off: LATCHED
+  PASS  reason directive-failed, history DIRECTIVE_FAILED bits 0x2
+  PASS  its line stays masked (LATCHED: never re-enabled)
+  PASS  driver 'fail2' stopped cleanly
+
+== T20 driver-reported storm vs device fault vs bucket storm [SYNTHETIC]
+  PASS  driver 'rep' ARMED
+  PASS  driver-reported storm -> QUARANTINED
+  PASS  reason driver-storm (distinct from the bucket's defer-limit), history DRIVER_STORM
+  PASS  recovered
+  PASS  driver-reported device fault -> QUARANTINED
+  PASS  reason hal-error, history DEVICE_FAULT
+  PASS  recovered
+     history r35025-rep: REGISTERED(none) DRIVER_STORM(none) QUARANTINED(driver-storm) PROBING(driver-storm) RECOVERED(driver-storm) DEVICE_FAULT(driver-storm) QUARANTINED(hal-error) PROBING(hal-error) RECOVERED(hal-error)
+  PASS  driver 'rep' stopped cleanly
+
+== T16 clean shutdown [PROCESS]
+  PASS  driver 'a' SIGTERM -> unregistered, exit 0
+  PASS  no registration left for 'a'
+  PASS  no LIVE registration remains (1 dead records of killed test drivers kept by design)
+  PASS  irqf-svcd SIGTERM -> exit 0
+  PASS  service name withdrawn (/dev/name/local/irqf/rdi119935025)
+  PASS  no driver path of this run left under /dev/irqf-sample
+  PASS  every process this test started has been reaped (0 left)
+
+logs of the service and the drivers: /tmp/irqf-rdi-119935025.logs
+
+irqf-test-rdi: 160/160 passed, 0 failed

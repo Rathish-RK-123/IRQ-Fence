@@ -1,0 +1,105 @@
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Tue Dec 15 12:47:33 UTC 2026
+
+########## P1 install the package to a temporary prefix (untar only)
+PASS  P1a: archive unpacked
+  SHA256SUMS
+  bin/irqf-caps
+  bin/irqf-sample-driver
+  bin/irqf-svcctl
+  bin/irqf-svcd
+  bin/irqf-test-rdi
+  etc/irqf-svcd.conf.example
+  include/irqf/irqf_api.h
+  include/irqf/irqf_client.h
+  include/irqf/irqf_names.h
+  lib/libirqf_client.a
+  lib/libirqf_client.so.2
+  sbin/irqf-start.sh
+  sbin/irqf-stop.sh
+  share/irqf/doc/DRIVER_API_REFERENCE.md
+  share/irqf/doc/INSTALL.md
+  share/irqf/doc/KNOWN_LIMITATIONS.md
+  share/irqf/doc/PRODUCTION_READINESS.md
+  share/irqf/doc/REAL_DRIVER_INTEGRATION.md
+  share/irqf/examples/irqf_sample_driver/Makefile
+  share/irqf/examples/irqf_sample_driver/README.md
+  share/irqf/examples/irqf_sample_driver/irqf_sample_driver.c
+  share/irqf/examples/irqf_sample_driver/sample_backend.h
+  share/irqf/examples/irqf_sample_driver/sample_backend_synth.c
+PASS  P1b: SHA256SUMS verify
+
+########## P2 build the sample driver from the PACKAGE only (headers + libirqf_client)
+PASS  P2a: static link: make IRQF_PREFIX=/tmp/irqf-pkgtest-127393840/prefix
+cc -I/tmp/irqf-pkgtest-127393840/prefix/include -std=c11 -D_QNX_SOURCE -O2 -Wall -Wextra -Werror -o irqf-sample-driver irqf_sample_driver.c sample_backend_synth.c /tmp/irqf-pkgtest-127393840/prefix/lib/libirqf_client.a
+PASS  P2b: shared link: make SHARED=1
+cc -I/tmp/irqf-pkgtest-127393840/prefix/include -std=c11 -D_QNX_SOURCE -O2 -Wall -Wextra -Werror -o irqf-sample-driver irqf_sample_driver.c sample_backend_synth.c -L/tmp/irqf-pkgtest-127393840/prefix/lib -lirqf_client -Wl,-rpath,/tmp/irqf-pkgtest-127393840/prefix/lib
+   0x0000000000000001 (NEEDED)             Shared library: [libirqf_client.so.2]
+   0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+   0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+   0x0000000000000001 (NEEDED)             Shared library: [libregex.so.1]
+   0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+   0x000000000000001d (RUNPATH)            Library runpath: [/tmp/irqf-pkgtest-127393840/prefix/lib]
+PASS  P2d: the shared build needs libirqf_client.so.2
+PASS  P2e: the static build does not
+PASS  P2c: the package build uses no IRQ-Fence source tree path
+
+########## P3 start the service with the packaged script and configuration
+state_dir = /tmp/irqf-pkgtest-127393840/state
+service_name = irqf/pkg127393840
+irqf-start: irqf-svcd pid 127803443 serving /dev/name/local/irqf/pkg127393840 (log /tmp/irqf-pkgtest-127393840/prefix/var/run/irqf-svcd.log)
+PASS  P3a: irqf-start.sh rc=0
+PASS  P3b: a second start is refused (rc=1: irqf-start: irqf-svcd already running (pid 127803443))
+api 2 scaps 0xbf registrations 0/32 built for _NTO_VERSION 800 sentinel 50 ms instance 0xac4611c5
+
+########## P4 the package-built drivers register (static, then shared)
+PASS  P4static: static build: registered, DRIVER_MANAGED, ARMED
+pk127393840          managed  ARMED       live=1 pid=127893556 strikes=0 crashes=0 reason=none health=ok events=0 passes=8 holds=0 quarantines=0 probes=0 svc_max_us=22.5 over_cost=0 proto_viol=0 unadmitted=0 faults=0 pending=0 dropped=0 hb=0 hb_missed=0 svc_timeouts=0 dir_failed=0 disconnects=0 recoveries=0 registrations=1
+irqf-sample-driver[pk127393840]: registered handle 0x4611c600 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0xac4611c5
+irqf-sample-driver[pk127393840]: serving /dev/irqf-sample/pk127393840 (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[pk127393840]: unregistered: ok
+irqf-sample-driver[pk127393840]: stopped: events=0 services=9 probes=0
+PASS  P4shared: shared build: registered, DRIVER_MANAGED, ARMED
+pk127393840          managed  ARMED       live=1 pid=128020532 strikes=0 crashes=0 reason=none health=ok events=0 passes=9 holds=0 quarantines=0 probes=0 svc_max_us=22.9 over_cost=0 proto_viol=0 unadmitted=0 faults=0 pending=0 dropped=0 hb=0 hb_missed=0 svc_timeouts=0 dir_failed=0 disconnects=0 recoveries=0 registrations=1
+irqf-sample-driver[pk127393840]: registered handle 0x4611c700 mode DRIVER_MANAGED dcaps 0x3f scaps 0xbf state ARMED (none) directives 0x30 notify 1 service instance 0xac4611c5
+irqf-sample-driver[pk127393840]: serving /dev/irqf-sample/pk127393840 (backend synthetic: SYNTHETIC software event source (no hardware interrupt))
+irqf-sample-driver[pk127393840]: unregistered: ok
+irqf-sample-driver[pk127393840]: stopped: events=0 services=10 probes=0
+
+########## P5 real-driver integration suite run from the PACKAGE binaries
+== T01 driver registration [SYNTHETIC]
+== T02 capability negotiation [API]
+== T03 normal interrupt-event reporting [SYNTHETIC]
+== T04 service-time accounting [SYNTHETIC]
+== T05 token-budget exhaustion (admission) [SYNTHETIC]
+== T06 quarantine directive delivery [SYNTHETIC]
+== T07 driver execution of quarantine [SYNTHETIC]
+== T08 recovery and re-registration [SYNTHETIC][PROCESS]
+== T09 driver crash and disconnect [SYNTHETIC][PROCESS]
+== T10 multiple independent drivers [SYNTHETIC]
+== T11 concurrent registrations [API]
+== T12 service restart [SYNTHETIC][PROCESS]
+== T13 invalid client requests [API]
+== T14 unauthorized control requests [API][PROCESS]
+== T15 unsupported capability negotiation [API][SYNTHETIC]
+== T17 heartbeat lease: driver hang detected [SYNTHETIC][PROCESS]
+== T18 service timeout [SYNTHETIC]
+== T19 directive failure reported -> fail-safe latch [SYNTHETIC]
+== T20 driver-reported storm vs device fault vs bucket storm [SYNTHETIC]
+== T16 clean shutdown [PROCESS]
+irqf-test-rdi: 160/160 passed, 0 failed
+PASS  P5a: irqf-test-rdi from the package (rc=0)
+
+########## P6 stop the service with the packaged script
+/tmp/irqf-pkgtest-127393840/prefix/sbin/irqf-stop.sh: line 18: warning: command substitution: ignored null byte in input
+irqf-stop: irqf-svcd pid 127803443 stopped
+PASS  P6a: irqf-stop.sh rc=0
+PASS  P6b: service name gone
+service log:
+  irqf-svcd: serving /dev/name/local/irqf/pkg127393840, state /tmp/irqf-pkgtest-127393840/state, scaps 0xbf
+  irqf-svcd: stopped: msgs=78 notifies=19 notify_failed=0 disconnects=5
+
+########## END
+stray: 0
+0x99 owners: 0 (the package attaches no interrupt)
+package install test: 14 passed, 0 failed
