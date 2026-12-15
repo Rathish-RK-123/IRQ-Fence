@@ -1,0 +1,15 @@
+security scan (--history) of 661013b - 411 tracked files
+HIGH  private-key-block          0  
+HIGH  github-token               0  
+HIGH  aws-access-key             0  
+HIGH  slack-or-bearer            0  
+HIGH  password-assignment        0  
+HIGH  email-address              0  
+HIGH  private-ipv4               8  
+HIGH  windows-user-path          0  
+HIGH  ssh-host-fingerprint       0  
+INFO  ssh-key-filename          15  
+INFO  default-qnx-user         537  
+INFO  default-hostname         216  
+security scan: HIGH FINDINGS - review before publishing
+exit 1

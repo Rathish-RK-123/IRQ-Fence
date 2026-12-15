@@ -1,0 +1,87 @@
+
+== L0 packages
+  PASS  two package versions built (irqf-fw-lc1, irqf-fw-lc2)
+  PASS  derived packages: lc3 (service exits 1, valid checksums), lc4 (tampered, stale checksums)
+
+== L1 first installation
+    irqf-release: out/pkg/irqf-fw-lc1: SHA256SUMS verified (25 files)
+    irqf-release: installed /tmp/irqf-lc-466391085/releases/irqf-fw-lc1
+    irqf-release: current -> releases/irqf-fw-lc1
+    irqf-svcd: state index of /tmp/irqf-lc-466391085/state initialised: 0 registration(s)
+  PASS  installed, current -> releases/irqf-fw-lc1
+  PASS  package checksums verified before installation
+  PASS  state index initialised (strict_state usable from the first start)
+  PASS  existing configuration kept, not replaced by the example
+
+== L2 boot entry point (invoked by hand, as a start-up script would)
+    irqf-start: irqf-svcd pid 467230768 serving /dev/name/local/irqf/lc466391085 (log /tmp/irqf-lc-466391085/var/run/irqf-svcd.log)
+  PASS  irqf-boot.sh -> irqf-start.sh: service up (pid 467230768)
+  PASS  the service attached no interrupt
+  PASS  running binary is the lc1 release's (/data/var/tmp/irqf-lc-466391085/releases/irqf-fw-lc1/bin/irqf-svcd)
+
+== L3 no duplicate instance
+  PASS  second irqf-start.sh refused: irqf-start: irqf-svcd already running (pid 467230768)
+  PASS  a second irqf-svcd on the same name refused: irqf-svcd: 'irqf/lc466391085' is already served by another instance: not starting
+
+== L4 a driver registers; operator latch
+  PASS  packaged sample driver registered, ARMED
+  PASS  operator latch: LATCHED
+
+== L5 upgrade lc1 -> lc2
+    irqf-release: out/pkg/irqf-fw-lc2: SHA256SUMS verified (25 files)
+    irqf-release: installed /tmp/irqf-lc-466391085/releases/irqf-fw-lc2
+    irqf-stop: irqf-svcd pid 467230768 stopped
+    irqf-release: current -> releases/irqf-fw-lc2 (previous -> releases/irqf-fw-lc1)
+    irqf-start: irqf-svcd pid 467787827 serving /dev/name/local/irqf/lc466391085 (log /tmp/irqf-lc-466391085/var/run/irqf-svcd.log)
+    irqf-release: upgrade to irqf-fw-lc2 complete
+  PASS  current -> lc2, previous -> lc1
+  PASS  service restarted from lc2
+  PASS  the driver reconnected by itself; fault record kept across the upgrade: LATCHED
+
+== L6 tampered package refused
+  PASS  checksum mismatch: refused, nothing installed or switched (irqf-release: package out/pkg/irqf-fw-lc4: SHA256SUMS verification FAILED)
+
+== L7 failed upgrade -> automatic rollback
+    irqf-release: out/pkg/irqf-fw-lc3: SHA256SUMS verified (25 files)
+    irqf-release: installed /tmp/irqf-lc-466391085/releases/irqf-fw-lc3
+    irqf-stop: irqf-svcd pid 467787827 stopped
+    irqf-release: current -> releases/irqf-fw-lc3 (previous -> releases/irqf-fw-lc2)
+    irqf-start: irqf-svcd did not come up; last log lines:
+    irqf-svcd: stats: handle_ns n=24 min=3555 p50=14814 p95=24518 p99=267148 max=84490944 cpu_ns=6317611 persist_writes=1 persist_ns_max=57566796 index_failsafe=0
+    irqf-svcd: serving /dev/name/local/irqf/lc466391085, state /tmp/irqf-lc-466391085/state, scaps 0xbf
+    irqf-svcd: stopped: msgs=7 notifies=0 notify_failed=0 disconnects=1
+    irqf-svcd: stats: handle_ns n=7 min=4555 p50=11962 p95=23055 p99=23055 max=334351 cpu_ns=2587556 persist_writes=0 persist_ns_max=0 index_failsafe=0
+    broken release
+    irqf-release: the new release did not start: ROLLING BACK to releases/irqf-fw-lc2
+    irqf-release: releases/irqf-fw-lc3 stays installed but is not selected
+    irqf-start: irqf-svcd pid 468324403 serving /dev/name/local/irqf/lc466391085 (log /tmp/irqf-lc-466391085/var/run/irqf-svcd.log)
+  PASS  lc3 did not start: rolled back, current -> lc2
+  PASS  service running again
+  PASS  running binary is lc2's
+  PASS  still LATCHED
+
+== L8 manual rollback and roll forward
+  PASS  re-installing an existing release is refused (releases are never overwritten)
+  PASS  after the failed upgrade previous is still lc1 (never the failed lc3)
+  PASS  rollback: lc1 running (irqf-start: irqf-svcd pid 468676659 serving /dev/name/local/irqf/lc466391085 (log /tmp/irqf-lc-466391085/var/run/irqf-svcd.log))
+  PASS  still LATCHED after the rollback
+  PASS  rollback again: back on lc2
+    prefix   /tmp/irqf-lc-466391085
+    current  releases/irqf-fw-lc2
+    previous releases/irqf-fw-lc1
+    releases irqf-fw-lc1 irqf-fw-lc2 irqf-fw-lc3 
+    service  running (pid 468926515)
+
+== L9 graceful shutdown, stale pid file
+  PASS  irqf-stop.sh: SIGTERM, name withdrawn
+  PASS  stop line with statistics logged
+  PASS  the driver applied its fail-safe policy (line masked) while the service is down
+  PASS  after SIGKILL the stale pid file does not block a restart
+
+== L10 boot entry point with the state file system missing
+  PASS  state file system absent: not started, exit 2 (irqf-boot: /tmp/irqf-lc-466391085/notmounted not available after 1s: irqf-svcd NOT started)
+
+== cleanup
+  PASS  driver stopped
+
+test_lifecycle: 32/32 passed, 0 failed

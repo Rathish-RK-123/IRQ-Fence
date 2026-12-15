@@ -1,0 +1,9 @@
+== 1. hardware tokens in code lines of generic sources
+  none
+== 2. includes of adapter code from generic sources
+  none (only adapters/mock, the software device)
+== 3. generic build scripts naming the Pi adapter
+  none
+== 4. symbols of the generic build (out/fw)
+  none in 20 binaries/libraries
+PLATFORM_INDEPENDENT

@@ -123,3 +123,80 @@ Neither base nor vector has a default, and UART0 is refused. The RC2 driver `dev
 ## 8. Removal
 
 Stop the hosts and `irqf-svcd` with SIGTERM. Remove the shm objects of the hosts (`/dev/shmem/irqf.<name>` and `.tele`) and the state directory if the fault records should be forgotten. Removing them **forgets latches**: do this only deliberately.
+
+## 9. Release management, boot start and recovery (hardening pass)
+
+### 9.1 Layout managed by `irqf-release.sh`
+
+```
+<PREFIX>/releases/<version>/      one directory per package version, never overwritten
+<PREFIX>/current  -> releases/<v> the release that runs
+<PREFIX>/previous -> releases/<v> the release before it (rollback target)
+<PREFIX>/etc/irqf-svcd.conf       shared by all releases; created from the example only if absent
+<PREFIX>/var/run/                 pid file and service log
+<state_dir>                       outside the prefix (fault records + state index): survives upgrades
+```
+
+```sh
+sh irqf-release.sh install  <pkgdir>   # verifies SHA256SUMS, installs, selects it if nothing is selected,
+                                       # creates the state index (irqf-svcd -I) when the state dir has none
+sh irqf-release.sh upgrade  <pkgdir>   # verify, install, stop, switch, start; automatic rollback if it does not start
+sh irqf-release.sh rollback            # swap current and previous, restart
+sh irqf-release.sh status
+```
+
+Environment: `IRQF_PREFIX` (default `/opt/irqf`), `IRQF_CONF`, `IRQF_RUN`.
+
+**Rules**
+- A package whose checksums do not verify is refused, and nothing is installed or switched.
+- Re-installing an existing version is refused.
+- A failed upgrade leaves `previous` unchanged.
+- `irqf-start.sh` resolves its own release physically, so the running binary always names its release directory.
+
+### 9.2 State directory and strict mode
+
+`irqf-svcd` keeps a **state index** (`<state_dir>/irqf.index`, CRC-protected, written atomically) of every registration that has a fault record. At start, the service treats these cases as **CORRUPT**, which means LATCHED with reason `record-corrupt`. It never treats them as healthy:
+- a record that the index lists but that is missing;
+- a corrupt index;
+- any missing record while the directory is in doubt.
+
+The doubt (`STATUS LOST`) is persisted, so a second restart cannot forget it.
+
+With `strict_state = 1` (the default in `irqf-svcd.conf.example`) or `-S`, a state directory **without an index** is also LOST. This catches a wiped or unmounted state file system. Without strict mode, an empty directory looks like a first start (L-67).
+
+After the operator has checked the devices, run `irqf-svcd -s <state_dir> -I` to accept the current records and clear the doubt. Then recover each latched registration with `irqf-svcctl recover`.
+
+### 9.3 Boot start
+
+Add one line to the target's start-up script, after the file system that holds `<state_dir>` is mounted and before the drivers that integrate:
+
+```sh
+IRQF_PREFIX=/opt/irqf sh /opt/irqf/current/sbin/irqf-boot.sh &
+```
+
+`irqf-boot.sh` behaves as follows:
+- It waits up to `IRQF_BOOT_WAIT` seconds (default 30) for the state file system.
+- If the state file system does not appear, it does **not** start the service and exits 2. The drivers then apply their fail policy (`QNX_DRIVER_INTEGRATION.md` §D).
+- Otherwise it runs `irqf-start.sh`. That script refuses a second instance, so there are no duplicates. It also ignores a stale pid file.
+
+The service:
+- needs the PATHSPACE ability (root);
+- attaches no interrupt;
+- maps no device memory;
+- stops on SIGTERM (`irqf-stop.sh`), with a statistics line in its log.
+
+**Order**
+1. State file system.
+2. `irqf-svcd`.
+3. Integrating drivers. A driver that starts first is handled by its fail policy, then registers once the service is up.
+
+**Tested** by hand with `tests/qnx/test_lifecycle.sh` (32/32): install, the boot entry point, duplicate refusal, upgrade with the fault record kept, a tampered package, a failing upgrade with automatic rollback, manual rollback, graceful stop, a stale pid file, and a missing state file system.
+
+**Not tested:** a real boot. That would need an edit of the image's start-up script and a reboot, which were not approved (L-70). No system configuration was modified.
+
+### 9.4 Supervision
+
+There is no HAM on the reference image (`SUPPORTED_QNX_VERSIONS.md` §HAM). The service does not restart itself. If `irqf-svcd` dies, the following happens:
+- drivers continue under their fail policy;
+- the next start restores every latch from the records;
+- drivers reconnect by themselves. The soak killed the service 18 times, and every driver was registered and ARMED afterwards.

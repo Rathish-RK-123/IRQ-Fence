@@ -138,7 +138,7 @@ The Raspberry Pi 4 reference adapter builds separately (`adapters/rpi4_pl011/bui
 ## 7. Threads and concurrency
 
 - **Host (OWNED):** one governor thread at SCHED_FIFO receives every pulse (IRQ, token timer, sentinel, STOP, RESET, RECOVER) on a private channel, so every governor call is serialised. A separate signal thread turns signals into pulses; it never touches governor state. The synthetic line serialises its own state with a mutex.
-- **Service:** one receive thread. The registry is not thread-safe by contract and is only called from that thread. Clients may share one connection between threads (each call is one synchronous `MsgSendv`). Directives of one registration must be executed by one thread at a time.
+- **Service:** one receive thread. The registry is not thread-safe by contract and is only called from that thread. A fault record is written (with fsync) inside that thread before the directive is sent, which stalls every other driver for the write time: up to 231 ms on the Pi's SD card (L-68, `PERFORMANCE_METHODOLOGY.md`). The service times every message (ring of 65 536) and prints min/p50/p95/p99/max, CPU time and write statistics when it stops. Clients may share one connection between threads (each call is one synchronous `MsgSendv`). Directives of one registration must be executed by one thread at a time.
 - **Portable core:** no globals, no locks. The mock device uses C11 atomics because its assert callback can run in another thread. The telemetry seqlock and ring are the RC2 implementations (stress-tested in `irqf-test-core`).
 
 ## 8. Failure behaviour
@@ -152,6 +152,8 @@ The Raspberry Pi 4 reference adapter builds separately (`adapters/rpi4_pl011/bui
 | Service unavailable | client calls return `IRQF_E_UNAVAIL`; the driver applies its own safe behaviour (contract in `QNX_DRIVER_INTEGRATION.md`) |
 | Driver dies holding a SERVICE or PROBE directive | crash evidence; 3 such deaths → LATCHED; the record persists for the next registration under that name |
 | Corrupt fault record | LATCHED (reason `record-corrupt`); the record is replaced with a valid LATCHED one |
+| Fault record missing although the state index lists it, or the state index is corrupt or (strict mode) absent | LATCHED (reason `record-corrupt`); the doubt (`STATUS LOST`) is persisted until `irqf-svcd -I` (hardening pass, `GENERIC_DEPLOYMENT_GUIDE.md` §9.2) |
+| A second `irqf-svcd` on the same name | refused at start (exit 1); the running instance is untouched |
 | Directive queue overflow (driver not polling) | `dropped` counter; never blocks the service |
 | Driver stops reporting within its heartbeat lease (API 2) | `HEARTBEAT_MISSED`, quarantine (reason `heartbeat`), one strike per episode |
 | SERVICE directive outstanding beyond `svc_timeout_ns` (API 2) | `SVC_TIMEOUT`, quarantine (reason `svc-timeout`); a late report is counted, not punished |

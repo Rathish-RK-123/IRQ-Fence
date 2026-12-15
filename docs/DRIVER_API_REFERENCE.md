@@ -119,3 +119,10 @@ Each kind is kept distinct so that different failures are never confused:
 | `IRQF_E_VERSION` (-11) | API mismatch | do not register |
 
 `irqf_strerror(e)` gives the text. `irqf_state_str()`, `irqf_reason_str()`, `irqf_hist_str()`, `irqf_mode_str()` (`irqf_names.h`) give names for logs.
+
+## 9. When the service is unavailable, and failed directives (hardening pass)
+
+The API is unchanged in this pass, at API version 2.
+- **Service unavailable.** `irqf_client_open` and every other call return `IRQF_E_UNAVAIL` while no service is running. The driver must then apply its own fail policy: `safe` masks, `ungoverned` runs with a local budget. See `QNX_DRIVER_INTEGRATION.md` §D for the two policies of the sample driver.
+- **Failed directive.** `irqf_client_directive_failed(c, h, dirs, code, &pending)` must be called whenever MASK, SOURCE_OFF, PROBE or SERVICE could not be carried out. A failed MASK or SOURCE_OFF **latches** the registration (reason `directive-failed`), because a line that cannot be contained is never reported as contained. In OBSERVED mode the failure is only recorded.
+- **Table full.** A 33rd registration on one service returns `IRQF_E_NOSPC` (`irqf-test-rdi` T26).

@@ -1,0 +1,18 @@
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+Tue Dec 15 16:55:58 UTC 2026
+0x99 owners at start: 0; console 0x7d entries: 1
+driver pid 484057139: registered=1 svc_state=ARMED source=HARDWARE interrupt: ARM PL011 UART (Raspberry Pi 4 reference adapter)
+owner of 0x99: 		1           0x99    0 -NX-- =PULSE 0x40000001:15 0:0
+tracelogger: 
+trace file: 788294 bytes; driver events during the run: 300; rx_bytes=4800
+service: lat483909676         managed  ARMED       live=1 pid=484057139 strikes=0 crashes=0 reason=none health=ok events=300 passes=654 holds=0 quarantines=0 probes=0 svc_max_us=8.7 over_cost=0 proto_viol=0 un
+
+trace /tmp/irqf-lat-483909676/lat.kev: 54000000 cycles/s; vector 153: 300 kernel deliveries, 300 driver pulses with a marker, 0 pulses without a matching delivery, 0 out-of-sequence markers
+  kernel delivery -> driver thread has the pulse n=300    min=   11.52 p50=   15.76 p95=   22.74 p99=   38.48 max=   105.72 us
+  pulse -> service decision (event IPC round trip) n=300    min=   12.11 p50=   23.09 p95=   37.70 p99=   39.85 max=    82.54 us
+  decision -> directives carried out (svc+report) n=300    min=   15.20 p50=   24.72 p95=   45.50 p99=   48.91 max=    90.17 us
+  kernel delivery -> directives carried out      n=300    min=   39.83 p50=   63.37 p95=  105.43 p99=  144.69 max=   160.94 us
+
+svcd: irqf-svcd: stats: handle_ns n=1779 min=3407 p50=9888 p95=22185 p99=26722 max=59392574 cpu_ns=45527981 persist_writes=1 persist_ns_max=35155018 index_failsafe=0
+0x99 owners at end: 0; console 0x7d entries: 1 (start 1)
+stray: 0

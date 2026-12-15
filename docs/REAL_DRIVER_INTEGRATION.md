@@ -97,6 +97,7 @@ Defects found and fixed during this work:
 | `irqf-test-fw` (portable registry/FSM incl. API 2) | Pi, QNX 8.0.0, clang 22.1.8, and `build_portable.sh` (`-std=c11 -pedantic-errors -Wshadow -Werror`, no QNX headers) | 534 passed, 0 failed |
 | `irqf-test-qnx` (in-process service, mock drivers) | Pi, root | 95 passed, 0 failed |
 | `irqf-test-rdi` — **this integration**: separate service + separate sample driver processes, T01–T20 | Pi, root, [SYNTHETIC][API][PROCESS] | 160 passed, 0 failed (3 consecutive runs) |
+| `irqf-test-rdi` after the hardening pass, T01–T26 | Pi, root | **203 passed, 0 failed** (`evidence/hardening/`) |
 | `sample_driver_pl011_hw.sh` — the same driver with the PL011 backend, H0–H5 | Pi 4, [RHI] and [SFI on RHI] | 29 passed, 0 failed |
 | `package_install_test.sh` — package only, no source tree | Pi | 14 passed, 0 failed |
 | leak check — 30 driver lifetimes (20 SIGTERM, 10 SIGKILL) against one service | Pi | descriptors 8 → 8, heap unchanged, no stale registration beyond the one DEAD entry kept for adoption |
@@ -104,6 +105,16 @@ Defects found and fixed during this work:
 | `run_framework_validation.sh`, `check_platform_independence.sh` | Pi | pass; PLATFORM_INDEPENDENT |
 
 `irqf-test-rdi` groups (each check printed with its label): T01 registration · T02 capability negotiation · T03 event reporting · T04 service-time accounting · T05 token-budget exhaustion · T06 quarantine directive delivery · T07 driver execution of quarantine · T08 recovery and re-registration · T09 crash and disconnect · T10 multiple independent drivers · T11 concurrent registrations · T12 service restart · T13 invalid requests (incl. malformed messages) · T14 unauthorized control (three uids) · T15 unsupported capability (NOTIFY refused → polling) · T16 clean shutdown · T17 heartbeat lease / hang · T18 service timeout · T19 directive failure → latch · T20 driver storm vs device fault vs bucket storm.
+
+Hardening pass:
+- **T21** OBSERVED: advice only, with no enforcement.
+- **T22** crash inside PROBE: counted as device evidence.
+- **T23** a second `irqf-svcd` on the same name: refused.
+- **T24** `irqf-svcd` SIGKILLed while a driver holds SERVICE: the driver stays safe, reconnects, and its record survives.
+- **T25** fail policies: `ungoverned` starts without the service, keeps to its budget under a storm and hands over when the service appears; `safe` refuses to start without the service (exit 3).
+- **T26** a 33rd registration: `IRQF_E_NOSPC`.
+
+Persistence (`tests/qnx/test_persistence.sh`, P01–P13, 52/52) and lifecycle (`tests/qnx/test_lifecycle.sh`, L0–L10, 32/32) are separate scripts.
 
 Hardware run (`sample_driver_pl011_hw.sh`): H0 refusals (no base, UART0, storm in a release build); H1 the driver owns vector 153, real RX interrupts reported 1:1 (driver events = service events), service owns no interrupt; H2 the generic IRQ-Fence host is refused EBUSY while the driver owns the line; H3 a stuck TX cause is quarantined by the driver's own mask and IMSC, no events reach the service while quarantined, recovery through the real PL011 probe and loopback self-test, RX served again; H4 LATCHED survives a service restart, operator recover through the driver's probe; H5 a driver crash in SERVICE is `DRIVER_CRASH`, the kernel releases the line, a new driver adopts the registration.
 
@@ -113,5 +124,5 @@ Evidence: `evidence/driver_integration/`.
 
 - Not a native io-char driver integration; no third-party production driver was integrated (the example is ours).
 - No physical (external) storm; the hardware storm is a stuck cause injected on the real line.
-- No kernel interrupt-entry latency measurement; no HAM integration.
+- No device-assertion → kernel-entry latency measurement (kernel delivery → driver → done *was* measured from the kernel trace, `PERFORMANCE_METHODOLOGY.md`); no HAM integration (absent from the image).
 - Validated only on QNX 8.0.0 on one Raspberry Pi 4B; not on QNX 8.0.5, 7.x or x86_64; the SDP cross-compile route was not available and is not verified.

@@ -70,9 +70,29 @@ A SIM result proves the governance logic and the QNX mechanisms. **It does not v
 - **Any real device other than the Pi's PL011**, and any external interrupt source. All storms are synthetic.
 - **A real third-party QNX driver** integrating through `irqf-svcd`. Only drivers written in this project did: the mock driver and the independent sample driver (which owned the real PL011 line on the Pi).
 - **Hang detection beyond the heartbeat lease**: arbitrary kernel or driver hangs are not detected.
-- **Boot-time start** of the package (no boot configuration was changed).
-- **QNX releases other than 8.0.0; x86_64; other BSPs.**
-- **Kernel interrupt-entry latency** (no trace decoder); all times are user-space.
-- **Reboot / power-cut persistence** of the per-registration records (controlled test not run, same as RC2).
+- **Boot-time start in the real boot sequence** (the boot entry point and the install/upgrade/rollback lifecycle were tested by hand, `test_lifecycle.sh`; no boot configuration was changed).
+- **QNX releases other than 8.0.0; other BSPs.** x86_64 only *compiles* (with the same ABI layout); it was never linked or run.
+- **Device assertion → kernel entry latency** (needs an external instrument). Kernel delivery → driver → done was measured from the kernel trace (hardening pass).
+- **Reboot / power-cut persistence** of the per-registration records. No controlled test was run, same as RC2. Restart, missing-record, corrupt-record, lost-index and wiped-directory recovery were tested (`test_persistence.sh`).
 - **The SDP cross-build route** (no SDP available).
-- **Long-duration soak** of `irqf-svcd`. The longest run was the validation script; the integration suite was repeated 5 times.
+- **Hours-long soak.** The longest run is a 30-minute soak (8 drivers, 187 storms, 62 driver crashes, 18 service kills, no leak).
+
+## 5. Hardening pass (2026-12-15): master validation
+
+`sh tests/run_all_validation.sh` runs everything below on the target and writes `report.tsv` and `report.json`, with one PASS, FAIL, BLOCKED or NOT_TESTED per item. It exits 1 if any required item does not pass. The final run is in `evidence/hardening/validation/`.
+
+| ID | Item | Class | Required |
+|---|---|---|---|
+| E1–E4 | platform, sudo, branch/tree (git on the host), manifest | — | E1, E2 |
+| B1–B6 | portable build, framework build (-Werror), platform independence, package, PL011 adapter build, x86_64 compile-only + ABI | build | B1–B5 |
+| T1 | `irqf-test-fw` | SIM | yes |
+| T2 | `irqf-test-qnx` | SIM on QNX APIs | yes |
+| T3 | `irqf-test-rdi` T01–T26 | SIM + PROCESS | yes |
+| T4 | `test_persistence.sh` P01–P13 | SIM + PROCESS + storage | yes |
+| T5 | `test_lifecycle.sh` L0–L10 | deployment | yes |
+| T6 | `package_install_test.sh` | deployment | yes |
+| T7 | `tools/security_scan.sh` (host, needs git) | static | on the host |
+| P1 | `bench_run.sh` | measurement | optional |
+| S1 | `soak.sh N` | endurance | optional |
+| H1–H3 | PL011 hardware: generic host, sample driver, kernel-trace latency | HW | optional; runs only on a Pi 4 with vector 153 free |
+| X1–X7 | real boot, power loss, HAM, third-party driver, other QNX releases/SDP, x86_64 run, interrupt-entry latency | — | always reported BLOCKED |

@@ -1,0 +1,205 @@
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# start Tue Dec 15 14:22:49 UTC 2026, 30 min, 8 drivers, service irqf/soak251670578
+cycle  t_s  svcd_pid  svcd_data  svcd_fds  d0_data  d0_fds  registered  armed  note
+1 10 251703347 472K 7 184K 8 8 8 storm d1
+2 19 251703347 472K 7 184K 8 8 8 storm d2
+3 29 251703347 472K 7 184K 8 8 8 storm d3, crash+restart d2
+4 39 251703347 472K 7 184K 8 8 8 storm d4
+5 48 251703347 472K 7 184K 8 8 8 storm d5
+6 58 251703347 472K 7 184K 8 8 8 storm d6, crash+restart d3
+7 68 251703347 472K 7 184K 8 8 8 storm d7
+8 77 251703347 472K 7 184K 8 8 8 storm d0
+9 87 251703347 472K 7 184K 8 8 8 storm d1, crash+restart d4
+10 97 253784113 472K 7 184K 8 8 8 storm d2, svcd SIGKILL+restart
+11 106 253784113 472K 7 184K 8 8 8 storm d3
+12 116 253784113 472K 7 184K 8 8 8 storm d4, crash+restart d5
+13 126 253784113 472K 7 184K 8 8 8 storm d5
+14 135 253784113 472K 7 184K 8 8 8 storm d6
+15 145 253784113 472K 7 184K 8 8 8 storm d7, crash+restart d6
+16 155 253784113 472K 7 184K 8 8 8 storm d0
+17 164 253784113 472K 7 184K 8 8 8 storm d1
+18 174 253784113 472K 7 184K 8 8 8 storm d2, crash+restart d7
+19 184 253784113 472K 7 184K 8 8 8 storm d3
+20 193 256077873 472K 7 184K 8 8 8 storm d4, svcd SIGKILL+restart
+21 203 256077873 472K 7 184K 8 8 8 storm d5, crash+restart d1
+22 212 256077873 472K 7 184K 8 8 8 storm d6
+23 222 256077873 472K 7 184K 8 8 8 storm d7
+24 232 256077873 472K 7 184K 8 8 8 storm d0, crash+restart d2
+25 241 256077873 472K 7 184K 8 8 8 storm d1
+26 251 256077873 472K 7 184K 8 8 8 storm d2
+27 261 256077873 472K 7 184K 8 8 8 storm d3, crash+restart d3
+28 270 256077873 472K 7 184K 8 8 8 storm d4
+29 280 256077873 472K 7 184K 8 8 8 storm d5
+30 290 258175025 472K 7 184K 8 8 8 storm d6, crash+restart d4, svcd SIGKILL+restart
+31 299 258175025 472K 7 184K 8 8 8 storm d7
+32 309 258175025 472K 7 184K 8 8 8 storm d0
+33 319 258175025 472K 7 184K 8 8 8 storm d1, crash+restart d5
+34 329 258175025 472K 7 184K 8 8 8 storm d2
+35 339 258175025 472K 7 184K 8 8 8 storm d3
+36 349 258175025 472K 7 184K 8 8 8 storm d4, crash+restart d6
+37 358 258175025 472K 7 184K 8 8 8 storm d5
+38 368 258175025 472K 7 184K 8 8 8 storm d6
+39 378 258175025 472K 7 184K 8 8 8 storm d7, crash+restart d7
+40 388 270295089 472K 7 184K 8 8 8 storm d0, svcd SIGKILL+restart
+41 398 270295089 472K 7 184K 8 8 8 storm d1
+42 408 270295089 472K 7 184K 8 8 8 storm d2, crash+restart d1
+43 418 270295089 472K 7 184K 8 8 8 storm d3
+44 427 270295089 472K 7 184K 8 8 8 storm d4
+45 437 270295089 472K 7 184K 8 8 8 storm d5, crash+restart d2
+46 447 270295089 472K 7 184K 8 8 8 storm d6
+47 456 270295089 472K 7 184K 8 8 8 storm d7
+48 466 270295089 472K 7 184K 8 8 8 storm d0, crash+restart d3
+49 475 270295089 472K 7 184K 8 8 8 storm d1
+50 485 278749233 472K 7 184K 8 8 8 storm d2, svcd SIGKILL+restart
+51 495 278749233 472K 7 184K 8 8 8 storm d3, crash+restart d4
+52 504 278749233 472K 7 184K 8 8 8 storm d4
+53 514 278749233 472K 7 184K 8 8 8 storm d5
+54 523 278749233 472K 7 184K 8 8 8 storm d6, crash+restart d5
+55 533 278749233 472K 7 184K 8 8 8 storm d7
+56 542 278749233 472K 7 184K 8 8 8 storm d0
+57 552 278749233 472K 7 184K 8 8 8 storm d1, crash+restart d6
+58 561 278749233 472K 7 184K 8 8 8 storm d2
+59 571 278749233 472K 7 184K 8 8 8 storm d3
+60 581 280846385 472K 7 184K 8 8 8 storm d4, crash+restart d7, svcd SIGKILL+restart
+61 590 280846385 472K 7 184K 8 8 8 storm d5
+62 600 280846385 472K 7 184K 8 8 8 storm d6
+63 610 280846385 472K 7 184K 8 8 8 storm d7, crash+restart d1
+64 619 280846385 472K 7 184K 8 8 8 storm d0
+65 628 280846385 472K 7 184K 8 8 8 storm d1
+66 639 280846385 472K 7 184K 8 8 8 storm d2, crash+restart d2
+67 648 280846385 472K 7 184K 8 8 8 storm d3
+68 657 280846385 472K 7 184K 8 8 8 storm d4
+69 667 280846385 472K 7 184K 8 8 8 storm d5, crash+restart d3
+70 677 282918961 472K 7 184K 8 8 8 storm d6, svcd SIGKILL+restart
+71 686 282918961 472K 7 184K 8 8 8 storm d7
+72 696 282918961 472K 7 184K 8 8 8 storm d0, crash+restart d4
+73 706 282918961 472K 7 184K 8 8 8 storm d1
+74 715 282918961 472K 7 184K 8 8 8 storm d2
+75 725 282918961 472K 7 184K 8 8 8 storm d3, crash+restart d5
+76 735 282918961 472K 7 184K 8 8 8 storm d4
+77 744 282918961 472K 7 184K 8 8 8 storm d5
+78 754 282918961 472K 7 184K 8 8 8 storm d6, crash+restart d6
+79 763 282918961 472K 7 184K 8 8 8 storm d7
+80 773 284991537 472K 7 184K 8 8 8 storm d0, svcd SIGKILL+restart
+81 783 284991537 472K 7 184K 8 8 8 storm d1, crash+restart d7
+82 792 284991537 472K 7 184K 8 8 8 storm d2
+83 802 284991537 472K 7 184K 8 8 8 storm d3
+84 811 284991537 472K 7 184K 8 8 8 storm d4, crash+restart d1
+85 821 284991537 472K 7 184K 8 8 8 storm d5
+86 830 284991537 472K 7 184K 8 8 8 storm d6
+87 840 284991537 472K 7 184K 8 8 8 storm d7, crash+restart d2
+88 850 284991537 472K 7 184K 8 8 8 storm d0
+89 860 284991537 472K 7 184K 8 8 8 storm d1
+90 870 287088689 472K 7 184K 8 8 8 storm d2, crash+restart d3, svcd SIGKILL+restart
+91 879 287088689 472K 7 184K 8 8 8 storm d3
+92 888 287088689 472K 7 184K 8 8 8 storm d4
+93 898 287088689 472K 7 184K 8 8 8 storm d5, crash+restart d4
+94 908 287088689 472K 7 184K 8 8 8 storm d6
+95 917 287088689 472K 7 184K 8 8 8 storm d7
+96 927 287088689 472K 7 184K 8 8 8 storm d0, crash+restart d5
+97 936 287088689 472K 7 184K 8 8 8 storm d1
+98 946 287088689 472K 7 184K 8 8 8 storm d2
+99 956 287088689 472K 7 184K 8 8 8 storm d3, crash+restart d6
+100 965 289161265 472K 7 184K 8 8 8 storm d4, svcd SIGKILL+restart
+101 975 289161265 472K 7 184K 8 8 8 storm d5
+102 985 289161265 472K 7 184K 8 8 8 storm d6, crash+restart d7
+103 994 289161265 472K 7 184K 8 8 8 storm d7
+104 1004 289161265 472K 7 184K 8 8 8 storm d0
+105 1014 289161265 472K 7 184K 8 8 8 storm d1, crash+restart d1
+106 1024 289161265 472K 7 184K 8 8 8 storm d2
+107 1033 289161265 472K 7 184K 8 8 8 storm d3
+108 1043 289161265 472K 7 184K 8 8 8 storm d4, crash+restart d2
+109 1052 289161265 472K 7 184K 8 8 8 storm d5
+110 1062 291233841 472K 7 184K 8 8 8 storm d6, svcd SIGKILL+restart
+111 1072 291233841 472K 7 184K 8 8 8 storm d7, crash+restart d3
+112 1082 291233841 472K 7 184K 8 8 8 storm d0
+113 1091 291233841 472K 7 184K 8 8 8 storm d1
+114 1101 291233841 472K 7 184K 8 8 8 storm d2, crash+restart d4
+115 1110 291233841 472K 7 184K 8 8 8 storm d3
+116 1120 291233841 472K 7 184K 8 8 8 storm d4
+117 1130 291233841 472K 7 184K 8 8 8 storm d5, crash+restart d5
+118 1139 291233841 472K 7 184K 8 8 8 storm d6
+119 1149 291233841 472K 7 184K 8 8 8 storm d7
+120 1159 293330993 472K 7 184K 8 8 8 storm d0, crash+restart d6, svcd SIGKILL+restart
+121 1168 293330993 472K 7 184K 8 8 8 storm d1
+122 1177 293330993 472K 7 184K 8 8 8 storm d2
+123 1187 293330993 472K 7 184K 8 8 8 storm d3, crash+restart d7
+124 1197 293330993 472K 7 184K 8 8 8 storm d4
+125 1206 293330993 472K 7 184K 8 8 8 storm d5
+126 1216 293330993 472K 7 184K 8 8 8 storm d6, crash+restart d1
+127 1225 293330993 472K 7 184K 8 8 8 storm d7
+128 1235 293330993 472K 7 184K 8 8 8 storm d0
+129 1245 293330993 472K 7 184K 8 8 8 storm d1, crash+restart d2
+130 1254 295403569 472K 7 184K 8 8 8 storm d2, svcd SIGKILL+restart
+131 1264 295403569 472K 7 184K 8 8 8 storm d3
+132 1274 295403569 472K 7 184K 8 8 8 storm d4, crash+restart d3
+133 1283 295403569 472K 7 184K 8 8 8 storm d5
+134 1292 295403569 472K 7 184K 8 8 8 storm d6
+135 1302 295403569 472K 7 184K 8 8 8 storm d7, crash+restart d4
+136 1312 295403569 472K 7 184K 8 8 8 storm d0
+137 1321 295403569 472K 7 184K 8 8 8 storm d1
+138 1331 295403569 472K 7 184K 8 8 8 storm d2, crash+restart d5
+139 1340 295403569 472K 7 184K 8 8 8 storm d3
+140 1350 297476145 472K 7 184K 8 8 8 storm d4, svcd SIGKILL+restart
+141 1360 297476145 472K 7 184K 8 8 8 storm d5, crash+restart d6
+142 1369 297476145 472K 7 184K 8 8 8 storm d6
+143 1379 297476145 472K 7 184K 8 8 8 storm d7
+144 1389 297476145 472K 7 184K 8 8 8 storm d0, crash+restart d7
+145 1398 297476145 472K 7 184K 8 8 8 storm d1
+146 1408 297476145 472K 7 184K 8 8 8 storm d2
+147 1418 297476145 472K 7 184K 8 8 8 storm d3, crash+restart d1
+148 1427 297476145 472K 7 184K 8 8 8 storm d4
+149 1436 297476145 472K 7 184K 8 8 8 storm d5
+150 1446 299573297 472K 7 184K 8 8 8 storm d6, crash+restart d2, svcd SIGKILL+restart
+151 1456 299573297 472K 7 184K 8 8 8 storm d7
+152 1465 299573297 472K 7 184K 8 8 8 storm d0
+153 1475 299573297 472K 7 184K 8 8 8 storm d1, crash+restart d3
+154 1485 299573297 472K 7 184K 8 8 8 storm d2
+155 1494 299573297 472K 7 184K 8 8 8 storm d3
+156 1504 299573297 472K 7 184K 8 8 8 storm d4, crash+restart d4
+157 1514 299573297 472K 7 184K 8 8 8 storm d5
+158 1523 299573297 472K 7 184K 8 8 8 storm d6
+159 1533 299573297 472K 7 184K 8 8 8 storm d7, crash+restart d5
+160 1543 301645873 472K 7 184K 8 8 8 storm d0, svcd SIGKILL+restart
+161 1552 301645873 472K 7 184K 8 8 8 storm d1
+162 1562 301645873 472K 7 184K 8 8 8 storm d2, crash+restart d6
+163 1571 301645873 472K 7 184K 8 8 8 storm d3
+164 1581 301645873 472K 7 184K 8 8 8 storm d4
+165 1591 301645873 472K 7 184K 8 8 8 storm d5, crash+restart d7
+166 1600 301645873 472K 7 184K 8 8 8 storm d6
+167 1609 301645873 472K 7 184K 8 8 8 storm d7
+168 1619 301645873 472K 7 184K 8 8 8 storm d0, crash+restart d1
+169 1629 301645873 472K 7 184K 8 8 8 storm d1
+170 1639 303718449 472K 7 184K 8 8 8 storm d2, svcd SIGKILL+restart
+171 1648 303718449 472K 7 184K 8 8 8 storm d3, crash+restart d2
+172 1658 303718449 472K 7 184K 8 8 8 storm d4
+173 1667 303718449 472K 7 184K 8 8 8 storm d5
+174 1677 303718449 472K 7 184K 8 8 8 storm d6, crash+restart d3
+175 1687 303718449 472K 7 184K 8 8 8 storm d7
+176 1696 303718449 472K 7 184K 8 8 8 storm d0
+177 1706 303718449 472K 7 184K 8 8 8 storm d1, crash+restart d4
+178 1715 303718449 472K 7 184K 8 8 8 storm d2
+179 1725 303718449 472K 7 184K 8 8 8 storm d3
+180 1735 305815601 472K 7 184K 8 8 8 storm d4, crash+restart d5, svcd SIGKILL+restart
+181 1744 305815601 472K 7 184K 8 8 8 storm d5
+182 1754 305815601 472K 7 184K 8 8 8 storm d6
+183 1764 305815601 472K 7 184K 8 8 8 storm d7, crash+restart d6
+184 1773 305815601 472K 7 184K 8 8 8 storm d0
+185 1782 305815601 472K 7 184K 8 8 8 storm d1
+186 1792 305815601 472K 7 184K 8 8 8 storm d2, crash+restart d7
+187 1802 305815601 472K 7 184K 8 8 8 storm d3
+# end Tue Dec 15 14:52:56 UTC 2026: cycles 187, storms 187, driver crashes 62, service kills 18
+# d0 (never restarted): data 184K -> 184K, fds 8 -> 8
+# d0 counters: events=293623 services=294312 errors=0 registrations=19 reconnects=18 svc_lost=18 
+sk70578-d0           managed  ARMED       live=1 pid=251732020 strikes=5 crashes=0 reason=defer-limit health=ok events=12768 passes=12773 holds=8 quar
+sk70578-d7           managed  ARMED       live=1 pid=307060790 strikes=8 crashes=2 reason=none health=ok events=3503 passes=3508 holds=0 quarantines=0
+sk70578-d3           managed  ARMED       live=1 pid=304570413 strikes=3 crashes=0 reason=defer-limit health=ok events=12873 passes=12876 holds=24 qua
+sk70578-d2           managed  ARMED       live=1 pid=303956012 strikes=4 crashes=0 reason=defer-limit health=ok events=12772 passes=14034 holds=8 quar
+sk70578-d1           managed  ARMED       live=1 pid=303308853 strikes=4 crashes=0 reason=defer-limit health=ok events=12765 passes=12770 holds=8 quar
+sk70578-d5           managed  ARMED       live=1 pid=305799223 strikes=0 crashes=0 reason=none health=ok events=12863 passes=13088 holds=16 quarantine
+sk70578-d6           managed  ARMED       live=1 pid=306446387 strikes=8 crashes=2 reason=none health=ok events=8255 passes=8256 holds=0 quarantines=0
+sk70578-d4           managed  ARMED       live=1 pid=305184814 strikes=0 crashes=0 reason=none health=ok events=12993 passes=12998 holds=0 quarantines
+8 registration(s)
+irqf-svcd: stats: handle_ns n=65536 min=3240 p50=4629 p95=6277 p99=14962 max=39293648 cpu_ns=1607961907 persist_writes=23 persist_ns_max=61192296 index_failsafe=0
+soak: PASS (187 cycles, 30 min)
+soak rc=0

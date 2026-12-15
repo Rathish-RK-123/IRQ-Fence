@@ -1,0 +1,11 @@
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+== include audit (only ISO C headers allowed)
+only ISO C headers: ok
+no platform token in any code line: ok
+== compile (CFLAGS=-std=c11 -pedantic-errors -O2 -g -Wall -Wextra -Wshadow -Werror, no _QNX_SOURCE)
++ cc -std=c11 -pedantic-errors -O2 -g -Wall -Wextra -Wshadow -Werror -o out/portable/irqf-test-fw core/irqf_bucket.c core/irqf_fsm.c core/irqf_gov.c core/irqf_registry.c core/irqf_config.c core/irqf_ring.c core/irqf_stats.c telemetry/irqf_record.c telemetry/irqf_tele.c ledger/irqf_ledger.c ledger/irqf_ledger_proto.c supervisor/irqf_sup_fsm.c adapters/mock/irqf_mock_dev.c tests/test_framework.c
++ cc -std=c11 -pedantic-errors -O2 -g -Wall -Wextra -Wshadow -Werror -c -o out/portable/core_check.o core/irqf_registry.c
++ set +x
+== portable tests
+framework: 534 passed, 0 failed (portable; simulated events only)

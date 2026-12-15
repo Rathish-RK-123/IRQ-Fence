@@ -1,0 +1,48 @@
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# start Tue Dec 15 16:50:12 UTC 2026, 5 min, 8 drivers, service irqf/soak471515181
+cycle  t_s  svcd_pid  svcd_data  svcd_fds  d0_data  d0_fds  registered  armed  note
+1 9 471543854 472K 7 184K 8 8 8 storm d1
+2 19 471543854 472K 7 184K 8 8 8 storm d2
+3 29 471543854 472K 7 184K 8 8 8 storm d3, crash+restart d2
+4 38 471543854 472K 7 184K 8 8 8 storm d4
+5 48 471543854 472K 7 184K 8 8 8 storm d5
+6 58 471543854 472K 7 184K 8 8 8 storm d6, crash+restart d3
+7 68 471543854 472K 7 184K 8 8 8 storm d7
+8 77 471543854 472K 7 184K 8 8 8 storm d0
+9 87 471543854 472K 7 184K 8 8 8 storm d1, crash+restart d4
+10 97 473559086 472K 7 184K 8 8 8 storm d2, svcd SIGKILL+restart
+11 106 473559086 472K 7 184K 8 8 8 storm d3
+12 116 473559086 472K 7 184K 8 8 8 storm d4, crash+restart d5
+13 126 473559086 472K 7 184K 8 8 8 storm d5
+14 135 473559086 472K 7 184K 8 8 8 storm d6
+15 145 473559086 472K 7 184K 8 8 8 storm d7, crash+restart d6
+16 155 473559086 472K 7 184K 8 8 8 storm d0
+17 165 473559086 472K 7 184K 8 8 8 storm d1
+18 174 473559086 472K 7 184K 8 8 8 storm d2, crash+restart d7
+19 184 473559086 472K 7 184K 8 8 8 storm d3
+20 194 475639854 472K 7 184K 8 8 8 storm d4, svcd SIGKILL+restart
+21 203 475639854 472K 7 184K 8 8 8 storm d5, crash+restart d1
+22 213 475639854 472K 7 184K 8 8 8 storm d6
+23 222 475639854 472K 7 184K 8 8 8 storm d7
+24 232 475639854 472K 7 184K 8 8 8 storm d0, crash+restart d2
+25 242 475639854 472K 7 184K 8 8 8 storm d1
+26 252 475639854 472K 7 184K 8 8 8 storm d2
+27 262 475639854 472K 7 184K 8 8 8 storm d3, crash+restart d3
+28 271 475639854 472K 7 184K 8 8 8 storm d4
+29 281 475639854 472K 7 184K 8 8 8 storm d5
+30 291 477786158 472K 7 184K 8 8 8 storm d6, crash+restart d4, svcd SIGKILL+restart
+31 300 477786158 472K 7 184K 8 8 8 storm d7
+# end Tue Dec 15 16:55:19 UTC 2026: cycles 31, storms 31, driver crashes 10, service kills 3
+# d0 (never restarted): data 184K -> 184K, fds 8 -> 8
+# d0 counters: events=49976 services=49980 errors=0 registrations=4 reconnects=3 svc_lost=3 
+sk15181-d5           managed  ARMED       live=1 pid=474001462 strikes=3 crashes=0 reason=none health=ok events=3524 passes=3525 holds=0 quarantines=0
+sk15181-d0           managed  ARMED       live=1 pid=471572528 strikes=5 crashes=0 reason=none health=ok events=3521 passes=3521 holds=0 quarantines=0
+sk15181-d2           managed  ARMED       live=1 pid=476491827 strikes=5 crashes=1 reason=none health=ok events=3519 passes=3519 holds=0 quarantines=0
+sk15181-d4           managed  ARMED       live=1 pid=477769781 strikes=4 crashes=1 reason=none health=ok events=3519 passes=3519 holds=0 quarantines=0
+sk15181-d7           managed  ARMED       live=1 pid=475230264 strikes=3 crashes=0 reason=defer-limit health=ok events=3392 passes=3389 holds=24 quara
+sk15181-d1           managed  ARMED       live=1 pid=475877426 strikes=5 crashes=1 reason=none health=ok events=3519 passes=3777 holds=0 quarantines=0
+sk15181-d3           managed  ARMED       live=1 pid=477114420 strikes=4 crashes=1 reason=none health=ok events=3519 passes=3776 holds=0 quarantines=0
+sk15181-d6           managed  ARMED       live=1 pid=474615863 strikes=3 crashes=0 reason=none health=ok events=3519 passes=3776 holds=0 quarantines=0
+8 registration(s)
+irqf-svcd: stats: handle_ns n=62354 min=3185 p50=4777 p95=12796 p99=16592 max=35656351 cpu_ns=535775815 persist_writes=11 persist_ns_max=33242593 index_failsafe=0
+soak: PASS (31 cycles, 5 min)

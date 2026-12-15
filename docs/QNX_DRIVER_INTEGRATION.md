@@ -173,3 +173,43 @@ IRQ-Fence decides **when** to mask, disable causes, probe or latch. The followin
 - clocks, pin muxing and power;
 - what "probe" or "reset" means for the device;
 - the decision whether a device may run ungoverned when the service is unavailable (A.6).
+
+---
+
+## D. When IRQ-Fence is unavailable: the driver's fail policy
+
+The service can be missing at start, killed, or restarting. The driver detects this through `IRQF_E_UNAVAIL` or a disconnect pulse. IRQ-Fence cannot make the safety decision for the device. The driver chooses one policy, states it in its own safety case, and the library reports which one it chose. The sample driver implements both policies (`-F safe|ungoverned`) and is tested in `irqf-test-rdi` T25:
+
+| Policy | While unregistered | When the service comes back | Use when |
+|---|---|---|---|
+| `safe` (default) | mask the line and switch the device's interrupt source off. The sample refuses to *start* without the service (exit 3) | reconnect, register (a restored latch is honoured), then unmask only on `IRQF_D_UNMASK` | the device must never run unsupervised (a storm could starve the system) |
+| `ungoverned` | normal operation, with a local budget: at most `-L n` services per 10 ms tick. Interrupts beyond the budget stay masked until the next tick. There is **no** quarantine, latch or probe (L-69) | hand over: mask and switch the source off, register, then follow the service's directives. If registration is refused, the driver returns to ungoverned operation | the device must keep working, and an unsupervised storm is tolerable at the budget |
+
+Measured (T25): an ungoverned driver started without the service serviced 167 interrupts in 1 s. Under a synthetic storm it stayed within its budget: 207 services against a bound of 212, with 52 held. When the service started, the driver registered and was governed again.
+
+## E. Who does what (mode × component)
+
+| Operation | OWNED (`irqf-host-*`) | DRIVER_MANAGED (client API) | OBSERVED |
+|---|---|---|---|
+| attach the interrupt (`InterruptAttachEvent`) | IRQ-Fence host (exclusive) | **driver** | driver |
+| mask / unmask the line | host | **driver**, on `IRQF_D_MASK` / `IRQF_D_UNMASK` | driver, on its own authority |
+| switch the device's interrupt causes off / on | device module (`source_off/on`) | **driver**, on `IRQF_D_SOURCE_OFF/ON` | driver |
+| one bounded service pass | device module | driver, on `IRQF_D_SERVICE` | driver |
+| probe / reset | device module | driver, on `IRQF_D_PROBE` | driver |
+| detect a storm (token bucket, defer limit) | core, in the host | core, in `irqf-svcd` | core, in `irqf-svcd` (advice only) |
+| decide quarantine, backoff, latch | core | `irqf-svcd` | `irqf-svcd` (advice only: `IRQF_D_ADVISORY`) |
+| persist the fault record | host (record + mirror) | `irqf-svcd` (record + state index) | `irqf-svcd` |
+| detect a hang | guard (phase byte, heartbeat) | `irqf-svcd` lease + service timeout (L-57) | — |
+| interrupt routing, clocks, pins, power | BSP | BSP | BSP |
+
+**A directive that fails is never containment.** If the driver cannot carry out `MASK` or `SOURCE_OFF`, it must report the failure with `irqf_client_directive_failed()`. The service then records the failure (`directive_failures`) and latches the registration (reason `directive-failed`). It does not count the line as contained. In OBSERVED mode nothing is enforced, so no OBSERVED state is ever reported as containment (T21).
+
+## F. Third-party drivers
+
+**Status: PENDING.** No third-party or production QNX driver source was available to this project. No such driver was modified or tested, and none is claimed.
+
+To integrate a third-party driver:
+- **Inputs.** Use the public headers (`include/irqf/irqf_api.h`, `irqf_client.h`) and `libirqf_client` (`.a`, or `.so.2`) from the deployment package. Nothing else from the source tree is needed (`package_install_test.sh` builds the sample this way).
+- **Placement.** The calls go into the driver's own interrupt thread, following the A.1 lifecycle. The driver keeps its interrupt; IRQ-Fence never attaches a vector owned by another driver.
+- **Normal operation without IRQ-Fence.** Choose the D policy. With `ungoverned`, the device works exactly as before, plus a local budget, whenever the service is absent or registration fails. That covers `IRQF_E_UNAVAIL`, `IRQF_E_VERSION`, `IRQF_E_NOSPC` and `IRQF_E_NOTSUP`. **A failed registration must never stop a device whose safety case requires it to run.**
+- **Validation.** Before the driver is claimed as integrated, run `irqf-test-rdi`-style fault injection on the product's hardware: storm, crash in SERVICE/PROBE, service kill, and directive failure.

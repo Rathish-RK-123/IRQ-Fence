@@ -1,0 +1,84 @@
+test_persistence: service irqf/pt191504432, state /tmp/irqf-pt-191504432 (file system: /dev/hd0t179), log /tmp/irqf-pt-191504432.log
+
+== P01 operator latch survives a graceful service restart
+  PASS  irqf-svcd started
+  PASS  three idle sample drivers registered (a, b, c)
+  PASS  'b' and 'c' had one strike (operator quarantine, automatic probe recovery): valid records on disk, ARMED
+  PASS  operator latched 'a'
+  PASS  'a' record valid on disk (CRC ok)
+  PASS  state index lists 'a'
+  PASS  service restarted (same state directory)
+  PASS  driver 'a' re-registered by itself
+  PASS  'a' still LATCHED, reason operator
+  PASS  'b' still ARMED (no spurious latch)
+
+== P02 latch survives SIGKILL of the service
+  PASS  service restarted after SIGKILL
+  PASS  'a' still LATCHED after an abrupt service death
+
+== P03 corrupt record (one byte flipped) -> fail-safe LATCHED
+  PASS  'b' record now fails its CRC check
+  PASS  'b' starts LATCHED, reason record-corrupt
+  PASS  a valid LATCHED record replaced the corrupt one
+
+== P04 truncated record (interrupted write without rename) -> LATCHED
+  PASS  'c' record truncated to 10 bytes
+  PASS  'c' starts LATCHED, reason record-corrupt
+
+== P05 deleted record of a known registration -> LATCHED (was fail-open before the state index)
+  PASS  'd' latched by the operator
+  PASS  record missing but listed in the index: 'd' LATCHED, reason record-corrupt
+  PASS  the service logged the missing record
+
+== P06 deleted state index -> rebuilt from the records
+  PASS  operator recovered 'b' (ARMED, record rewritten)
+  PASS  index rebuilt from the record files
+  PASS  'a' LATCHED, 'b' ARMED: states unchanged
+  PASS  rebuilt index lists 'd' again
+
+== P07 corrupt state index -> registrations without a valid record start LATCHED; not cleared by restarts
+  PASS  service reported the corrupt index
+  PASS  'e' (record also lost) starts LATCHED (state LATCHED)
+  PASS  'b' (valid record) keeps its state ARMED
+  PASS  after another restart 'e' is still LATCHED (the doubt is not forgotten)
+  PASS  operator re-initialised the index (irqf-svcd -I)
+  PASS  index valid again (STATUS OK)
+  PASS  operator recovered 'e' -> ARMED
+
+== P08 stale temporary files are ignored
+  PASS  'a' LATCHED, 'e' ARMED: leftovers of interrupted writes had no effect
+
+== P09 SIGKILL of the service during rapid record writes (30 cycles)
+  PASS  after every kill: every record file valid, index valid, service restarts (errors 0)
+  PASS  'a' still LATCHED after 30 kills during writes
+
+== P10 a LATCHED registration never comes back ARMED: 50 SIGKILL/restart cycles
+  PASS  50 cycles: never ARMED (errors 0), state LATCHED
+
+== P11 driver restart keeps the service-side state
+  PASS  driver 'a' killed (SIGKILL): registration dead, still LATCHED
+  PASS  restarted driver adopted it (registrations 2): still LATCHED
+  PASS  graceful stop (unregister) + start: LATCHED restored from the record
+
+== P12 wiped state directory, default mode (documented limitation)
+  PASS  service treats an empty, index-less directory as a first start
+  PASS  'a' ARMED: WITHOUT strict mode a wiped state directory forgets the latch (L-67)
+
+== P13 wiped state directory, strict mode (-S) -> every registration starts LATCHED
+  PASS  strict mode reported the missing state
+  PASS  'a' and 'b' LATCHED (reason record-corrupt) until recovered
+  PASS  operator recovered 'b'
+  PASS  the index records the doubt (STATUS LOST)
+  PASS  restart: the doubt was read back, not forgotten
+  PASS  'a' LATCHED, 'b' ARMED (both have valid records)
+  PASS  'f' (never seen in this directory, no record) starts LATCHED while in doubt
+  PASS  operator: 'irqf-svcd -I' declares the records present complete
+  PASS  index STATUS OK
+  PASS  'a' keeps its LATCHED record
+  PASS  a new name 'g' now starts ARMED (state no longer in doubt)
+
+== cleanup
+  PASS  no driver path left
+irqf-svcd: stats: handle_ns n=131 min=3407 p50=10518 p95=35175370 p99=47137537 max=61488314 cpu_ns=10657796 persist_writes=12 persist_ns_max=49207574 index_failsafe=0
+
+test_persistence: 52/52 passed, 0 failed (logs /tmp/irqf-pt-191504432.log /tmp/irqf-pt-191504432.drv.log)

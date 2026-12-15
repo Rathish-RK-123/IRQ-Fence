@@ -1,0 +1,30 @@
+id	required	status	seconds	summary
+E1	yes	PASS	5	QNX 8.0.0 on aarch64le, RaspberryPi4B (QNX clang version 22.1.8)
+E2	yes	PASS	0	passwordless sudo -n available (root-only tests can run)
+E3	no	NOT_TESTED	0	git is not installed on the target: branch, commit and clean tree are verified on the host (git) before syncing
+E4	no	PASS	2	MANIFEST.sha256: 183 of 376 listed files present here, all hashes match
+B1	yes	PASS	20	portable core (strict ISO C11, include audit, tests): framework: 534 passed, 0 failed (portable; simulated events only)
+B2	yes	PASS	52	generic QNX framework build (-Werror):  no PL011 / device-memory symbol in any generic binary or library: ok
+B3	yes	PASS	2	platform independence of the generic build: PLATFORM_INDEPENDENT
+B4	yes	PASS	1	generic deployment package: exit 0
+B5	yes	PASS	54	Raspberry Pi 4 PL011 reference adapter build: exit 0
+B6	no	PASS	22	cross-architecture compile-only check + ABI layout (x86_64): x86_64-pc-qnx8.0.0 25/25 SAME 
+T1	yes	PASS	0	portable framework tests: framework: 534 passed, 0 failed (portable; simulated events only)
+T2	yes	PASS	10	QNX integration suite (mock drivers, in-process services): qnx-integration: 95 passed, 0 failed (QNX 8.0 APIs; simulated interrupts)
+T3	yes	FAIL	19	real-driver integration: separate svcd + sample-driver processes (T01-T26): irqf-test-rdi: 200/203 passed, 3 failed (exit 1, 3 failed)
+T4	yes	PASS	92	persistence and recovery (P01-P13): test_persistence: 52/52 passed, 0 failed (logs /tmp/irqf-pt-376111149.log /tmp/irqf-pt-376111149.drv.log)
+T5	yes	PASS	15	install, boot entry point, upgrade, rollback, shutdown (L0-L10): test_lifecycle: 32/32 passed, 0 failed
+T6	yes	PASS	27	package install from the package alone: package install test: 15 passed, 0 failed
+T7	no	NOT_TESTED	0	secret / privacy scan needs git: run 'sh tools/security_scan.sh' on the host (required there before publishing)
+P1	no	PASS	54	performance methodology run (latency percentiles, throughput, memory): exit 0
+S1	no	PASS	317	soak 5 min (storms, driver crashes, service kills, leak checks): soak: PASS (32 cycles, 5 min)
+H1	no	PASS	24	generic host on the real PL011 interrupt: exit 0
+H2	no	PASS	14	sample driver owning the real PL011 interrupt, governed by irqf-svcd: hardware sample-driver integration: 29 passed, 0 failed
+H3	no	PASS	24	interrupt-path latency from the kernel trace (vector 153):  kernel delivery -> directives carried out n=276 min= 48.24 p50= 65.54 p95= 106.44 p99= 117.37 max= 138.59 us
+X1	no	BLOCKED	0	boot-time start in the real boot sequence: needs a reboot of the target and an edit of its start-up configuration (owner approval required)
+X2	no	BLOCKED	0	power-loss durability of fault records: needs a controlled power-cut rig
+X3	no	BLOCKED	0	HAM (High Availability Manager) is not installed on this target image
+X4	no	BLOCKED	0	third-party / production QNX driver integration: no such driver source available (milestone PENDING)
+X5	no	BLOCKED	0	QNX 8.0.5 / 7.x runtime and SDP (qcc) builds: neither available
+X6	no	BLOCKED	0	x86_64 link/run: no x86_64 QNX target or libraries (compile-only result in B6)
+X7	no	BLOCKED	0	device interrupt assertion -> kernel entry latency: needs an external instrument

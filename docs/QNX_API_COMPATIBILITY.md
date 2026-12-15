@@ -80,3 +80,25 @@ IRQ-Fence QNX capability report
 ```
 
 `irqf-test-qnx` prints it as its first test. The hosts and `irqf-svcd` run the same probe at start-up and print only a failed requirement.
+
+## 7. Other architectures and releases (hardening pass)
+
+`tests/check_cross_compile.sh` runs on the QNX 8.0.0 target, with its own clang and the installed headers, which carry variants for aarch64, arm, x86 and x86_64. It compiles every generic source with `-Werror` for each target triple and checks the public API and wire-protocol structure layouts against the native AArch64 layout (`tests/abi/`, 56 `_Static_assert`s).
+
+| Target | Result |
+|---|---|
+| `x86_64-pc-qnx8.0.0` | 25/25 sources compile; layout SAME. **Compile-only**: nothing was linked or run |
+| `i386-pc-qnx8.0.0` | the QNX 8.0 headers refuse the target ("Endian not defined"): not supported by QNX 8.0 |
+| ARMv7 | the compiler has no ARMv7 QNX target: BLOCKED |
+
+The version guard of §1 is unchanged. No other QNX release was available, so no other release's API was checked.
+
+**Interfaces added in this pass**
+
+| Interface | Header | Use |
+|---|---|---|
+| `TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, ...)` | `<sys/trace.h>` | sample driver `-t`: user markers for the kernel-trace latency measurement |
+| `clock_gettime(CLOCK_PROCESS_CPUTIME_ID)` | `<time.h>` | service CPU time. `getrusage` reports `ru_stime = 0` and `ru_maxrss = 0` on QNX 8.0.0, so it is not used |
+| `SYSPAGE_ENTRY(qtime)->cycles_per_sec` | `<sys/syspage.h>` | converts `ClockCycles()` to ns |
+| `name_open()` before `name_attach()` | `<sys/dispatch.h>` | refuses a duplicate service instance |
+| tracelogger `.kev` format (16-byte events, class/event/CPU in the header word) | decoded by `tools/irqf_kev_latency.c` | there is no `traceprinter` or `libtraceparser` on the image (L-45) |

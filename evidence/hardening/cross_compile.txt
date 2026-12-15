@@ -1,0 +1,12 @@
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# QNX clang version 22.1.8
+== reference layout (native RaspberryPi4B)
+  56 layout assertions recorded
+  native self-check: ok
+
+target                     sources    abi_layout notes
+x86_64-pc-qnx8.0.0         25/25      SAME       
+i386-pc-qnx8.0.0           UNSUPPORTED -          the QNX 8.0 headers do not support this target (error: Endian not defined)
+armv7-unknown-qnx8.0.0eabi BLOCKED    -          this compiler cannot target it: cc: warning: unknown platform, assuming -mfloat-abi=soft
+
+compile-only: nothing above was linked or executed for a foreign target.

@@ -1,0 +1,84 @@
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+# date Tue Dec 15 14:13:50 UTC 2026
+# CPUs: 4  load before: Processes: 52, Threads: 317
+# irqf-svcd pid 220381233, state /tmp/irqf-bench-220303408 (/dev/hd0t179)
+## memory at start
+     pid tid name                         prio STATE                      code  data        stack
+220381233   1 out/fw/irqf-svcd              10r RECEIVE                   1332K  472K    512K/768K
+220381233   2 out/fw/irqf-svcd              10r SIGWAITINFO               1332K  472K    256K/768K
+
+## paced: 1 thread(s) x 1000 Hz, 5 s
+flow: threads 1 (one connection + registration each), rate paced, 5.00 s
+  pacing 1000 Hz per thread
+  events 5000 (1000/s total), SERVICE grants 5000, holds 0, errors 0, failed threads 0
+  messages to the service: 2000/s (event + service_done)
+  irqf_client_event round trip       n=5000    min=     4.8 p50=     7.7 p95=    19.3 p99=    20.4 max=      28.5 us
+  irqf_client_service_done round trip n=5000    min=     5.6 p50=     8.0 p95=    19.7 p99=    23.2 max=      30.2 us
+
+## paced: 4 thread(s) x 1000 Hz, 5 s
+flow: threads 4 (one connection + registration each), rate paced, 5.00 s
+  pacing 1000 Hz per thread
+  events 20000 (3999/s total), SERVICE grants 20000, holds 0, errors 0, failed threads 0
+  messages to the service: 7998/s (event + service_done)
+  irqf_client_event round trip       n=20000   min=     4.9 p50=    34.3 p95=    64.3 p99=    72.8 max=      91.8 us
+  irqf_client_service_done round trip n=20000   min=     6.2 p50=    47.9 p95=    58.1 p99=    65.6 max=      92.4 us
+
+## paced: 16 thread(s) x 1000 Hz, 5 s
+flow: threads 16 (one connection + registration each), rate paced, 5.00 s
+  pacing 1000 Hz per thread
+  events 80016 (16000/s total), SERVICE grants 80016, holds 0, errors 0, failed threads 0
+  messages to the service: 32000/s (event + service_done)
+  irqf_client_event round trip       n=80016   min=     6.6 p50=    85.2 p95=   167.9 p99=   211.5 max=     375.6 us
+  irqf_client_service_done round trip n=80016   min=    23.1 p50=    86.1 p95=   164.4 p99=   206.2 max=     368.2 us
+
+## paced: 32 thread(s) x 1000 Hz, 5 s
+flow: threads 32 (one connection + registration each), rate paced, 5.00 s
+  pacing 1000 Hz per thread
+  events 160000 (31994/s total), SERVICE grants 160000, holds 0, errors 0, failed threads 0
+  messages to the service: 63988/s (event + service_done)
+  irqf_client_event round trip       n=160000  min=     6.1 p50=   179.5 p95=   249.2 p99=   297.3 max=     565.5 us
+  irqf_client_service_done round trip n=160000  min=     7.3 p50=   196.1 p95=   239.3 p99=   302.8 max=   96980.4 us
+
+## unpaced (saturation): 1 thread(s), 3 s
+flow: threads 1 (one connection + registration each), rate unpaced (saturation), 3.00 s
+  events 217543 (72490/s total), SERVICE grants 217543, holds 0, errors 0, failed threads 0
+  messages to the service: 144980/s (event + service_done)
+  irqf_client_event round trip       n=217543  min=     4.9 p50=     6.8 p95=     6.9 p99=     7.8 max=      22.1 us
+  irqf_client_service_done round trip n=217543  min=     4.9 p50=     6.8 p95=     6.9 p99=     7.9 max=      22.2 us
+
+## unpaced (saturation): 4 thread(s), 3 s
+flow: threads 4 (one connection + registration each), rate unpaced (saturation), 3.00 s
+  events 119535 (39832/s total), SERVICE grants 119535, holds 0, errors 0, failed threads 0
+  messages to the service: 79664/s (event + service_done)
+  irqf_client_event round trip       n=119535  min=    20.1 p50=    49.0 p95=    56.0 p99=    76.5 max=     112.5 us
+  irqf_client_service_done round trip n=119535  min=    28.1 p50=    49.1 p95=    56.1 p99=    76.9 max=   45652.4 us
+
+## unpaced (saturation): 16 thread(s), 3 s
+flow: threads 16 (one connection + registration each), rate unpaced (saturation), 3.00 s
+  events 119200 (39720/s total), SERVICE grants 119200, holds 0, errors 0, failed threads 0
+  messages to the service: 79440/s (event + service_done)
+  irqf_client_event round trip       n=119200  min=    42.5 p50=   197.1 p95=   226.3 p99=   239.1 max=     374.4 us
+  irqf_client_service_done round trip n=119200  min=   170.0 p50=   197.2 p95=   226.2 p99=   238.4 max=     375.1 us
+
+## unpaced (saturation): 32 thread(s), 3 s
+flow: threads 32 (one connection + registration each), rate unpaced (saturation), 3.00 s
+  events 116617 (38860/s total), SERVICE grants 116617, holds 0, errors 0, failed threads 0
+  messages to the service: 77720/s (event + service_done)
+  irqf_client_event round trip       n=116617  min=   214.0 p50=   403.8 p95=   439.5 p99=   532.1 max=     743.6 us
+  irqf_client_service_done round trip n=116617  min=   372.9 p50=   404.2 p95=   439.0 p99=   534.1 max= 1151793.2 us
+
+## quarantine / notification / recovery: 200 cycles
+quarantine cycles 200 (backoff 2 ms, trial 2 ms), failures 0
+  operator quarantine -> reply       n=200     min= 32027.4 p50= 32939.0 p95=130572.0 p99=188933.9 max=  232431.8 us
+  operator request -> driver pulse   n=200     min= 32037.3 p50= 32948.1 p95=130581.0 p99=188942.5 max=  232441.1 us
+  pulse -> directives fetched        n=200     min=     9.5 p50=    11.4 p95=    12.2 p99=    12.7 max=      22.1 us
+  operator request -> ARMED again    n=200     min= 50968.9 p50= 51000.0 p95=180998.6 p99=239004.6 max=  283004.9 us
+
+## memory at end
+     pid tid name                         prio STATE                      code  data        stack
+220381233   1 out/fw/irqf-svcd              10r RECEIVE                   1332K  472K    512K/768K
+220381233   2 out/fw/irqf-svcd              10r SIGWAITINFO               1332K  472K    256K/768K
+
+## irqf-svcd stop line (per-message handling time, receive -> reply, incl. record writes)
+irqf-svcd: stopped: msgs=1677838 notifies=400 notify_failed=0 disconnects=10
+irqf-svcd: stats: handle_ns n=65536 min=3592 p50=9444 p95=9796 p99=20092 max=232428629 cpu_ns=16953644463 persist_writes=307 persist_ns_max=230660907 index_failsafe=0

@@ -1,0 +1,36 @@
+# IRQ-Fence master validation 20261215T164402Z -> out/validation/final
+# QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+E1     required  PASS            5s  QNX 8.0.0 on aarch64le, RaspberryPi4B (QNX clang version 22.1.8)
+E2     required  PASS            0s  passwordless sudo -n available (root-only tests can run)
+E3     optional  NOT_TESTED      0s  git is not installed on the target: branch, commit and clean tree are verified on the host (git) before syncing
+E4     optional  PASS            2s  MANIFEST.sha256: 183 of 376 listed files present here, all hashes match
+B1     required  PASS           22s  portable core (strict ISO C11, include audit, tests): framework: 534 passed, 0 failed (portable; simulated events only)
+B2     required  PASS           45s  generic QNX framework build (-Werror):  no PL011 / device-memory symbol in any generic binary or library: ok
+B3     required  PASS            3s  platform independence of the generic build: PLATFORM_INDEPENDENT
+B4     required  PASS            1s  generic deployment package: exit 0
+B5     required  PASS           51s  Raspberry Pi 4 PL011 reference adapter build: exit 0
+B6     optional  PASS           25s  cross-architecture compile-only check + ABI layout (x86_64): x86_64-pc-qnx8.0.0 25/25 SAME 
+T1     required  PASS            0s  portable framework tests: framework: 534 passed, 0 failed (portable; simulated events only)
+T2     required  PASS           10s  QNX integration suite (mock drivers, in-process services): qnx-integration: 95 passed, 0 failed (QNX 8.0 APIs; simulated interrupts)
+T3     required  PASS           18s  real-driver integration: separate svcd + sample-driver processes (T01-T26): irqf-test-rdi: 203/203 passed, 0 failed
+T4     required  PASS           91s  persistence and recovery (P01-P13): test_persistence: 52/52 passed, 0 failed (logs /tmp/irqf-pt-441049133.log /tmp/irqf-pt-441049133.drv.log)
+T5     required  PASS           15s  install, boot entry point, upgrade, rollback, shutdown (L0-L10): test_lifecycle: 32/32 passed, 0 failed
+T6     required  PASS           29s  package install from the package alone: package install test: 15 passed, 0 failed
+T7     optional  NOT_TESTED      0s  secret / privacy scan needs git: run 'sh tools/security_scan.sh' on the host (required there before publishing)
+P1     optional  PASS           51s  performance methodology run (latency percentiles, throughput, memory): exit 0
+S1     optional  PASS          307s  soak 5 min (storms, driver crashes, service kills, leak checks): soak: PASS (31 cycles, 5 min)
+H1     optional  PASS           25s  generic host on the real PL011 interrupt: exit 0
+H2     optional  PASS           14s  sample driver owning the real PL011 interrupt, governed by irqf-svcd: hardware sample-driver integration: 29 passed, 0 failed
+H3     optional  PASS           21s  interrupt-path latency from the kernel trace (vector 153):  kernel delivery -> directives carried out n=300 min= 39.83 p50= 63.37 p95= 105.43 p99= 144.69 max= 160.94 us
+X1     optional  BLOCKED         0s  boot-time start in the real boot sequence: needs a reboot of the target and an edit of its start-up configuration (owner approval required)
+X2     optional  BLOCKED         0s  power-loss durability of fault records: needs a controlled power-cut rig
+X3     optional  BLOCKED         0s  HAM (High Availability Manager) is not installed on this target image
+X4     optional  BLOCKED         0s  third-party / production QNX driver integration: no such driver source available (milestone PENDING)
+X5     optional  BLOCKED         0s  QNX 8.0.5 / 7.x runtime and SDP (qcc) builds: neither available
+X6     optional  BLOCKED         0s  x86_64 link/run: no x86_64 QNX target or libraries (compile-only result in B6)
+X7     optional  BLOCKED         0s  device interrupt assertion -> kernel entry latency: needs an external instrument
+
+PASS=20 FAIL=0 BLOCKED=7 NOT_TESTED=2 
+report: out/validation/final/report.tsv out/validation/final/report.json
+RESULT: all required items passed (BLOCKED / NOT_TESTED items are listed above and are not passes)
+master rc=0

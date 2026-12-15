@@ -1,0 +1,16 @@
+security scan (tree) of 661013b - 411 tracked files
+HIGH  private-key-block          0   
+HIGH  github-token               0   
+HIGH  aws-access-key             0   
+HIGH  slack-or-bearer            0   
+HIGH  password-assignment        0   
+HIGH  email-address              0   
+HIGH  private-ipv4               0   
+HIGH  windows-user-path          0   
+HIGH  ssh-host-fingerprint       0   
+INFO  ssh-key-filename          15  .gitignore:19 .gitignore:20 adapters/rpi4_pl011/build/pi_target.conf:6 docs/BUILD_GUIDE.md:13 docs/BUILD_GUIDE.md:15 docs/DEPLOYMENT_GUIDE.md:11 docs/ENVIRONMENT_ASSESSMENT.md:14 docs/ENVIRONMENT_ASSESSMENT.md:23 
+INFO  default-qnx-user         586  adapters/rpi4_pl011/build/deploy.ps1:11 adapters/rpi4_pl011/build/pi_target.conf:5 adapters/rpi4_pl011/build/recon_pi.sh:4 adapters/rpi4_pl011/demo/irqf-demo.sh:33 adapters/rpi4_pl011/tests/hw/final_integrity_check.sh:2 adapters/rpi4_pl011/tests/hw/host_pl011_hw.sh:4 adapters/rpi4_pl011/tests/hw/irqf_demo_validation.sh:3 adapters/rpi4_pl011/tests/hw/latency_trace_pl011.sh:4 
+INFO  default-hostname         235  docs/ENVIRONMENT_ASSESSMENT.md:31 docs/FINAL_ENGINEERING_REPORT.md:99 docs/FINAL_ENVIRONMENT_ASSESSMENT.md:9 docs/FINAL_SUBMISSION_REPORT.md:20 docs/RC2_BASELINE.md:3 docs/RECOVERY_REPORT.md:14 docs/RECOVERY_REPORT.md:104 docs/SECURITY_AUDIT.md:37 
+HIGH  tracked-binaries           0
+security scan: no HIGH finding
+exit 0

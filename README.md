@@ -58,11 +58,19 @@ On a QNX 8.0.0 target with its native compiler, from the source root:
 sh build/build_portable.sh                 # portable core: -std=c11 -pedantic-errors, no QNX headers; 534 tests
 sh build/build_framework.sh                # generic framework -> out/fw (fails if a PL011 symbol appears)
 sudo out/fw/irqf-test-qnx                  # QNX integration suite: 95 checks, simulated interrupts
-sudo out/fw/irqf-test-rdi -b out/fw        # real-driver integration: service + independent driver processes, 160 checks
+sudo out/fw/irqf-test-rdi -b out/fw        # real-driver integration: service + independent driver processes, 203 checks
 sh build/make_package.sh && sh tests/qnx/package_install_test.sh   # deployment package, installed and tested
 sh tests/qnx/run_framework_validation.sh   # everything above + host and service scenarios
 sh tests/check_platform_independence.sh
+sh tests/run_all_validation.sh             # ALL of it in one run: PASS/FAIL/BLOCKED/NOT_TESTED report (report.tsv, report.json)
 ```
+
+Further suites of the hardening pass (all in `tests/run_all_validation.sh`):
+- `tests/qnx/test_persistence.sh`: restart, missing or corrupt records, state index, strict mode.
+- `tests/qnx/test_lifecycle.sh`: install, boot entry point, upgrade, rollback, stop.
+- `tests/qnx/bench_run.sh` and `tests/qnx/soak.sh`: load, latency percentiles, endurance.
+- `tests/check_cross_compile.sh`: x86_64 compile-only and ABI layout.
+- `tools/security_scan.sh`: secrets and private data. It runs on the host and needs git.
 
 Integration service and drivers:
 
@@ -102,25 +110,28 @@ See `adapters/rpi4_pl011/README.md`.
 
 | Area | Status |
 |---|---|
-| QNX version | **QNX 8.0.0 only.** Other releases are refused at compile time unless explicitly overridden. QNX 8.0.5, 7.x and x86_64 are **not** claimed. |
+| QNX version | **QNX 8.0.0 on AArch64 only.** Other releases are refused at compile time unless explicitly overridden. QNX 8.0.5, 7.x are **not** claimed. x86_64 **compiles** with the same ABI layout (compile-only check) but was never linked or run, so it is not claimed either (`docs/SUPPORTED_QNX_VERSIONS.md`, compatibility matrix). |
 | Hardware independence | The generic framework contains no hardware code (checked mechanically). Real hardware was validated **only** with the Pi 4 PL011 in internal loopback. No other device or board was tested. |
-| Driver integration | The client API was exercised by the mock driver and by the independent sample driver (synthetic source everywhere; the real PL011 line on the Pi). **No third-party or production QNX driver was integrated.** |
+| Driver integration | The client API was exercised by the mock driver and by the independent sample driver (synthetic source everywhere; the real PL011 line on the Pi). **No third-party or production QNX driver was integrated (PENDING: none was available).** |
 | Hang detection | Only through a heartbeat lease a driver asks for (sent from its servicing thread) and a service timeout. **Arbitrary kernel or driver hangs are not detected.** |
 | Interrupt observation | IRQ-Fence does **not** observe interrupts of lines it does not own; drivers report them. |
 | Faults | Storms, crashes and hangs are **synthetic fault injection**. |
 | io-char | **Not a native io-char driver** (no io-char SDK on the image). `/dev/ser9` in the RC2 adapter is a raw resource manager plus a PTY bridge. |
-| HAM | **Not integrated** (not on the image); the guard and supervisor are the substitute. |
-| Latency | **No kernel interrupt-entry latency** measured; all figures are user-space. |
-| Reboot persistence | Records survive process restarts and shm loss. **No controlled reboot test.** |
+| HAM | **Not integrated**: HAM is absent from the image (checked) and was not emulated. The guard, the supervisor and service-restart survival are the substitute. |
+| Latency | Kernel interrupt **delivery** → driver → service → done was measured from the kernel trace on the real PL011 line (p50 66 µs, p99 107 µs, n = 300). **Device assertion → kernel entry was not measured.** (`docs/PERFORMANCE_METHODOLOGY.md`) |
+| Reboot persistence | Records survive process restarts and shm loss. Missing or corrupt records and a lost state index are detected and latch (state index). **No controlled reboot or power-loss test.** |
+| Boot start | `irqf-boot.sh` and install/upgrade/rollback were tested by hand (`test_lifecycle.sh`). **Not run at a real boot.** |
+| Production readiness | **Not production-ready** (`docs/PRODUCTION_READINESS.md`): no real driver integrated, one board, no real boot. |
 
 ## Known limitations
-See `docs/KNOWN_LIMITATIONS.md` (L-01 … L-66). Framework-specific items:
+See `docs/KNOWN_LIMITATIONS.md` (L-01 … L-72) and the task mapping in `docs/HARDENING_CHECKLIST.md`. Framework-specific items:
 - **L-51:** polling drivers need `hold_window ≥ k_defer × poll period`.
 - **L-52:** the service has a single receive thread and 32 registrations.
 - **L-53:** OBSERVED mode is advisory only.
 - **L-54:** a death outside SERVICE/PROBE is not evidence.
 - **L-55:** RC2 hashes are reproducible only on `main`.
 - **L-56 (updated):** only drivers written in this project (mock, sample) have used the client API.
+- **L-67 … L-72 (hardening pass):** a wiped empty state directory without strict mode; record fsync stalls the single receive loop (up to 231 ms on SD); the ungoverned fail policy has no quarantine; no real boot; x86_64 compile-only; private hotspot addresses remain in git history.
 - **L-57 … L-66:** API 2 limits: hang detection is a message lease, a crash leaves the device's own interrupt enable as it was (the line is released), no boot-time start tested, no SDP route, see the file.
 
 The RC2 limitation **L-50** (lost RESET under an ignored SIGHUP) is fixed in the generic host; the RC2 driver keeps it.

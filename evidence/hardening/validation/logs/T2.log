@@ -1,0 +1,68 @@
+# irqf-test-qnx: service irqf/test.440573997, records /tmp/irqf_test_state.440573997 (all interrupts SIMULATED)
+IRQ-Fence QNX capability report
+  compiled for _NTO_VERSION 800 (verified release)
+  running on   QNX 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B (matches compiled release)
+  cpus 4, system tick 1000000 ns
+  compile-time: INTR_EXCLUSIVE=1 INTR_NO_UNMASK=1 INTR_TRK_MSK=1 TIMER_PRECISE=1 SCHED_SPORADIC=1 REG_EVENTS=1 AID_INTERRUPT=1 CHF_PRIVATE=1
+  yes channel+pulses
+  yes timer_create(CLOCK_MONOTONIC)
+  yes TIMER_PRECISE
+  yes shared memory
+  yes I/O privilege (ThreadCtl _NTO_TCTL_IO)
+  yes name service (/dev/name/local)
+  yes exclusive InterruptAttachEvent (compiled)
+  yes MsgRegisterEvent (compiled)
+  yes root
+irqf-svcd: new state directory: empty index created
+irqf-svcd: new state directory: empty index created
+## negotiation and unsupported capabilities
+## normal traffic (managed, notify)
+  normal: events=299 server=299 services=302 raised=300 serviced=299 svc_max_ns=833 errors=0
+## synthetic storm -> quarantine -> LATCHED
+irqf-svcd: [storm 0xa71d8100] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [storm 0xa71d8100] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [storm 0xa71d8100] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [storm 0xa71d8100] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [storm 0xa71d8100] LATCHED state=LATCHED reason=defer-limit detail=0x0
+  storm: state=LATCHED strikes=5 reason=1 events=174 holds=40 probes=4 notifies=41 errors=0
+## synthetic storm that heals (polling driver)
+irqf-svcd: [heal 0xa71d8200] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [heal 0xa71d8200] RECOVERED state=ARMED reason=defer-limit detail=0x3
+  heal: state=ARMED strikes=1 quarantines=1 probes=1 polls=9 events=40 masked=0 src_on=1 err=0
+## observed mode
+irqf-svcd: [observed 0xa71d8300] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [observed 0xa71d8300] RECOVERED state=ARMED reason=defer-limit detail=0x2
+irqf-svcd: [observed 0xa71d8300] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [observed 0xa71d8300] RECOVERED state=ARMED reason=defer-limit detail=0x2
+irqf-svcd: [observed 0xa71d8300] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [observed 0xa71d8300] RECOVERED state=ARMED reason=defer-limit detail=0x2
+irqf-svcd: [observed 0xa71d8300] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+  observed: events=12331 services=12331 unadmitted=11502 quarantines=4 advisories=4 state=QUARANTINED
+## concurrency
+irqf-svcd: [conc8 0xa71d7f08] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [conc8 0xa71d7f08] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [conc8 0xa71d7f08] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [conc8 0xa71d7f08] QUARANTINED state=QUARANTINED reason=defer-limit detail=0x0
+irqf-svcd: [conc8 0xa71d7f08] LATCHED state=LATCHED reason=defer-limit detail=0x0
+  concurrency: 8 drivers x 250 Hz + 1 storming: 8/8 clean, 3869 events; storm neighbour LATCHED strikes=5
+## ownership (child process)
+irqf-svcd: [owned-by-parent 0xa71d8500] OPERATOR state=ARMED reason=none detail=0x1
+irqf-svcd: [owned-by-parent 0xa71d8500] QUARANTINED state=QUARANTINED reason=operator detail=0x0
+  ownership child rc=0 (0 = all refusals/permissions as specified)
+  ownership: 2 queued directive set(s), union 0xb, last poll 0
+## driver death in SERVICE (child processes)
+mockdrv dies: [SYNTHETIC] dying with a SERVICE directive outstanding
+irqf-svcd: [dies 0xa71d8600] DRIVER_CRASH state=ARMED reason=none detail=0x0
+irqf-svcd: [dies 0xa71d8600] QUARANTINED state=QUARANTINED reason=crashes detail=0x0
+mockdrv dies: [SYNTHETIC] dying with a SERVICE directive outstanding
+irqf-svcd: [dies 0xa71d8700] DRIVER_CRASH state=ARMED reason=none detail=0x0
+irqf-svcd: [dies 0xa71d8700] QUARANTINED state=QUARANTINED reason=crashes detail=0x0
+mockdrv dies: [SYNTHETIC] dying with a SERVICE directive outstanding
+irqf-svcd: [dies 0xa71d8800] DRIVER_CRASH state=ARMED reason=none detail=0x0
+irqf-svcd: [dies 0xa71d8800] LATCHED state=LATCHED reason=crashes detail=0x0
+  death evidence: crashes=3 state=LATCHED reason=5 health=3
+irqf-svcd: [dies 0xa71d8900] OPERATOR state=LATCHED reason=crashes detail=0x2
+## persistence and fail-safe record
+## per-CPU budget admission
+# service: msgs=34346 notifies=180 notify_failed=1 disconnects=4
+qnx-integration: 95 passed, 0 failed (QNX 8.0 APIs; simulated interrupts)
